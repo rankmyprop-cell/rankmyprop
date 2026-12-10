@@ -604,7 +604,8 @@
       if (!firm) return false;
       if (Boolean(firm.bestCategories?.[cat])) return true;
       if (cat === "indian") {
-        return Boolean(firm.bestRegions?.india || firm.country === "India" || firm.slug === "trade-bridges");
+        const m = (Array.isArray(firm.markets) ? firm.markets : []).map((x) => String(x || "").toLowerCase().trim());
+        return Boolean(firm.country === "India" || firm.slug === "trade-bridges" || m.includes("indian"));
       }
       const m = (Array.isArray(firm.markets) ? firm.markets : []).map((x) => String(x || "").toLowerCase().trim());
       const t = (Array.isArray(firm.tags) ? firm.tags : []).map((x) => String(x || "").toLowerCase().trim());

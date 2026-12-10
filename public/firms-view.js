@@ -759,7 +759,8 @@ function applyFilters() {
       } else if (selectedMarket === "predictions" || selectedMarket === "prediction") {
         byMarket = hay.includes("prediction") || hay.includes("forecast") || hay.includes("event");
       } else if (selectedMarket === "indian" || selectedMarket === "india") {
-        byMarket = f.country === "India" || Boolean(f.bestRegions?.india) || hay.includes("india") || f.slug === "trade-bridges";
+        const mList = (Array.isArray(f.markets) ? f.markets : []).map((x) => String(x || "").toLowerCase().trim());
+        byMarket = Boolean(f.bestCategories?.indian) || f.country === "India" || mList.includes("indian") || f.slug === "trade-bridges";
       }
     }
 
