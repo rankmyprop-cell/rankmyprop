@@ -5,21 +5,211 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/site.webmanifest" />
-<meta charset="UTF-8" />
+  <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  
-                                                                                                                                                                  <meta property="og:image:height" content="630" />
-                                                                                                                                                        <meta property="og:image:width" content="1200" />
-<meta name="twitter:image" content="https://www.rankmyprop.in/assets/og-default-1200x630.webp" />
-<meta property="og:image" content="https://www.rankmyprop.in/assets/og-default-1200x630.webp" />
-<meta name="description" content="Admin Home | Rank My Prop on Rank My Prop platform.">
-<meta name="theme-color" content="#0a0b12" />
-                                                                                                                                                                                                                                                                                                                                                                                                <meta name="robots" content="noindex, nofollow" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:width" content="1200" />
+  <meta name="twitter:image" content="https://www.rankmyprop.in/assets/og-default-1200x630.webp" />
+  <meta property="og:image" content="https://www.rankmyprop.in/assets/og-default-1200x630.webp" />
+  <meta name="description" content="Admin Home | Rank My Prop on Rank My Prop platform." />
+  <meta name="theme-color" content="#0a0b12" />
+  <meta name="robots" content="noindex, nofollow" />
   <title>Admin Home | Rank My Prop</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght%40300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/dashboard-layout.css" />
+  <style>
+    .dash-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .dash-kpi-card {
+      background: #10121c;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.16s ease, transform 0.16s ease;
+      text-decoration: none;
+      color: inherit;
+    }
+    .dash-kpi-card:hover {
+      border-color: rgba(122, 116, 255, 0.45);
+      transform: translateY(-1px);
+    }
+    .dash-kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .dash-kpi-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #9aa3c7;
+    }
+    .dash-kpi-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: rgba(122, 116, 255, 0.12);
+      color: #9e96ff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .dash-kpi-val {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #fff;
+      line-height: 1.1;
+    }
+    .dash-kpi-sub {
+      font-size: 11.5px;
+      color: #777f9d;
+    }
+    .dash-alerts {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: rgba(245, 158, 11, 0.09);
+      border: 1px solid rgba(245, 158, 11, 0.32);
+      color: #fde68a;
+      font-size: 13px;
+    }
+    .dash-alerts.is-visible { display: flex; }
+    .dash-alerts-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .dash-alert-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .dash-alert-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fef3c7;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .dash-alert-btn:hover { background: rgba(245, 158, 11, 0.28); }
+    .dash-split {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 14px;
+      align-items: start;
+    }
+    .dash-quick-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      padding: 14px 16px 16px;
+    }
+    .dash-quick-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      background: rgba(255, 255, 255, 0.02);
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .dash-quick-item:hover {
+      border-color: rgba(122, 116, 255, 0.45);
+      background: rgba(122, 116, 255, 0.08);
+    }
+    .dash-quick-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: rgba(122, 116, 255, 0.14);
+      color: #a9a1ff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .dash-quick-item h4 {
+      margin: 0 0 3px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .dash-quick-item p {
+      margin: 0;
+      font-size: 11.5px;
+      color: #8c95b5;
+      line-height: 1.45;
+    }
+    .dash-feed {
+      display: grid;
+    }
+    .dash-feed-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 12.5px;
+    }
+    .dash-feed-row:first-child { border-top: 0; }
+    .dash-feed-main { min-width: 0; }
+    .dash-feed-main strong {
+      display: block;
+      color: #eef0ff;
+      font-size: 13px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .dash-feed-main span {
+      display: block;
+      color: #7e87a7;
+      font-size: 11.5px;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .dash-feed-meta {
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .dash-feed-time {
+      display: block;
+      font-size: 11px;
+      color: #6d7694;
+      margin-top: 3px;
+    }
+    @media (max-width: 1100px) {
+      .dash-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .dash-split { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .dash-kpi-grid { grid-template-columns: 1fr; }
+      .dash-quick-grid { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
   <div class="app">
@@ -27,29 +217,6 @@
       <div class="brand"><span class="brand-dot"></span><b>RMP Admin</b></div>
       <div class="menu-group-title">Admin Modules</div>
       <a class="side-link active" href="/dashboard-admin">Admin Home</a>
-      <a class="side-link" href="/admin-support-access">Support Access</a>
-      <a class="side-link" href="/admin-clients">Client Access</a>
-      <a class="side-link" href="/admin-moderation">Moderation</a>
-      <a class="side-link" href="/admin-reviews">Reviews Hub</a>
-      <a class="side-link" href="/admin-purchases">Purchases</a>
-      <a class="side-link" href="/admin-announcements">Announcement Hub</a>
-      <a class="side-link" href="/admin-community">Community Posts</a>
-      <a class="side-link" href="/admin-giveaways">Giveaways CMS</a>
-      <a class="side-link" href="/admin-events">Upcoming Events</a>
-      <a class="side-link" href="/admin-offers">Offers Control</a>
-      <a class="side-link" href="/admin-filters">Filters Control</a>
-      <a class="side-link" href="/admin-propnews">Prop News CMS</a>
-      <a class="side-link" href="/admin-trading-guides">Trading Guides CMS</a>
-      <a class="side-link" href="/admin-funding-strategies">Funding Strategies CMS</a>
-      <a class="side-link" href="/admin-trading-psychology">Trading Psychology CMS</a>
-      <a class="side-link" href="/admin-beginner-tutorials">Beginner Tutorials CMS</a>
-      <a class="side-link" href="/admin-activity">Recent Activity</a>
-      <a class="side-link" href="/admin-newsletter">Newsletter</a>
-      <a class="side-link" href="/admin-firm-details">Firm Detail CMS</a>
-      <a class="side-link" href="/admin-content-cms">Page Copy CMS</a>
-      <a class="side-link" href="/admin-blog-banner">Banner Manager</a>
-      <a class="side-link" href="/admin-website-popup">Website Popup</a>
-      <a class="side-link" href="/admin-games">Games & Live Quiz</a>
       <a class="side-link" href="/dashboard">Back to Client Dashboard</a>
       <a class="side-link" href="#" id="logoutBtn">Log out</a>
     </aside>
@@ -57,67 +224,247 @@
     <main class="main">
       <header class="top">
         <div>
-          <h3>Admin Home</h3>
-          <div class="welcome">Full client monitoring and content control panel.</div>
+          <h3>Admin Overview</h3>
+          <div class="welcome">Monitor platform metrics, pending approvals, and manage RankMyProp modules.</div>
         </div>
         <div class="top-actions"><span class="chip" id="adminEmail">loading...</span></div>
       </header>
 
-      <section class="cards">
-        <article class="card"><h3>Total Users</h3><div class="metric-value" id="countUsers">0</div></article>
-        <article class="card"><h3>Cashback Requests</h3><div class="metric-value" id="countCashback">0</div></article>
-        <article class="card"><h3>Pending Claims</h3><div class="metric-value" id="countPendingClaims">0</div></article>
-        <article class="card"><h3>Pending Reviews</h3><div class="metric-value" id="countPendingReviews">0</div></article>
+      <!-- Important Notifications Banner -->
+      <section class="dash-alerts" id="importantAlerts" role="status" aria-live="polite">
+        <div class="dash-alerts-left">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span id="alertSummaryText">Action needed on pending items.</span>
+        </div>
+        <div class="dash-alert-actions" id="alertLinks"></div>
       </section>
 
-      <section class="panel">
-        <div class="panel-head"><h3>Quick Admin Actions</h3></div>
-        <div class="link-grid">
-          <a class="link-card module-card" href="/admin-clients"><h3>Client Access</h3><p>Open any user profile, monitor records, and edit details.</p></a>
-          <a class="link-card module-card" href="/admin-support-access"><h3>Support Access</h3><p>Create support IDs, manage account status/passwords, and review pending support submissions.</p></a>
-          <a class="link-card module-card" href="/admin-moderation"><h3>Approve Payouts</h3><p>Approve/reject cashback, claims, and reviews from one place.</p></a>
-          <a class="link-card module-card" href="/admin-reviews"><h3>Reviews Hub</h3><p>Filter by firm, view proof files, and approve/disapprove/delete reviews.</p></a>
-          <a class="link-card module-card" href="/admin-announcements"><h3>Announcement Hub</h3><p>Publish, edit, and delete dashboard announcements.</p></a>
-          <a class="link-card module-card" href="/admin-giveaways"><h3>Giveaways CMS</h3><p>Create, edit, and manage active giveaways, rules, links, and winners.</p></a>
-          <a class="link-card module-card" href="/admin-events"><h3>Upcoming Events</h3><p>Manage event cards shown in client dashboard.</p></a>
-          <a class="link-card module-card" href="/admin-offers"><h3>Offers Control</h3><p>Update discount %, coupon code, visit links, and card order site-wide.</p></a>
-          <a class="link-card module-card" href="/admin-firm-details"><h3>Firm Detail CMS</h3><p>Manage listing visibility, regions, and full firm detail CMS from one page.</p></a>
-          <a class="link-card module-card" href="/admin-best-indian-prop-firms"><h3>Best Prop Firms & Categories</h3><p>Assign firms to Best CFD, Futures, Crypto, Indian, Prediction, and Perps categories with custom rankings.</p></a>
-          <a class="link-card module-card" href="/admin-content-cms"><h3>Page Copy CMS</h3><p>Edit headings and paragraphs for every page with sitemap auto-sync for new pages.</p></a>
-          <a class="link-card module-card" href="/admin-blog-banner"><h3>Banner Manager</h3><p>Manage blog and client dashboard banner placements.</p></a>
-          <a class="link-card module-card" href="/admin-website-popup"><h3>Website Popup</h3><p>Upload and schedule the home-page campaign poster, its click link, and display settings.</p></a>
-          <a class="link-card module-card" href="/admin-games"><h3>Games & Live Quiz</h3><p>Create quizzes, manage question banks, configure game rewards, and review winner claims.</p></a>
-          <a class="link-card module-card" href="/admin-propnews"><h3>Prop News CMS</h3><p>Create SEO blog posts and manage Watch Now videos that auto-sync to Prop News page.</p></a>
-          <a class="link-card module-card" href="/admin-trading-guides"><h3>Trading Guides CMS</h3><p>Manage Trading Guides posts shown on Trading Guides hub.</p></a>
-          <a class="link-card module-card" href="/admin-funding-strategies"><h3>Funding Strategies CMS</h3><p>Manage Funding Strategies posts and updates.</p></a>
-          <a class="link-card module-card" href="/admin-trading-psychology"><h3>Trading Psychology CMS</h3><p>Manage Trading Psychology educational posts.</p></a>
-          <a class="link-card module-card" href="/admin-beginner-tutorials"><h3>Beginner Tutorials CMS</h3><p>Manage beginner tutorial posts and guides.</p></a>
-          <a class="link-card module-card" href="/admin-activity"><h3>Recent Activity</h3><p>Track signup, inactive users, purchases, referrals, payout requests, and discount usage.</p></a>
-          <a class="link-card module-card" href="/admin-newsletter"><h3>Newsletter</h3><p>Search subscribers and export email list as Copy/CSV/PDF.</p></a>
+      <!-- Super Admin RBAC & Security Summary (Super Admin Only) -->
+      <section class="panel" id="superAdminSecurityPanel" style="display:none;">
+        <div class="panel-head">
+          <div>
+            <h3>Super Admin · RBAC &amp; Security Overview</h3>
+            <p>Manage custom roles, staff accounts, lockouts, and audit logs.</p>
+          </div>
+          <div class="panel-actions">
+            <a class="btn" href="/admin-roles">Roles</a>
+            <a class="btn" href="/admin-staff">Staff Accounts</a>
+            <a class="btn-primary" href="/admin-security-logs">Security Logs</a>
+          </div>
         </div>
+        <div class="dash-kpi-grid" style="padding:14px 16px 16px;grid-template-columns:repeat(4,minmax(0,1fr));">
+          <div class="dash-kpi-card"><div class="dash-kpi-top"><span class="dash-kpi-label">Total Staff Admins</span></div><div class="dash-kpi-val" id="rbacTotalAdmins">0</div><div class="dash-kpi-sub"><span id="rbacActiveAdmins">0</span> active</div></div>
+          <div class="dash-kpi-card"><div class="dash-kpi-top"><span class="dash-kpi-label">Locked / Suspended</span></div><div class="dash-kpi-val" id="rbacLockedSuspended">0</div><div class="dash-kpi-sub">Requires Super Admin review</div></div>
+          <div class="dash-kpi-card"><div class="dash-kpi-top"><span class="dash-kpi-label">Available Roles</span></div><div class="dash-kpi-val" id="rbacTotalRoles">0</div><div class="dash-kpi-sub">Customizable permission sets</div></div>
+          <div class="dash-kpi-card"><div class="dash-kpi-top"><span class="dash-kpi-label">Security Lockouts</span></div><div class="dash-kpi-val" id="rbacRecentLockouts">0</div><div class="dash-kpi-sub">5-attempt lockout events</div></div>
+        </div>
+      </section>
+
+      <!-- Assigned Firms Panel (Firm Representative) -->
+      <section class="panel" id="assignedFirmsPanel" style="display:none;">
+        <div class="panel-head">
+          <div>
+            <h3>Your Assigned Prop Firms</h3>
+            <p>You can view and manage only the prop firms assigned to your account.</p>
+          </div>
+        </div>
+        <div class="dash-quick-grid" id="assignedFirmsGrid"></div>
+      </section>
+
+      <!-- Key Metrics -->
+      <section class="dash-kpi-grid" aria-label="Platform Overview Metrics">
+        <a class="dash-kpi-card" href="/admin-firm-details" data-req-perm="firms.view">
+          <div class="dash-kpi-top">
+            <span class="dash-kpi-label">Total Prop Firms</span>
+            <span class="dash-kpi-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg></span>
+          </div>
+          <div class="dash-kpi-val" id="countFirms">—</div>
+          <div class="dash-kpi-sub">Active &amp; draft firm profiles</div>
+        </a>
+
+        <a class="dash-kpi-card" href="/admin-clients" data-req-perm="users.view">
+          <div class="dash-kpi-top">
+            <span class="dash-kpi-label">Total Users</span>
+            <span class="dash-kpi-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span>
+          </div>
+          <div class="dash-kpi-val" id="countUsers">—</div>
+          <div class="dash-kpi-sub">Registered trader accounts</div>
+        </a>
+
+        <a class="dash-kpi-card" href="/admin-reviews" data-req-perm="reviews.view">
+          <div class="dash-kpi-top">
+            <span class="dash-kpi-label">Total Reviews</span>
+            <span class="dash-kpi-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg></span>
+          </div>
+          <div class="dash-kpi-val" id="countTotalReviews">—</div>
+          <div class="dash-kpi-sub">All submitted firm reviews</div>
+        </a>
+
+        <a class="dash-kpi-card" href="/admin-reviews" data-req-perm="reviews.view">
+          <div class="dash-kpi-top">
+            <span class="dash-kpi-label">Pending Reviews</span>
+            <span class="dash-kpi-icon" style="background:rgba(245,158,11,.14);color:#fbbf24;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+          </div>
+          <div class="dash-kpi-val" id="countPendingReviews">—</div>
+          <div class="dash-kpi-sub">Awaiting moderation approval</div>
+        </a>
+
+        <a class="dash-kpi-card" href="/admin-propnews" data-req-perm="blogs.view">
+          <div class="dash-kpi-top">
+            <span class="dash-kpi-label">Published Blogs</span>
+            <span class="dash-kpi-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>
+          </div>
+          <div class="dash-kpi-val" id="countPublishedBlogs">—</div>
+          <div class="dash-kpi-sub">Across News, Guides &amp; Tutorials</div>
+        </a>
+
+        <a class="dash-kpi-card" href="/admin-moderation" data-req-perm="moderation.claims">
+          <div class="dash-kpi-top">
+            <span class="dash-kpi-label">Pending Claims &amp; Cashback</span>
+            <span class="dash-kpi-icon" style="background:rgba(34,197,94,.12);color:#4ade80;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
+          </div>
+          <div class="dash-kpi-val" id="countPendingClaims">—</div>
+          <div class="dash-kpi-sub"><span id="countCashback">0</span> total cashback requests</div>
+        </a>
+      </section>
+
+      <!-- Quick Actions + Recent Activities -->
+      <section class="dash-split">
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Quick Actions</h3>
+              <p>Jump straight into the most common management tasks.</p>
+            </div>
+          </div>
+          <div class="dash-quick-grid">
+            <a class="dash-quick-item" href="/admin-firm-details" data-req-perm="firms.view">
+              <div class="dash-quick-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div>
+              <div>
+                <h4>Add or Edit Prop Firm</h4>
+                <p>Manage firm details, rules, logos, and rating overrides.</p>
+              </div>
+            </a>
+
+            <a class="dash-quick-item" href="/admin-best-indian-prop-firms" data-req-perm="firms.categories.manage">
+              <div class="dash-quick-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+              <div>
+                <h4>Best Prop Firm Categories</h4>
+                <p>Assign CFD, Futures, Crypto, Indian, Prediction &amp; Perps ranks.</p>
+              </div>
+            </a>
+
+            <a class="dash-quick-item" href="/admin-reviews" data-req-perm="reviews.view">
+              <div class="dash-quick-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+              <div>
+                <h4>Moderate Reviews</h4>
+                <p>Verify payout proofs and approve or reject trader reviews.</p>
+              </div>
+            </a>
+
+            <a class="dash-quick-item" href="/admin-propnews" data-req-perm="blogs.view">
+              <div class="dash-quick-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div>
+              <div>
+                <h4>Publish Blog Post</h4>
+                <p>Write Prop News, Guides, Strategies, or Beginner Tutorials.</p>
+              </div>
+            </a>
+
+            <a class="dash-quick-item" href="/admin-website-popup" data-req-perm="website.popups.manage">
+              <div class="dash-quick-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/></svg></div>
+              <div>
+                <h4>Website Popups &amp; Banners</h4>
+                <p>Schedule promotional popups and update sidebar banners.</p>
+              </div>
+            </a>
+
+            <a class="dash-quick-item" href="/admin-push" data-req-perm="push.view">
+              <div class="dash-quick-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+              <div>
+                <h4>Send Push Notification</h4>
+                <p>Broadcast new offers, announcements, or firm alerts.</p>
+              </div>
+            </a>
+          </div>
+        </article>
+
+        <article class="panel" id="recentFeedPanel">
+          <div class="panel-head">
+            <div>
+              <h3>Recent Activities</h3>
+              <p>Latest signups, reviews, and cashback requests.</p>
+            </div>
+            <div class="panel-actions">
+              <a class="btn" href="/admin-activity">View All</a>
+            </div>
+          </div>
+          <div class="dash-feed" id="recentFeed">
+            <div class="dash-feed-row">
+              <div class="dash-feed-main"><strong>Loading recent activity...</strong><span>Fetching latest database records</span></div>
+            </div>
+          </div>
+        </article>
       </section>
     </main>
   </div>
 
   <script type="module">
     import { db } from "./dashboard-common.js";
-    import { bindLogout, enforceAdmin } from "./admin-common.js";
-    import { collection, getCountFromServer, getDocs } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+    import { bindLogout, enforceAdmin, hasPermission, rbacFetch, showNotice } from "./admin-common.js";
+    import { collection, getCountFromServer, getDocs, limit, orderBy, query, where } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
     bindLogout("logoutBtn");
 
-    const metricEls = {
+    const els = {
+      firms: document.getElementById("countFirms"),
       users: document.getElementById("countUsers"),
-      cashback: document.getElementById("countCashback"),
+      totalReviews: document.getElementById("countTotalReviews"),
+      pendingReviews: document.getElementById("countPendingReviews"),
+      publishedBlogs: document.getElementById("countPublishedBlogs"),
       pendingClaims: document.getElementById("countPendingClaims"),
-      pendingReviews: document.getElementById("countPendingReviews")
+      cashback: document.getElementById("countCashback"),
+      alerts: document.getElementById("importantAlerts"),
+      alertText: document.getElementById("alertSummaryText"),
+      alertLinks: document.getElementById("alertLinks"),
+      feed: document.getElementById("recentFeed")
     };
 
-    function renderStats(stats = {}) {
-      Object.entries(metricEls).forEach(([key, el]) => {
-        const value = Number(stats[key]);
-        el.textContent = Number.isFinite(value) ? value.toLocaleString("en-US") : "—";
-      });
+    const fmt = (n) => Number.isFinite(Number(n)) ? Number(n).toLocaleString("en-US") : "—";
+
+    const toMs = (v) => {
+      if (!v) return 0;
+      if (typeof v?.toDate === "function") return v.toDate().getTime();
+      if (typeof v?.seconds === "number") return v.seconds * 1000;
+      const d = new Date(v);
+      return Number.isNaN(d.getTime()) ? 0 : d.getTime();
+    };
+
+    const timeAgo = (ms) => {
+      if (!ms) return "—";
+      const diff = Math.max(0, Date.now() - ms);
+      const mins = Math.floor(diff / 60000);
+      if (mins < 1) return "just now";
+      if (mins < 60) return `${mins}m ago`;
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return `${hrs}h ago`;
+      return `${Math.floor(hrs / 24)}d ago`;
+    };
+
+    async function safeCount(colName, statusFilter = null) {
+      try {
+        const ref = collection(db, colName);
+        if (!statusFilter) {
+          const snap = await getCountFromServer(ref);
+          return Number(snap.data().count || 0);
+        }
+        const [a, b] = await Promise.all([
+          getCountFromServer(query(ref, where("status", "==", statusFilter))),
+          getCountFromServer(query(ref, where("status", "==", statusFilter.toLowerCase())))
+        ]);
+        return Number(a.data().count || 0) + Number(b.data().count || 0);
+      } catch (_) {
+        return NaN;
+      }
     }
 
     async function loadServerStats(user) {
@@ -127,53 +474,196 @@
         cache: "no-store"
       });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok || !payload?.stats) throw new Error(payload?.error || "Admin statistics API is unavailable.");
+      if (!response.ok || !payload?.stats) throw new Error("Stats API unavailable");
       return payload.stats;
     }
 
-    async function countPendingRows(name) {
-      const snapshot = await getDocs(collection(db, name));
-      let count = 0;
-      snapshot.forEach((row) => {
-        if (String(row.data()?.status || "").trim().toLowerCase() === "pending") count += 1;
-      });
-      return count;
-    }
-
-    async function loadClientFallback() {
-      const results = await Promise.allSettled([
-        getCountFromServer(collection(db, "users")),
-        getCountFromServer(collection(db, "cashbackRequests")),
-        countPendingRows("accountClaims"),
-        countPendingRows("claims"),
-        countPendingRows("claimRequests"),
-        countPendingRows("reviews")
-      ]);
-      const value = (index, read) => results[index].status === "fulfilled" ? read(results[index].value) : NaN;
-      const pendingParts = [2, 3, 4].map((index) => value(index, Number));
-      return {
-        users: value(0, (snapshot) => Number(snapshot.data().count || 0)),
-        cashback: value(1, (snapshot) => Number(snapshot.data().count || 0)),
-        pendingClaims: pendingParts.some(Number.isFinite)
-          ? pendingParts.filter(Number.isFinite).reduce((sum, count) => sum + count, 0)
-          : NaN,
-        pendingReviews: value(5, Number)
+    async function loadRecentFeed() {
+      const items = [];
+      const pull = async (colName, typeLabel, build) => {
+        try {
+          const snap = await getDocs(query(collection(db, colName), orderBy("createdAt", "desc"), limit(5)));
+          snap.forEach((docSnap) => {
+            const d = docSnap.data() || {};
+            const ms = toMs(d.createdAt || d.updatedAt);
+            items.push({ ms, type: typeLabel, ...build(d, docSnap.id) });
+          });
+        } catch (_) {
+          try {
+            const snap = await getDocs(query(collection(db, colName), limit(5)));
+            snap.forEach((docSnap) => {
+              const d = docSnap.data() || {};
+              const ms = toMs(d.createdAt || d.updatedAt);
+              items.push({ ms, type: typeLabel, ...build(d, docSnap.id) });
+            });
+          } catch (_) {}
+        }
       };
+
+      await Promise.all([
+        pull("reviews", "Review", (d) => ({
+          title: `${d.firmName || d.firmSlug || "Prop Firm"} review`,
+          sub: `${d.userEmail || d.uid || "Trader"} • ${d.rating || "—"}★`,
+          status: String(d.status || "Pending")
+        })),
+        pull("cashbackRequests", "Cashback", (d) => ({
+          title: `Cashback request (${d.firmName || d.firm || "Firm"})`,
+          sub: `${d.userEmail || d.uid || "Trader"} • ${d.amount ? `$${d.amount}` : "Claim"}`,
+          status: String(d.status || "Pending")
+        })),
+        pull("users", "Signup", (d) => ({
+          title: `${d.firstName || "New"} ${d.lastName || "Trader"}`.trim(),
+          sub: d.email || "Registered user",
+          status: d.banned ? "Banned" : "Active"
+        }))
+      ]);
+
+      items.sort((a, b) => b.ms - a.ms);
+      const top = items.slice(0, 8);
+      if (!top.length) {
+        els.feed.innerHTML = `<div class="dash-feed-row"><div class="dash-feed-main"><strong>No recent activity found</strong><span>New signups, reviews, and claims will appear here.</span></div></div>`;
+        return;
+      }
+
+      els.feed.innerHTML = top.map((item) => {
+        const stLower = item.status.toLowerCase();
+        const stClass = (stLower === "approved" || stLower === "active" || stLower === "paid") ? "approved" : (stLower === "rejected" || stLower === "banned" ? "rejected" : "pending");
+        return `
+          <div class="dash-feed-row">
+            <div class="dash-feed-main">
+              <strong>${item.title}</strong>
+              <span>${item.type} • ${item.sub}</span>
+            </div>
+            <div class="dash-feed-meta">
+              <span class="status ${stClass}">${item.status}</span>
+              <span class="dash-feed-time">${timeAgo(item.ms)}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
     enforceAdmin(async (user) => {
       document.getElementById("adminEmail").textContent = user.email || "Admin";
-      Object.values(metricEls).forEach((el) => { el.textContent = "…"; });
-      try {
-        renderStats(await loadServerStats(user));
-      } catch (serverError) {
-        const fallback = await loadClientFallback();
-        renderStats(fallback);
-        Object.values(metricEls).forEach((el) => { el.title = serverError?.message || "Using Firestore fallback"; });
+
+      if (new URLSearchParams(location.search).get("denied") === "1") {
+        showNotice(null, "Access denied: you do not have permission for that module.", "error");
       }
+
+      // Hide unauthorized KPI cards & Quick Actions
+      document.querySelectorAll("[data-req-perm]").forEach((el) => {
+        const req = el.getAttribute("data-req-perm");
+        if (req && !hasPermission(req)) el.style.display = "none";
+      });
+
+      const actor = user.rbacActor;
+      const isSuperAdmin = !actor || actor.isSuperAdmin;
+
+      // Fetch RBAC role-scoped dashboard stats
+      const rbacDash = await rbacFetch("/api/rbac/workspace?resource=dashboard").then((r) => r.dashboard).catch(() => null);
+
+      if (isSuperAdmin && rbacDash?.security) {
+        const sec = rbacDash.security;
+        document.getElementById("superAdminSecurityPanel").style.display = "";
+        document.getElementById("rbacTotalAdmins").textContent = fmt(sec.totalAdmins);
+        document.getElementById("rbacActiveAdmins").textContent = fmt(sec.activeAdmins);
+        document.getElementById("rbacLockedSuspended").textContent = fmt((sec.lockedAdmins || 0) + (sec.suspendedAdmins || 0));
+        document.getElementById("rbacTotalRoles").textContent = fmt(sec.totalRoles);
+        document.getElementById("rbacRecentLockouts").textContent = fmt(sec.recentLockouts);
+      }
+
+      if (!isSuperAdmin && rbacDash) {
+        // Staff / Firm Representative role-scoped dashboard
+        if (Array.isArray(rbacDash.assignedFirms) && rbacDash.assignedFirms.length && (actor.assignedFirmSlugs || []).length) {
+          const panel = document.getElementById("assignedFirmsPanel");
+          const grid = document.getElementById("assignedFirmsGrid");
+          panel.style.display = "";
+          grid.innerHTML = rbacDash.assignedFirms.map((f) => `
+            <a class="dash-quick-item" href="/admin-firm-details?firm=${encodeURIComponent(f.slug)}">
+              <div class="dash-quick-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/></svg></div>
+              <div>
+                <h4>${f.name}</h4>
+                <p>${f.country} • Status: ${f.publishState}</p>
+              </div>
+            </a>
+          `).join("");
+        }
+
+        els.firms.textContent = fmt(rbacDash.firmsCount);
+        els.users.textContent = fmt(rbacDash.usersCount);
+        els.totalReviews.textContent = fmt(rbacDash.totalReviews);
+        els.pendingReviews.textContent = fmt(rbacDash.pendingReviews);
+        els.publishedBlogs.textContent = fmt(rbacDash.publishedBlogs);
+        els.pendingClaims.textContent = fmt(rbacDash.pendingClaims);
+        els.cashback.textContent = fmt(rbacDash.cashbackCount);
+
+        const feedPanel = document.getElementById("recentFeedPanel");
+        if (feedPanel && !hasPermission("activity.view")) feedPanel.style.display = "none";
+        return;
+      }
+
+      const blogCols = [
+        "propNewsPosts",
+        "tradingGuidesPosts",
+        "fundingStrategiesPosts",
+        "tradingPsychologyPosts",
+        "beginnerTutorialsPosts"
+      ];
+
+      const [serverStatsRes, firmsCount, totalReviews, ...blogCounts] = await Promise.all([
+        loadServerStats(user).catch(() => null),
+        safeCount("firms"),
+        safeCount("reviews"),
+        ...blogCols.map((c) => safeCount(c, "published"))
+      ]);
+
+      let usersCount = serverStatsRes?.users;
+      let cashbackCount = serverStatsRes?.cashback;
+      let pendingClaims = serverStatsRes?.pendingClaims;
+      let pendingReviews = serverStatsRes?.pendingReviews;
+
+      if (!serverStatsRes) {
+        const [u, cb, ac, cl, cr, pr] = await Promise.all([
+          safeCount("users"),
+          safeCount("cashbackRequests"),
+          safeCount("accountClaims", "Pending"),
+          safeCount("claims", "Pending"),
+          safeCount("claimRequests", "Pending"),
+          safeCount("reviews", "Pending")
+        ]);
+        usersCount = u;
+        cashbackCount = cb;
+        pendingClaims = [ac, cl, cr].filter(Number.isFinite).reduce((s, v) => s + v, 0);
+        pendingReviews = pr;
+      }
+
+      const publishedBlogs = blogCounts.filter(Number.isFinite).reduce((s, v) => s + v, 0);
+
+      els.firms.textContent = fmt(firmsCount);
+      els.users.textContent = fmt(usersCount);
+      els.totalReviews.textContent = fmt(totalReviews);
+      els.pendingReviews.textContent = fmt(pendingReviews);
+      els.publishedBlogs.textContent = fmt(publishedBlogs);
+      els.pendingClaims.textContent = fmt(pendingClaims);
+      els.cashback.textContent = fmt(cashbackCount);
+
+      const notifications = [];
+      if (Number(pendingReviews) > 0) {
+        notifications.push({ text: `${pendingReviews} pending review(s)`, href: "/admin-reviews", label: "Review Queue" });
+      }
+      if (Number(pendingClaims) > 0) {
+        notifications.push({ text: `${pendingClaims} pending claim(s)`, href: "/admin-moderation", label: "Moderation Queue" });
+      }
+      if (notifications.length) {
+        els.alertText.textContent = `Attention required: ${notifications.map((n) => n.text).join(" and ")} waiting for approval.`;
+        els.alertLinks.innerHTML = notifications.map((n) => `<a class="dash-alert-btn" href="${n.href}">${n.label}</a>`).join("");
+        els.alerts.classList.add("is-visible");
+      }
+
+      loadRecentFeed();
     });
   </script>
-<script defer src="admin-shell.js"></script>
+  <script defer src="admin-shell.js"></script>
   <script type="module" src="/site-performance.js"></script>
 </body>
 </html>

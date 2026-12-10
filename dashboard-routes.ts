@@ -32,13 +32,19 @@ export const DASHBOARD_ROUTES = [
   'admin-offers',
   'admin-propnews',
   'admin-purchases',
+  'admin-push',
   'admin-reviews',
   'admin-support-access',
   'admin-trading-guides',
   'admin-trading-psychology',
   'admin-website-popup',
+  'admin-blog-banner',
   'admin-games',
   'admin-best-indian-prop-firms',
+  'admin-login',
+  'admin-roles',
+  'admin-staff',
+  'admin-security-logs',
 ] as const
 
 export const PUBLIC_STATIC_ROUTES = [

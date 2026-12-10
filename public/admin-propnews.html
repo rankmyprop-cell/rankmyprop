@@ -470,6 +470,18 @@
           postForm.elements.namedItem("category").value = row.category || "";
           postForm.elements.namedItem("readTime").value = Number(row.readTime || 35);
           postForm.elements.namedItem("coverImage").value = row.coverImage || "";
+          if (postForm.elements.namedItem("thumbUrl")) postForm.elements.namedItem("thumbUrl").value = row.thumbUrl || row.coverImage || "";
+          const thumbImg = document.getElementById("thumbPreviewImg");
+          const thumbWrap = document.getElementById("thumbPreviewWrap");
+          if (thumbImg && thumbWrap) {
+            const u = row.thumbUrl || row.coverImage || "";
+            thumbImg.src = u;
+            thumbWrap.style.display = u ? "block" : "none";
+          }
+          if (postForm.elements.namedItem("seoTitle")) postForm.elements.namedItem("seoTitle").value = row.seoTitle || "";
+          if (postForm.elements.namedItem("seoDescription")) postForm.elements.namedItem("seoDescription").value = row.seoDescription || "";
+          if (postForm.elements.namedItem("keepReading")) postForm.elements.namedItem("keepReading").value = row.keepReading || "";
+          if (postForm.elements.namedItem("sourceUrl")) postForm.elements.namedItem("sourceUrl").value = row.sourceUrl || "";
           postForm.elements.namedItem("status").value = row.status || "draft";
           postForm.elements.namedItem("placement").value = row.placement || "trending-main";
           postForm.elements.namedItem("order").value = Number(row.order || 0);

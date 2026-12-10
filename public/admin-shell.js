@@ -1,32 +1,116 @@
 (() => {
-  const links = [
-    ["dashboard-admin.html", "Admin Home"],
-    ["admin-support-access.html", "Support Access"],
-    ["admin-activity.html", "Activity Log"],
-    ["admin-clients.html", "Client Access"],
-    ["admin-moderation.html", "Moderation"],
-    ["admin-reviews.html", "Reviews Hub"],
-    ["admin-purchases.html", "Purchases"],
-    ["admin-announcements.html", "Announcement Hub"],
-    ["admin-push.html", "Push Notifications"],
-    ["admin-community.html", "Community Posts"],
-    ["admin-giveaways.html", "Giveaways CMS"],
-    ["admin-events.html", "Upcoming Events"],
-    ["admin-offers.html", "Offers Control"],
-    ["admin-firm-details.html", "Firm Detail CMS"],
-    ["admin-best-indian-prop-firms.html", "Best Prop Firms Manager"],
-    ["admin-filters.html", "Filters Control"],
-    ["admin-propnews.html", "Prop News CMS"],
-    ["admin-trading-guides.html", "Trading Guides CMS"],
-    ["admin-funding-strategies.html", "Funding Strategies CMS"],
-    ["admin-trading-psychology.html", "Trading Psychology CMS"],
-    ["admin-beginner-tutorials.html", "Beginner Tutorials CMS"],
-    ["admin-blog-banner.html", "Banner Manager"],
-    ["admin-website-popup.html", "Website Popup"],
-    ["admin-games.html", "Games & Live Quiz"],
-    ["admin-content-cms.html", "Page Copy CMS"],
-    ["admin-faqs.html", "FAQ CMS"],
-    ["admin-newsletter.html", "Newsletter"]
+  const SVG_ATTRS = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+  const ICONS = {
+    dashboard: `<svg class="rmp-nav-icon" ${SVG_ATTRS}><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>`,
+    firms: `<svg class="rmp-nav-icon" ${SVG_ATTRS}><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01M9 12v.01M9 15v.01M9 18v.01"/></svg>`,
+    reviews: `<svg class="rmp-nav-icon" ${SVG_ATTRS}><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>`,
+    users: `<svg class="rmp-nav-icon" ${SVG_ATTRS}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+    content: `<svg class="rmp-nav-icon" ${SVG_ATTRS}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>`,
+    website: `<svg class="rmp-nav-icon" ${SVG_ATTRS}><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>`,
+    seo: `<svg class="rmp-nav-icon" ${SVG_ATTRS}><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
+    notify: `<svg class="rmp-nav-icon" ${SVG_ATTRS}><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>`,
+    settings: `<svg class="rmp-nav-icon" ${SVG_ATTRS}><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
+    chevron: `<svg class="rmp-nav-cat-chevron" ${SVG_ATTRS}><polyline points="9 18 15 12 9 6"/></svg>`,
+    menu: `<svg width="18" height="18" ${SVG_ATTRS}><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>`,
+    collapse: `<svg width="14" height="14" ${SVG_ATTRS}><polyline points="15 18 9 12 15 6"/></svg>`,
+    logout: `<svg class="rmp-nav-icon" ${SVG_ATTRS}><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>`,
+    clientDash: `<svg class="rmp-nav-icon" ${SVG_ATTRS}><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`
+  };
+
+  const navCategories = [
+    {
+      id: "dashboard",
+      label: "Dashboard",
+      icon: ICONS.dashboard,
+      items: [
+        ["dashboard-admin.html", "Admin Home"],
+        ["admin-activity.html", "Activity Log"]
+      ]
+    },
+    {
+      id: "firms",
+      label: "Prop Firm Management",
+      icon: ICONS.firms,
+      items: [
+        ["admin-firm-details.html", "Firm Detail CMS"],
+        ["admin-best-indian-prop-firms.html", "Best Prop Firms & Categories"],
+        ["admin-offers.html", "Offers Control"],
+        ["admin-filters.html", "Filters Control"]
+      ]
+    },
+    {
+      id: "reviews",
+      label: "Reviews Management",
+      icon: ICONS.reviews,
+      items: [
+        ["admin-reviews.html", "Reviews Hub"],
+        ["admin-moderation.html", "Moderation & Payouts"]
+      ]
+    },
+    {
+      id: "users",
+      label: "User Management",
+      icon: ICONS.users,
+      items: [
+        ["admin-clients.html", "Client Access"],
+        ["admin-purchases.html", "Purchases & Bonuses"],
+        ["admin-support-access.html", "Support Access"]
+      ]
+    },
+    {
+      id: "content",
+      label: "Content Management",
+      icon: ICONS.content,
+      items: [
+        ["admin-propnews.html", "Prop News CMS"],
+        ["admin-trading-guides.html", "Trading Guides CMS"],
+        ["admin-funding-strategies.html", "Funding Strategies CMS"],
+        ["admin-trading-psychology.html", "Trading Psychology CMS"],
+        ["admin-beginner-tutorials.html", "Beginner Tutorials CMS"],
+        ["admin-community.html", "Community Posts"],
+        ["admin-giveaways.html", "Giveaways CMS"],
+        ["admin-events.html", "Upcoming Events"],
+        ["admin-games.html", "Games & Live Quiz"]
+      ]
+    },
+    {
+      id: "website",
+      label: "Website Management",
+      icon: ICONS.website,
+      items: [
+        ["admin-blog-banner.html", "Banner Manager"],
+        ["admin-website-popup.html", "Website Popup"],
+        ["admin-announcements.html", "Announcement Hub"]
+      ]
+    },
+    {
+      id: "seo",
+      label: "SEO Management",
+      icon: ICONS.seo,
+      items: [
+        ["admin-content-cms.html", "Page Copy & SEO CMS"],
+        ["admin-faqs.html", "FAQ CMS"]
+      ]
+    },
+    {
+      id: "notifications",
+      label: "Notifications & Emails",
+      icon: ICONS.notify,
+      items: [
+        ["admin-push.html", "Push Notifications"],
+        ["admin-newsletter.html", "Newsletter Subscribers"]
+      ]
+    },
+    {
+      id: "rbac",
+      label: "Admin & Security",
+      icon: ICONS.settings,
+      items: [
+        ["admin-roles.html", "Role Management"],
+        ["admin-staff.html", "Admin & Staff"],
+        ["admin-security-logs.html", "Security & Audit Logs"]
+      ]
+    }
   ];
 
   const rawFile = (location.pathname.split("/").pop() || "").toLowerCase();
@@ -389,26 +473,126 @@
   }
 
   const sidebar = document.querySelector(".app > .sidebar");
+  const activeCat = navCategories.find((c) => c.items.some(([h]) => h.toLowerCase() === file));
+  const activeItem = activeCat?.items.find(([h]) => h.toLowerCase() === file);
+
+  // Add breadcrumb above page title in topbar
+  if (adminTop) {
+    const titleWrap = adminTop.querySelector("div:first-child");
+    if (titleWrap && activeCat && !titleWrap.querySelector(".rmp-breadcrumb")) {
+      const bc = document.createElement("div");
+      bc.className = "rmp-breadcrumb";
+      bc.textContent = `${activeCat.label} / ${activeItem ? activeItem[1] : "Module"}`;
+      titleWrap.prepend(bc);
+    }
+  }
+
+  // Restore collapsed sidebar preference on desktop
+  const COLLAPSE_KEY = "rmp_admin_sidebar_collapsed";
+  try {
+    if (localStorage.getItem(COLLAPSE_KEY) === "1") {
+      document.body.classList.add("rmp-sidebar-collapsed");
+    }
+  } catch (_) {}
+
   if (sidebar) {
-    const nav = links.map(([href, label]) => {
-      const active = href.toLowerCase() === file ? " active" : "";
-      return `<a class="side-link${active}" data-admin-link href="${href}">${label}</a>`;
+    const CAT_OPEN_KEY = "rmp_admin_open_cats";
+    let openCats = new Set([activeCat?.id || "dashboard"]);
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(CAT_OPEN_KEY) || "null");
+      if (Array.isArray(saved) && saved.length) openCats = new Set(saved);
+      if (activeCat?.id) openCats.add(activeCat.id);
+    } catch (_) {}
+
+    const saveOpenCats = () => {
+      try { sessionStorage.setItem(CAT_OPEN_KEY, JSON.stringify([...openCats])); } catch (_) {}
+    };
+
+    const categoriesHtml = navCategories.map((cat) => {
+      const isCatActive = cat.id === activeCat?.id;
+      const isOpen = openCats.has(cat.id);
+      const linksHtml = cat.items.map(([href, label]) => {
+        const isCurrent = href.toLowerCase() === file;
+        return `<a class="side-link${isCurrent ? " active" : ""}" data-admin-link data-cat-id="${cat.id}" href="${href}"><span class="rmp-link-text">${label}</span></a>`;
+      }).join("");
+
+      return `
+        <div class="rmp-nav-cat${isCatActive ? " is-active-cat" : ""}${isOpen ? " is-open" : ""}" data-nav-cat="${cat.id}">
+          <button type="button" class="rmp-nav-cat-btn" aria-expanded="${isOpen ? "true" : "false"}">
+            <span class="rmp-nav-cat-title">${cat.icon}<span class="rmp-nav-cat-label">${cat.label}</span></span>
+            ${ICONS.chevron}
+          </button>
+          <div class="rmp-nav-cat-items">${linksHtml}</div>
+        </div>
+      `;
     }).join("");
+
     sidebar.innerHTML = `
-      <div class="brand"><span class="brand-dot"></span><b>RMP Admin</b></div>
+      <div class="brand">
+        <div class="rmp-brand-left"><span class="brand-dot"></span><b>RMP Admin</b></div>
+        <button type="button" class="rmp-collapse-btn" id="rmpCollapseSidebarBtn" title="Toggle sidebar">${ICONS.collapse}</button>
+      </div>
       <input id="adminSideSearch" class="side-search" placeholder="Search modules..." />
-      <div class="menu-group-title">Admin Modules</div>
-      ${nav}
-      <a class="side-link" href="#" id="logoutBtn">Log out</a>
+      <nav class="rmp-nav-categories" aria-label="Admin Navigation">${categoriesHtml}</nav>
+      <div class="rmp-sidebar-footer">
+        <a class="side-link" href="/dashboard">${ICONS.clientDash}<span class="rmp-settings-foot-label">Client Dashboard</span></a>
+        <a class="side-link" href="#" id="logoutBtn">${ICONS.logout}<span class="rmp-settings-foot-label">Log out</span></a>
+      </div>
     `;
 
+    // Category accordion toggles
+    sidebar.querySelectorAll(".rmp-nav-cat-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (document.body.classList.contains("rmp-sidebar-collapsed")) {
+          document.body.classList.remove("rmp-sidebar-collapsed");
+          try { localStorage.setItem(COLLAPSE_KEY, "0"); } catch (_) {}
+        }
+        const catEl = btn.closest(".rmp-nav-cat");
+        if (!catEl) return;
+        const catId = catEl.getAttribute("data-nav-cat");
+        const nextOpen = !catEl.classList.contains("is-open");
+        catEl.classList.toggle("is-open", nextOpen);
+        btn.setAttribute("aria-expanded", nextOpen ? "true" : "false");
+        if (catId) {
+          if (nextOpen) openCats.add(catId);
+          else openCats.delete(catId);
+          saveOpenCats();
+        }
+      });
+    });
+
+    // Desktop collapse button
+    sidebar.querySelector("#rmpCollapseSidebarBtn")?.addEventListener("click", () => {
+      const collapsed = document.body.classList.toggle("rmp-sidebar-collapsed");
+      try { localStorage.setItem(COLLAPSE_KEY, collapsed ? "1" : "0"); } catch (_) {}
+    });
+
+    // Sidebar module search (auto-expands matching categories)
     const s = sidebar.querySelector("#adminSideSearch");
     const items = Array.from(sidebar.querySelectorAll("[data-admin-link]"));
+    const catEls = Array.from(sidebar.querySelectorAll(".rmp-nav-cat"));
     if (s) {
       s.addEventListener("input", () => {
         const q = s.value.trim().toLowerCase();
-        items.forEach((el) => {
-          el.style.display = !q || el.textContent.toLowerCase().includes(q) ? "" : "none";
+        if (!q) {
+          items.forEach((el) => { el.style.display = ""; });
+          catEls.forEach((catEl) => {
+            catEl.style.display = "";
+            const cid = catEl.getAttribute("data-nav-cat");
+            catEl.classList.toggle("is-open", openCats.has(cid));
+          });
+          return;
+        }
+        catEls.forEach((catEl) => {
+          const catLinks = Array.from(catEl.querySelectorAll("[data-admin-link]"));
+          let hits = 0;
+          catLinks.forEach((el) => {
+            const hit = el.textContent.toLowerCase().includes(q);
+            el.style.display = hit ? "" : "none";
+            if (hit) hits += 1;
+          });
+          catEl.style.display = hits > 0 ? "" : "none";
+          if (hits > 0) catEl.classList.add("is-open");
         });
       });
     }
@@ -418,55 +602,131 @@
       logoutBtn.addEventListener("click", async (e) => {
         e.preventDefault();
         try {
+          const ac = await import("./admin-common.js");
+          if (ac && typeof ac.rbacLogout === "function") {
+            await ac.rbacLogout(false);
+            return;
+          }
+        } catch (_) {}
+        try {
           const m = await import("./dashboard-common.js");
           if (m && typeof m.logout === "function") await m.logout();
         } catch (_) {}
-        location.href = "login.html";
+        location.href = "/admin-login";
       });
     }
+
+    // Filter sidebar links dynamically based on RBAC permissions
+    function applyRbacSidebarFilter(state) {
+      const actor = state?.actor;
+      if (!actor) return;
+      if (actor.isSuperAdmin || (actor.permissions || []).includes("*")) {
+        catEls.forEach((c) => { c.style.display = ""; });
+        items.forEach((l) => { l.style.display = ""; });
+        return;
+      }
+      const perms = new Set(actor.permissions || []);
+      const pagePerms = state.pagePermissions || {};
+      catEls.forEach((catEl) => {
+        const catLinks = Array.from(catEl.querySelectorAll("[data-admin-link]"));
+        let visibleCount = 0;
+        catLinks.forEach((link) => {
+          const hrefFile = String(link.getAttribute("href") || "").split("/").pop().toLowerCase();
+          const reqPerm = pagePerms[hrefFile];
+          const allowed = !reqPerm || perms.has(reqPerm);
+          link.style.display = allowed ? "" : "none";
+          if (allowed) visibleCount += 1;
+        });
+        catEl.style.display = visibleCount > 0 ? "" : "none";
+      });
+    }
+
+    if (window.__rmpRbacState) applyRbacSidebarFilter(window.__rmpRbacState);
+    window.addEventListener("rmp:rbac-ready", (ev) => applyRbacSidebarFilter(ev.detail));
+
+    // Unified Mobile Drawer (works across all 28 admin pages)
+    let overlay = document.querySelector(".rmp-mobile-overlay");
+    if (!overlay) {
+      overlay = document.createElement("div");
+      overlay.className = "rmp-mobile-overlay";
+      document.body.appendChild(overlay);
+    }
+
+    const closeMobileNav = () => {
+      sidebar.classList.remove("is-mobile-open");
+      overlay.classList.remove("is-open");
+    };
+    const openMobileNav = () => {
+      sidebar.classList.add("is-mobile-open");
+      overlay.classList.add("is-open");
+    };
+
+    if (adminTop) {
+      // Remove legacy mobile-nav-toggle if dashboard-mobile-nav.js ran
+      adminTop.querySelectorAll(".mobile-nav-toggle").forEach((el) => el.remove());
+      if (!adminTop.querySelector(".rmp-mobile-menu-btn")) {
+        const mobileBtn = document.createElement("button");
+        mobileBtn.type = "button";
+        mobileBtn.className = "rmp-mobile-menu-btn";
+        mobileBtn.setAttribute("aria-label", "Open navigation menu");
+        mobileBtn.innerHTML = ICONS.menu;
+        mobileBtn.addEventListener("click", () => {
+          if (sidebar.classList.contains("is-mobile-open")) closeMobileNav();
+          else openMobileNav();
+        });
+        const leftWrap = adminTop.querySelector("div:first-child");
+        if (leftWrap) {
+          const holder = document.createElement("div");
+          holder.className = "rmp-top-left";
+          leftWrap.parentNode.insertBefore(holder, leftWrap);
+          holder.append(mobileBtn, leftWrap);
+        } else {
+          adminTop.prepend(mobileBtn);
+        }
+      }
+    }
+
+    overlay.addEventListener("click", closeMobileNav);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeMobileNav();
+    });
+    sidebar.querySelectorAll("a.side-link").forEach((link) => {
+      link.addEventListener("click", () => {
+        if (window.innerWidth <= 980) closeMobileNav();
+      });
+    });
   }
 
+  // Only inject top-bar table search if page has a table and doesn't already have its own search input
+  const hasPageSearch = Boolean(document.querySelector(".main input[type='search'], #firmSearchInput, #adminFirmTableSearch, #searchInput, #itemSearch"));
   const topActions = document.querySelector(".top .top-actions");
-  if (topActions && !document.getElementById("adminGlobalSearch")) {
+  if (topActions && !hasPageSearch && document.querySelector(".main table tbody") && !document.getElementById("adminGlobalSearch")) {
     const wrap = document.createElement("div");
     wrap.style.display = "inline-flex";
     wrap.style.alignItems = "center";
     wrap.style.gap = "8px";
-    wrap.innerHTML = `<input id="adminGlobalSearch" class="side-search" placeholder="Search page..." style="height:34px;min-width:220px;margin:0;" />`;
+    wrap.innerHTML = `<input id="adminGlobalSearch" class="side-search" placeholder="Search table rows..." style="height:34px;min-width:200px;margin:0;" />`;
     topActions.prepend(wrap);
 
     const search = wrap.querySelector("#adminGlobalSearch");
-    const panels = Array.from(document.querySelectorAll(".main .panel"));
     const tables = Array.from(document.querySelectorAll(".main table tbody"));
-
     if (search) {
       search.addEventListener("input", () => {
         const q = search.value.trim().toLowerCase();
-        if (!q) {
-          panels.forEach((p) => (p.style.display = ""));
-          tables.forEach((tb) => {
-            Array.from(tb.querySelectorAll("tr")).forEach((tr) => (tr.style.display = ""));
+        tables.forEach((tb) => {
+          Array.from(tb.querySelectorAll("tr")).forEach((tr) => {
+            tr.style.display = !q || tr.textContent.toLowerCase().includes(q) ? "" : "none";
           });
-          return;
-        }
-
-        panels.forEach((p) => {
-          const txt = p.textContent.toLowerCase();
-          const tableRows = Array.from(p.querySelectorAll("tbody tr"));
-          if (!tableRows.length) {
-            p.style.display = txt.includes(q) ? "" : "none";
-            return;
-          }
-          let any = false;
-          tableRows.forEach((tr) => {
-            const hit = tr.textContent.toLowerCase().includes(q);
-            tr.style.display = hit ? "" : "none";
-            if (hit) any = true;
-          });
-          p.style.display = any || txt.includes(q) ? "" : "none";
         });
       });
     }
+  }
+
+  // Auto-load table pagination/sort/search helper on pages with .table-wrap
+  if (document.querySelector(".table-wrap:not([data-no-controls='1'])") && !window.__rmpAdminTableControlsBooted) {
+    const tc = document.createElement("script");
+    tc.src = "/admin-table-controls.js";
+    document.body.appendChild(tc);
   }
 
   mountLangToggle();

@@ -55,12 +55,26 @@ service cloud.firestore {
       request.auth.token.admin == true;
   }
 
-  // Allow users with specific roles to access team review profiles
+  // Allow users with specific roles to access documents only when authenticated
   match /databases/{database}/documents/{document=**} {
-    allow read, write: if request.auth != null && 
-      request.auth.token.admin == true ||
-      request.auth.token.team_review == true ||
-      request.auth.token.moderator == true;
+    allow read, write: if request.auth != null &&
+      (request.auth.token.admin == true ||
+       request.auth.token.team_review == true ||
+       request.auth.token.moderator == true);
+  }
+
+  // Lock RBAC collections to server-side firebase-admin SDK only
+  match /databases/{database}/documents/rbacRoles/{docId} {
+    allow read, write: if false;
+  }
+  match /databases/{database}/documents/rbacAdmins/{docId} {
+    allow read, write: if false;
+  }
+  match /databases/{database}/documents/rbacSessions/{docId} {
+    allow read, write: if false;
+  }
+  match /databases/{database}/documents/rbacAuditLogs/{docId} {
+    allow read, write: if false;
   }
 
   // Deny access to sensitive admin-only collections for non-admins

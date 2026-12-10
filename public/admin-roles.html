@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0a0b12" />
+  <title>Role &amp; Permission Management | Rank My Prop Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/dashboard-layout.css" />
+  <style>
+    .rbac-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(3, 4, 10, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .rbac-modal-backdrop.is-open { display: flex; }
+    .rbac-modal {
+      width: min(760px, 100%);
+      max-height: 90vh;
+      background: #10121c;
+      border: 1px solid rgba(122, 116, 255, 0.35);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.7);
+    }
+    .rbac-modal-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .rbac-modal-head h3 { margin: 0; font-size: 17px; }
+    .rbac-modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      display: grid;
+      gap: 14px;
+    }
+    .rbac-modal-foot {
+      padding: 14px 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .perm-mod-card {
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.02);
+      overflow: hidden;
+    }
+    .perm-mod-head {
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .perm-mod-head strong { font-size: 13.5px; color: #fff; }
+    .perm-mod-head small { display: block; font-size: 11.5px; color: #8c95b5; margin-top: 2px; }
+    .perm-mod-actions { display: flex; gap: 6px; align-items: center; }
+    .perm-mini-btn {
+      padding: 4px 9px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.04);
+      color: #cbd5e1;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .perm-mini-btn:hover { border-color: #7a74ff; color: #fff; }
+    .perm-mod-grid {
+      display: none;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      padding: 12px 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .perm-mod-card.is-open .perm-mod-grid { display: grid; }
+    .perm-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(0, 0, 0, 0.18);
+      cursor: pointer;
+      font-size: 12.5px;
+    }
+    .perm-check input[type="checkbox"] {
+      width: 16px !important;
+      height: 16px !important;
+      min-width: 16px;
+      margin: 2px 0 0 0;
+      padding: 0 !important;
+      flex-shrink: 0;
+      accent-color: #7a74ff;
+      cursor: pointer;
+    }
+    #roleStatusSelect {
+      color-scheme: dark;
+      background-color: #14172b;
+      color: #f3f5ff;
+    }
+    #roleStatusSelect option {
+      background-color: #14172b;
+      color: #f3f5ff;
+    }
+    .perm-check span { display: block; color: #eef0ff; font-weight: 600; }
+    .perm-check small { display: block; color: #7e87a7; font-size: 11px; margin-top: 2px; }
+    .perm-summary-box {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(122, 116, 255, 0.08);
+      border: 1px solid rgba(122, 116, 255, 0.25);
+      font-size: 12px;
+      color: #d6d2ff;
+    }
+    @media (max-width: 640px) {
+      .perm-mod-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-dot"></span><b>RMP Admin</b></div>
+    </aside>
+
+    <main class="main">
+      <header class="top">
+        <div>
+          <h3>Role &amp; Permission Management</h3>
+          <div class="welcome">Create custom staff roles and assign granular permissions discovered from your modules.</div>
+        </div>
+        <div class="top-actions">
+          <span class="chip" id="adminEmail">loading...</span>
+        </div>
+      </header>
+
+      <div id="notice" class="notice" style="display:none;"></div>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h3>Configured Roles</h3>
+            <p>Only the Super Admin can create, edit, or delete roles. Super Admin system role cannot be modified.</p>
+          </div>
+          <div class="panel-actions">
+            <button type="button" class="btn-primary" id="createRoleBtn">+ Create New Role</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Role Name</th>
+                <th>Description</th>
+                <th>Permissions</th>
+                <th>Assigned Staff</th>
+                <th>Status</th>
+                <th style="text-align:right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="rolesTableBody">
+              <tr><td colspan="6" class="empty">Loading roles...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Create / Edit Role Modal -->
+  <div class="rbac-modal-backdrop" id="roleModal" aria-hidden="true">
+    <div class="rbac-modal" role="dialog" aria-modal="true">
+      <div class="rbac-modal-head">
+        <h3 id="roleModalTitle">Create New Role</h3>
+        <button type="button" class="btn" id="closeRoleModalBtn">Close</button>
+      </div>
+      <div class="rbac-modal-body">
+        <input type="hidden" id="editingRoleId" />
+        <div style="display:grid;grid-template-columns:1fr 180px;gap:12px;">
+          <div class="field">
+            <label for="roleNameInput">Role Name</label>
+            <input id="roleNameInput" type="text" placeholder="e.g. Ticket Manager" required />
+          </div>
+          <div class="field">
+            <label for="roleStatusSelect">Role Status</label>
+            <select id="roleStatusSelect">
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="roleDescInput">Description</label>
+          <input id="roleDescInput" type="text" placeholder="Short description of what this role manages" />
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+          <strong style="font-size:13px;">Permission Checklist by Module</strong>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="perm-mini-btn" id="expandAllModsBtn">Expand All</button>
+            <button type="button" class="perm-mini-btn" id="collapseAllModsBtn">Collapse All</button>
+          </div>
+        </div>
+
+        <div id="permModulesList" style="display:grid;gap:10px;"></div>
+
+        <div class="perm-summary-box" id="permSummaryBox">
+          Selected Permissions: <strong>0</strong>
+        </div>
+      </div>
+      <div class="rbac-modal-foot">
+        <span style="font-size:12px;color:#8c95b5;">Deny-by-default: unchecked permissions are strictly blocked.</span>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn" id="cancelRoleModalBtn">Cancel</button>
+          <button type="button" class="btn-primary" id="saveRoleBtn">Save Role</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { enforceAdmin, bindLogout, showNotice, confirmAction, rbacFetch } from "./admin-common.js";
+
+    bindLogout("logoutBtn");
+
+    const notice = document.getElementById("notice");
+    const rolesTableBody = document.getElementById("rolesTableBody");
+    const roleModal = document.getElementById("roleModal");
+    const permModulesList = document.getElementById("permModulesList");
+    const permSummaryBox = document.getElementById("permSummaryBox");
+
+    let roles = [];
+    let catalog = [];
+
+    function updateSummary() {
+      const checked = Array.from(permModulesList.querySelectorAll("input[type='checkbox']:checked")).map((cb) => cb.value);
+      permSummaryBox.innerHTML = `<strong>${checked.length} permission(s) selected:</strong> ${checked.length ? checked.join(", ") : "None (all access denied)"}`;
+    }
+
+    function renderPermissionChecklist(selectedPerms = []) {
+      const selectedSet = new Set(selectedPerms);
+      permModulesList.innerHTML = catalog.map((mod, idx) => {
+        const modPerms = mod.permissions || [];
+        const checkedCount = modPerms.filter((p) => selectedSet.has(p.key)).length;
+        return `
+          <div class="perm-mod-card${idx < 2 || checkedCount > 0 ? " is-open" : ""}" data-mod-card="${mod.key}">
+            <div class="perm-mod-head">
+              <div>
+                <strong>${mod.label} (${checkedCount}/${modPerms.length})</strong>
+                <small>${mod.description || ""}</small>
+              </div>
+              <div class="perm-mod-actions">
+                <button type="button" class="perm-mini-btn" data-select-all="${mod.key}">Select All</button>
+                <button type="button" class="perm-mini-btn" data-deselect-all="${mod.key}">Deselect All</button>
+              </div>
+            </div>
+            <div class="perm-mod-grid">
+              ${modPerms.map((p) => `
+                <label class="perm-check">
+                  <input type="checkbox" value="${p.key}" ${selectedSet.has(p.key) ? "checked" : ""} />
+                  <div>
+                    <span>${p.label}</span>
+                    <small>${p.description || p.key}</small>
+                  </div>
+                </label>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      permModulesList.querySelectorAll(".perm-mod-head").forEach((head) => {
+        head.addEventListener("click", (e) => {
+          if (e.target.closest("button")) return;
+          head.closest(".perm-mod-card")?.classList.toggle("is-open");
+        });
+      });
+
+      permModulesList.querySelectorAll("[data-select-all]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const card = btn.closest(".perm-mod-card");
+          card?.classList.add("is-open");
+          card?.querySelectorAll("input[type='checkbox']").forEach((cb) => { cb.checked = true; });
+          updateSummary();
+        });
+      });
+
+      permModulesList.querySelectorAll("[data-deselect-all]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const card = btn.closest(".perm-mod-card");
+          card?.querySelectorAll("input[type='checkbox']").forEach((cb) => { cb.checked = false; });
+          updateSummary();
+        });
+      });
+
+      permModulesList.querySelectorAll("input[type='checkbox']").forEach((cb) => {
+        cb.addEventListener("change", updateSummary);
+      });
+
+      updateSummary();
+    }
+
+    function openRoleModal(role = null) {
+      document.getElementById("editingRoleId").value = role ? role.id : "";
+      document.getElementById("roleModalTitle").textContent = role ? `Edit Role: ${role.name}` : "Create New Role";
+      document.getElementById("roleNameInput").value = role ? role.name : "";
+      document.getElementById("roleDescInput").value = role ? role.description : "";
+      document.getElementById("roleStatusSelect").value = role ? (role.status || "active") : "active";
+      renderPermissionChecklist(role ? role.permissions : ["dashboard.view"]);
+      roleModal.classList.add("is-open");
+      roleModal.setAttribute("aria-hidden", "false");
+    }
+
+    function closeRoleModal() {
+      roleModal.classList.remove("is-open");
+      roleModal.setAttribute("aria-hidden", "true");
+    }
+
+    function renderRolesTable() {
+      if (!roles.length) {
+        rolesTableBody.innerHTML = '<tr><td colspan="6" class="empty">No roles configured.</td></tr>';
+        return;
+      }
+      rolesTableBody.innerHTML = roles.map((r) => {
+        const permCount = r.isSystem ? "All (*)" : `${(r.permissions || []).length} permissions`;
+        const stClass = r.status === "inactive" ? "inactive" : "active";
+        return `
+          <tr>
+            <td>
+              <strong>${r.name}</strong>
+              ${r.isSystem ? '<span class="status approved" style="margin-left:6px;">System Protected</span>' : ""}
+            </td>
+            <td style="max-width:300px;color:#9aa3c7;">${r.description || "—"}</td>
+            <td><span class="chip">${permCount}</span></td>
+            <td><strong>${r.assignedCount || 0}</strong> staff</td>
+            <td><span class="status ${stClass}">${r.status || "active"}</span></td>
+            <td style="text-align:right;white-space:nowrap;">
+              ${r.isSystem
+                ? '<span style="font-size:12px;color:#777f9d;">Immutable</span>'
+                : `<button type="button" class="btn" data-edit-role="${r.id}">Edit Role</button>
+                   <button type="button" class="btn-danger" data-del-role="${r.id}" style="margin-left:6px;">Delete</button>`
+              }
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      rolesTableBody.querySelectorAll("[data-edit-role]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const r = roles.find((x) => x.id === btn.dataset.editRole);
+          if (r) openRoleModal(r);
+        });
+      });
+
+      rolesTableBody.querySelectorAll("[data-del-role]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const r = roles.find((x) => x.id === btn.dataset.delRole);
+          if (!r) return;
+          const ok = await confirmAction({
+            title: `Delete Role "${r.name}"?`,
+            message: "This role will be permanently removed. Roles still assigned to staff cannot be deleted.",
+            confirmText: "Delete Role",
+            danger: true
+          });
+          if (!ok) return;
+          try {
+            await rbacFetch("/api/rbac/roles", { method: "DELETE", body: JSON.stringify({ id: r.id }) });
+            showNotice(notice, `Role "${r.name}" deleted.`);
+            await loadRoles();
+          } catch (err) {
+            showNotice(notice, err.message, "error");
+          }
+        });
+      });
+    }
+
+    async function loadRoles() {
+      try {
+        const data = await rbacFetch("/api/rbac/roles");
+        roles = data.roles || [];
+        catalog = data.catalog || [];
+        renderRolesTable();
+      } catch (err) {
+        const msg = err.code === "workspace_not_configured"
+          ? "Backend Firestore Admin SDK is not configured locally. Add FIREBASE_SERVICE_ACCOUNT_JSON to .env.local and restart the dev server."
+          : (err.message || "Failed to load roles.");
+        showNotice(notice, msg, "error");
+        rolesTableBody.innerHTML = `<tr><td colspan="5" class="empty" style="color:#fca5a5;">${msg}</td></tr>`;
+      }
+    }
+
+    document.getElementById("createRoleBtn").addEventListener("click", () => openRoleModal(null));
+    document.getElementById("closeRoleModalBtn").addEventListener("click", closeRoleModal);
+    document.getElementById("cancelRoleModalBtn").addEventListener("click", closeRoleModal);
+    document.getElementById("expandAllModsBtn").addEventListener("click", () => {
+      permModulesList.querySelectorAll(".perm-mod-card").forEach((c) => c.classList.add("is-open"));
+    });
+    document.getElementById("collapseAllModsBtn").addEventListener("click", () => {
+      permModulesList.querySelectorAll(".perm-mod-card").forEach((c) => c.classList.remove("is-open"));
+    });
+
+    document.getElementById("saveRoleBtn").addEventListener("click", async () => {
+      const id = document.getElementById("editingRoleId").value.trim();
+      const name = document.getElementById("roleNameInput").value.trim();
+      const description = document.getElementById("roleDescInput").value.trim();
+      const status = document.getElementById("roleStatusSelect").value;
+      const permissions = Array.from(permModulesList.querySelectorAll("input[type='checkbox']:checked")).map((cb) => cb.value);
+
+      if (!name) {
+        showNotice(notice, "Please enter a role name.", "error");
+        return;
+      }
+
+      const btn = document.getElementById("saveRoleBtn");
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+      try {
+        await rbacFetch("/api/rbac/roles", {
+          method: id ? "PATCH" : "POST",
+          body: JSON.stringify({ id, name, description, status, permissions })
+        });
+        closeRoleModal();
+        showNotice(notice, `Role "${name}" saved with ${permissions.length} permission(s).`);
+        await loadRoles();
+      } catch (err) {
+        showNotice(notice, err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Save Role";
+      }
+    });
+
+    enforceAdmin(async (user) => {
+      document.getElementById("adminEmail").textContent = user.email || "Super Admin";
+      await loadRoles();
+    }, { requiredPermission: "rbac.roles.manage" });
+  </script>
+  <script defer src="/admin-shell.js"></script>
+  <script type="module" src="/site-performance.js"></script>
+</body>
+</html>

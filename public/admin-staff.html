@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0a0b12" />
+  <title>Admin &amp; Staff Management | Rank My Prop Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/dashboard-layout.css" />
+  <style>
+    .rbac-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(3, 4, 10, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .rbac-modal-backdrop.is-open { display: flex; }
+    .rbac-modal {
+      width: min(680px, 100%);
+      max-height: 90vh;
+      background: #10121c;
+      border: 1px solid rgba(122, 116, 255, 0.35);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.7);
+    }
+    .rbac-modal-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .rbac-modal-head h3 { margin: 0; font-size: 17px; }
+    .rbac-modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      display: grid;
+      gap: 13px;
+    }
+    .rbac-modal-foot {
+      padding: 14px 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .firm-scope-box {
+      max-height: 170px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(122, 116, 255, 0.25);
+      background: #0d0f1c;
+    }
+    .firm-scope-item {
+      display: flex !important;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 10px;
+      margin: 0 !important;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      background: rgba(255, 255, 255, 0.03);
+      font-size: 12.5px;
+      font-weight: 500 !important;
+      color: #e4e8ff !important;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .firm-scope-item:hover {
+      border-color: rgba(122, 116, 255, 0.55);
+      background: rgba(122, 116, 255, 0.12);
+    }
+    .firm-scope-item input[type="checkbox"] {
+      width: 16px !important;
+      height: 16px !important;
+      min-width: 16px;
+      margin: 0;
+      padding: 0 !important;
+      flex-shrink: 0;
+      accent-color: #7a74ff;
+      cursor: pointer;
+    }
+    #staffRoleSelect {
+      color-scheme: dark;
+      background-color: #14172b;
+      color: #f3f5ff;
+      border-color: rgba(122, 116, 255, 0.45);
+    }
+    #staffRoleSelect option {
+      background-color: #14172b;
+      color: #f3f5ff;
+    }
+    .cred-box {
+      padding: 14px;
+      border-radius: 12px;
+      background: rgba(34, 197, 94, 0.08);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      display: grid;
+      gap: 8px;
+      font-size: 13px;
+    }
+    .cred-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.25);
+    }
+    .cred-row code { color: #86efac; font-size: 13px; }
+    @media (max-width: 640px) {
+      .firm-scope-box { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-dot"></span><b>RMP Admin</b></div>
+    </aside>
+
+    <main class="main">
+      <header class="top">
+        <div>
+          <h3>Admin &amp; Staff Management</h3>
+          <div class="welcome">Only the Super Admin can create staff login IDs, assign roles or firms, unlock accounts, and reset passwords.</div>
+        </div>
+        <div class="top-actions">
+          <span class="chip" id="adminEmail">loading...</span>
+        </div>
+      </header>
+
+      <div id="notice" class="notice" style="display:none;"></div>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h3>Administrative Staff Accounts</h3>
+            <p>Passwords are salted &amp; hashed with scrypt and never stored or displayed in plaintext after creation.</p>
+          </div>
+          <div class="panel-actions">
+            <a class="btn" href="/admin-roles">Manage Roles</a>
+            <button type="button" class="btn-primary" id="createAdminBtn">+ Create Admin</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Login ID</th>
+                <th>Name &amp; Email</th>
+                <th>Assigned Role</th>
+                <th>Firm Scope</th>
+                <th>Status</th>
+                <th>Last Login</th>
+                <th style="text-align:right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adminsTableBody">
+              <tr><td colspan="7" class="empty">Loading staff accounts...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Create / Edit Admin Modal -->
+  <div class="rbac-modal-backdrop" id="adminModal" aria-hidden="true">
+    <div class="rbac-modal" role="dialog" aria-modal="true">
+      <div class="rbac-modal-head">
+        <h3 id="adminModalTitle">Create Admin Account</h3>
+        <button type="button" class="btn" id="closeAdminModalBtn">Close</button>
+      </div>
+      <div class="rbac-modal-body">
+        <input type="hidden" id="editingAdminId" />
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="field">
+            <label for="staffNameInput">Employee Name</label>
+            <input id="staffNameInput" type="text" placeholder="e.g. Alex Carter" required />
+          </div>
+          <div class="field" id="emailWrap">
+            <label for="staffEmailInput">Email Address</label>
+            <input id="staffEmailInput" type="email" placeholder="alex@rankmyprop.in" required />
+          </div>
+        </div>
+
+        <div id="createOnlyWrap" style="display:grid;gap:12px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div class="field">
+              <label for="staffLoginIdInput">Login ID (leave blank to auto-generate)</label>
+              <input id="staffLoginIdInput" type="text" placeholder="e.g. rmp_alex_01" />
+            </div>
+            <div class="field">
+              <label for="staffTempPwInput">Temporary Password (min 12 chars)</label>
+              <div style="display:flex;gap:6px;">
+                <input id="staffTempPwInput" type="text" placeholder="Strong temporary password" style="flex:1;" />
+                <button type="button" class="btn" id="genPwBtn">Generate</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="staffRoleSelect">Assigned Role</label>
+          <select id="staffRoleSelect"></select>
+        </div>
+
+        <div class="field">
+          <label>Firm-Specific Access Scope (optional — leave all unchecked for global role access)</label>
+          <div class="firm-scope-box" id="firmScopeBox"></div>
+        </div>
+
+        <div id="rolePermPreview" style="padding:10px 12px;border-radius:10px;background:rgba(122,116,255,0.08);border:1px solid rgba(122,116,255,0.25);font-size:12px;color:#d6d2ff;"></div>
+      </div>
+      <div class="rbac-modal-foot">
+        <button type="button" class="btn" id="cancelAdminModalBtn">Cancel</button>
+        <button type="button" class="btn-primary" id="saveAdminBtn">Create Admin Account</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- One-Time Credentials Modal -->
+  <div class="rbac-modal-backdrop" id="credModal" aria-hidden="true">
+    <div class="rbac-modal" role="dialog" aria-modal="true" style="max-width:520px;">
+      <div class="rbac-modal-head">
+        <h3>One-Time Staff Credentials</h3>
+        <button type="button" class="btn" id="closeCredModalBtn">Done</button>
+      </div>
+      <div class="rbac-modal-body">
+        <p style="margin:0;font-size:13px;color:#9aa3c7;">Share these credentials securely. The temporary password cannot be viewed again after closing this window, and the user will be forced to change it on first login.</p>
+        <div class="cred-box">
+          <div class="cred-row"><span>Login URL</span><code>/admin-login</code></div>
+          <div class="cred-row"><span>Login ID</span><code id="credLoginId"></code></div>
+          <div class="cred-row"><span>Temporary Password</span><code id="credPassword"></code></div>
+        </div>
+      </div>
+      <div class="rbac-modal-foot">
+        <button type="button" class="btn-primary" id="copyCredsBtn">Copy Credentials</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { enforceAdmin, bindLogout, showNotice, confirmAction, rbacFetch } from "./admin-common.js";
+    import { db } from "./dashboard-common.js";
+    import { collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+    bindLogout("logoutBtn");
+
+    const notice = document.getElementById("notice");
+    const adminsTableBody = document.getElementById("adminsTableBody");
+    const adminModal = document.getElementById("adminModal");
+    const credModal = document.getElementById("credModal");
+    const staffRoleSelect = document.getElementById("staffRoleSelect");
+    const firmScopeBox = document.getElementById("firmScopeBox");
+    const rolePermPreview = document.getElementById("rolePermPreview");
+
+    let admins = [];
+    let roles = [];
+    let firms = [];
+    let loadPromise = null;
+    let lastLoadError = "";
+
+    function genStrongPassword() {
+      const upper = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+      const lower = "abcdefghijkmnopqrstuvwxyz";
+      const nums = "23456789";
+      const specs = "!@#$%^&*-_+=";
+      const all = upper + lower + nums + specs;
+      const arr = [
+        upper[Math.floor(Math.random() * upper.length)],
+        lower[Math.floor(Math.random() * lower.length)],
+        nums[Math.floor(Math.random() * nums.length)],
+        specs[Math.floor(Math.random() * specs.length)]
+      ];
+      while (arr.length < 16) arr.push(all[Math.floor(Math.random() * all.length)]);
+      return arr.sort(() => Math.random() - 0.5).join("");
+    }
+
+    function updatePermPreview() {
+      const role = roles.find((r) => r.id === staffRoleSelect.value);
+      const perms = role?.permissions || [];
+      rolePermPreview.innerHTML = `<strong>Role Permissions (${perms.length}):</strong> ${perms.length ? perms.join(", ") : "None"}`;
+    }
+
+    function renderSelectors(selectedRoleId = "", assignedFirms = []) {
+      const staffRoles = roles.filter((r) => !r.isSystem);
+      if (!staffRoles.length) {
+        const emptyLabel = loadPromise
+          ? "Loading roles..."
+          : (lastLoadError ? `Failed to load roles: ${lastLoadError}` : "No roles available (create a role in Role Management)");
+        staffRoleSelect.innerHTML = `<option value="">${emptyLabel}</option>`;
+      } else {
+        staffRoleSelect.innerHTML = staffRoles.map((r) => `<option value="${r.id}">${r.name} (${(r.permissions || []).length} perms)</option>`).join("");
+      }
+      if (selectedRoleId && staffRoles.some((r) => r.id === selectedRoleId)) staffRoleSelect.value = selectedRoleId;
+      updatePermPreview();
+
+      const firmSet = new Set(assignedFirms);
+      firmScopeBox.innerHTML = firms.length
+        ? firms.map((f) => `
+            <label class="firm-scope-item">
+              <input type="checkbox" value="${f.slug}" ${firmSet.has(f.slug) ? "checked" : ""} />
+              <span>${f.name}</span>
+            </label>
+          `).join("")
+        : `<span style="font-size:12px;color:#777f9d;">${loadPromise ? "Loading prop firms..." : "No prop firms found."}</span>`;
+    }
+
+    async function openAdminModal(admin = null) {
+      document.getElementById("editingAdminId").value = admin ? admin.id : "";
+      document.getElementById("adminModalTitle").textContent = admin ? `Edit Permissions: ${admin.name}` : "Create Admin Account";
+      document.getElementById("saveAdminBtn").textContent = admin ? "Save Changes" : "Create Admin Account";
+      document.getElementById("createOnlyWrap").style.display = admin ? "none" : "grid";
+      document.getElementById("emailWrap").style.display = admin ? "none" : "grid";
+      document.getElementById("staffNameInput").value = admin ? admin.name : "";
+      document.getElementById("staffEmailInput").value = admin ? admin.email : "";
+      document.getElementById("staffLoginIdInput").value = "";
+      document.getElementById("staffTempPwInput").value = admin ? "" : genStrongPassword();
+      renderSelectors(admin?.roleId || "", admin?.assignedFirmSlugs || []);
+      adminModal.classList.add("is-open");
+      adminModal.setAttribute("aria-hidden", "false");
+      if (!roles.length || lastLoadError) {
+        await loadAdmins();
+        renderSelectors(admin?.roleId || "", admin?.assignedFirmSlugs || []);
+      }
+    }
+
+    function closeAdminModal() {
+      adminModal.classList.remove("is-open");
+      adminModal.setAttribute("aria-hidden", "true");
+    }
+
+    function showCredentials(loginId, password) {
+      document.getElementById("credLoginId").textContent = loginId;
+      document.getElementById("credPassword").textContent = password;
+      credModal.classList.add("is-open");
+      credModal.setAttribute("aria-hidden", "false");
+    }
+
+    function renderAdminsTable() {
+      if (!admins.length) {
+        adminsTableBody.innerHTML = '<tr><td colspan="7" class="empty">No staff accounts created yet. Click "+ Create Admin" to add one.</td></tr>';
+        return;
+      }
+      adminsTableBody.innerHTML = admins.map((a) => {
+        const stClass = a.status === "active" ? "active" : (a.status === "locked" ? "pending" : "banned");
+        const firmsLabel = (a.assignedFirmSlugs || []).length ? a.assignedFirmSlugs.join(", ") : "All / Role Default";
+        const lastLogin = a.lastLoginAt ? new Date(a.lastLoginAt).toLocaleString() : "Never";
+        return `
+          <tr>
+            <td><code style="color:#a78bfa;">${a.loginId}</code></td>
+            <td><strong>${a.name}</strong><div style="font-size:11.5px;color:#8c95b5;">${a.email}</div></td>
+            <td><span class="chip">${a.roleName}</span></td>
+            <td style="max-width:190px;font-size:12px;color:#b8c0de;">${firmsLabel}</td>
+            <td>
+              <span class="status ${stClass}">${a.status}</span>
+              ${a.mustChangePassword ? '<div style="font-size:10.5px;color:#fbbf24;margin-top:3px;">Temp PW pending</div>' : ""}
+            </td>
+            <td style="font-size:12px;color:#8c95b5;">${lastLogin}</td>
+            <td style="text-align:right;white-space:nowrap;">
+              <button type="button" class="btn" data-edit-admin="${a.id}">Edit</button>
+              <button type="button" class="btn" data-reset-pw="${a.id}">Reset PW</button>
+              ${a.status === "locked" ? `<button type="button" class="btn" data-unlock-admin="${a.id}">Unlock</button>` : ""}
+              ${a.status === "suspended"
+                ? `<button type="button" class="btn" data-activate-admin="${a.id}">Activate</button>`
+                : `<button type="button" class="btn" data-suspend-admin="${a.id}">Suspend</button>`
+              }
+              <button type="button" class="btn-danger" data-del-admin="${a.id}">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      adminsTableBody.querySelectorAll("[data-edit-admin]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const a = admins.find((x) => x.id === btn.dataset.editAdmin);
+          if (a) openAdminModal(a);
+        });
+      });
+
+      adminsTableBody.querySelectorAll("[data-reset-pw]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const a = admins.find((x) => x.id === btn.dataset.resetPw);
+          if (!a) return;
+          const ok = await confirmAction({
+            title: `Reset Password for ${a.name}?`,
+            message: "This will generate a new 16-character temporary password, force a password change on next login, and revoke all active sessions.",
+            confirmText: "Reset Password",
+            danger: false
+          });
+          if (!ok) return;
+          try {
+            const res = await rbacFetch("/api/rbac/admins", {
+              method: "PATCH",
+              body: JSON.stringify({ id: a.id, action: "reset_password" })
+            });
+            showNotice(notice, `Password reset for ${a.loginId}.`);
+            if (res.oneTimePassword) showCredentials(a.loginId, res.oneTimePassword);
+            await loadAdmins();
+          } catch (err) {
+            showNotice(notice, err.message, "error");
+          }
+        });
+      });
+
+      const doStatusAction = async (id, action, label) => {
+        try {
+          await rbacFetch("/api/rbac/admins", { method: "PATCH", body: JSON.stringify({ id, action }) });
+          showNotice(notice, `Account ${label}.`);
+          await loadAdmins();
+        } catch (err) {
+          showNotice(notice, err.message, "error");
+        }
+      };
+
+      adminsTableBody.querySelectorAll("[data-unlock-admin]").forEach((b) => b.addEventListener("click", () => doStatusAction(b.dataset.unlockAdmin, "unlock", "unlocked")));
+      adminsTableBody.querySelectorAll("[data-activate-admin]").forEach((b) => b.addEventListener("click", () => doStatusAction(b.dataset.activateAdmin, "activate", "activated")));
+      adminsTableBody.querySelectorAll("[data-suspend-admin]").forEach((b) => {
+        b.addEventListener("click", async () => {
+          const ok = await confirmAction({
+            title: "Suspend Staff Account?",
+            message: "All active sessions will be terminated immediately and the staff member will be blocked from signing in.",
+            confirmText: "Suspend Account",
+            danger: true
+          });
+          if (ok) doStatusAction(b.dataset.suspendAdmin, "suspend", "suspended");
+        });
+      });
+
+      adminsTableBody.querySelectorAll("[data-del-admin]").forEach((b) => {
+        b.addEventListener("click", async () => {
+          const a = admins.find((x) => x.id === b.dataset.delAdmin);
+          if (!a) return;
+          const ok = await confirmAction({
+            title: `Delete Admin "${a.name}"?`,
+            message: `This permanently deletes login ID "${a.loginId}".`,
+            confirmText: "Delete Account",
+            danger: true
+          });
+          if (!ok) return;
+          try {
+            await rbacFetch("/api/rbac/admins", { method: "DELETE", body: JSON.stringify({ id: a.id }) });
+            showNotice(notice, `Account "${a.loginId}" deleted.`);
+            await loadAdmins();
+          } catch (err) {
+            showNotice(notice, err.message, "error");
+          }
+        });
+      });
+    }
+
+    async function loadAdmins() {
+      if (loadPromise) return loadPromise;
+      lastLoadError = "";
+      loadPromise = (async () => {
+        try {
+          const data = await rbacFetch("/api/rbac/admins");
+          admins = data.admins || [];
+          roles = data.roles || [];
+          firms = data.firms || [];
+          if (!firms.length) {
+            try {
+              const snap = await getDocs(collection(db, "firms"));
+              const list = [];
+              snap.forEach((d) => {
+                const f = d.data() || {};
+                const slug = String(f.slug || d.id || f.name || "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+                if (slug) list.push({ slug, name: f.name || slug });
+              });
+              list.sort((a, b) => a.name.localeCompare(b.name));
+              firms = list;
+            } catch (_) {}
+          }
+          renderAdminsTable();
+          if (adminModal.classList.contains("is-open")) {
+            renderSelectors(staffRoleSelect.value, Array.from(firmScopeBox.querySelectorAll("input:checked")).map((cb) => cb.value));
+          }
+        } catch (err) {
+          const msg = err.code === "workspace_not_configured"
+            ? "Backend Firestore Admin SDK is not configured locally. Add FIREBASE_SERVICE_ACCOUNT_JSON to .env.local and restart the dev server."
+            : (err.message || "Failed to load roles and staff accounts.");
+          lastLoadError = msg;
+          showNotice(notice, msg, "error");
+          adminsTableBody.innerHTML = `<tr><td colspan="7" class="empty" style="color:#fca5a5;">${msg}</td></tr>`;
+        } finally {
+          loadPromise = null;
+        }
+      })();
+      return loadPromise;
+    }
+
+    staffRoleSelect.addEventListener("change", updatePermPreview);
+    document.getElementById("createAdminBtn").addEventListener("click", () => openAdminModal(null));
+    document.getElementById("closeAdminModalBtn").addEventListener("click", closeAdminModal);
+    document.getElementById("cancelAdminModalBtn").addEventListener("click", closeAdminModal);
+    document.getElementById("genPwBtn").addEventListener("click", () => {
+      document.getElementById("staffTempPwInput").value = genStrongPassword();
+    });
+    document.getElementById("closeCredModalBtn").addEventListener("click", () => {
+      credModal.classList.remove("is-open");
+      credModal.setAttribute("aria-hidden", "true");
+    });
+    document.getElementById("copyCredsBtn").addEventListener("click", async () => {
+      const lid = document.getElementById("credLoginId").textContent;
+      const pw = document.getElementById("credPassword").textContent;
+      await navigator.clipboard.writeText(`RankMyProp Admin Login\nURL: ${location.origin}/admin-login\nLogin ID: ${lid}\nTemporary Password: ${pw}`);
+      showNotice(notice, "Credentials copied to clipboard!");
+    });
+
+    document.getElementById("saveAdminBtn").addEventListener("click", async () => {
+      const id = document.getElementById("editingAdminId").value.trim();
+      const name = document.getElementById("staffNameInput").value.trim();
+      const email = document.getElementById("staffEmailInput").value.trim();
+      const loginId = document.getElementById("staffLoginIdInput").value.trim();
+      const password = document.getElementById("staffTempPwInput").value;
+      const roleId = staffRoleSelect.value;
+      const assignedFirmSlugs = Array.from(firmScopeBox.querySelectorAll("input:checked")).map((cb) => cb.value);
+
+      const btn = document.getElementById("saveAdminBtn");
+      btn.disabled = true;
+      try {
+        if (id) {
+          await rbacFetch("/api/rbac/admins", {
+            method: "PATCH",
+            body: JSON.stringify({ id, action: "update", name, roleId, assignedFirmSlugs })
+          });
+          closeAdminModal();
+          showNotice(notice, `Updated "${name}" permissions & scope.`);
+        } else {
+          const res = await rbacFetch("/api/rbac/admins", {
+            method: "POST",
+            body: JSON.stringify({ name, email, loginId, password, roleId, assignedFirmSlugs })
+          });
+          closeAdminModal();
+          showNotice(notice, `Created admin "${res.oneTimeCredentials.loginId}".`);
+          showCredentials(res.oneTimeCredentials.loginId, res.oneTimeCredentials.temporaryPassword);
+        }
+        await loadAdmins();
+      } catch (err) {
+        showNotice(notice, err.message, "error");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    enforceAdmin(async (user) => {
+      document.getElementById("adminEmail").textContent = user.email || "Super Admin";
+      await loadAdmins();
+    }, { requiredPermission: "rbac.admins.manage" });
+  </script>
+  <script defer src="/admin-shell.js"></script>
+  <script type="module" src="/site-performance.js"></script>
+</body>
+</html>

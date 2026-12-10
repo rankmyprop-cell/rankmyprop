@@ -1,4 +1,4 @@
-﻿:root {
+:root {
   --bg: #0a0b12;
   --panel: #121424;
   --panel-soft: #171a2f;
@@ -422,7 +422,7 @@ body {
   font-weight: 700;
 }
 
-.field input,
+.field input:not([type="checkbox"]):not([type="radio"]),
 .field select,
 .field textarea {
   width: 100%;
@@ -435,6 +435,17 @@ body {
   padding: 0 10px;
   font: inherit;
   font-size: 13px;
+}
+
+.field select,
+select {
+  color-scheme: dark;
+}
+
+.field select option,
+select option {
+  background-color: #131626;
+  color: #ecf0ff;
 }
 
 .file-upload {

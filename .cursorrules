@@ -1,0 +1,12 @@
+# Strict Change & Approval Rules
+
+1. ASK BEFORE MAKING ANY CHANGES:
+   - Do NOT edit, create, or delete any files without asking the user and getting explicit permission first.
+   - Always describe the exact change and wait for user confirmation.
+
+2. ONLY CHANGE WHAT IS REQUESTED:
+   - Only modify the exact lines or files the user explicitly asked to change.
+   - Do NOT touch anything else. No extra refactoring, no cleanup, no unrequested improvements.
+
+3. GIT SAFETY:
+   - Do NOT run git commits or git push commands unless explicitly requested by the user.

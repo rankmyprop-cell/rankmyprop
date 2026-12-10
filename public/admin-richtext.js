@@ -60,8 +60,12 @@
     ping(el);
   }
 
+  var skipNames = /json$|profileimagedata|faqtext|countries|tags|sortoptions|targetpaths|raw/i;
+
   areas.forEach(function (el) {
-    if (!el || el.dataset.richtextReady === "1" || el.dataset.noRichtext === "1") return;
+    if (!el || el.dataset.richtextReady === "1" || el.dataset.noRichtext === "1" || el.readOnly) return;
+    var key = String(el.name || el.id || "").trim();
+    if (skipNames.test(key)) return;
     el.dataset.richtextReady = "1";
 
     var bar = document.createElement("div");

@@ -158,7 +158,7 @@
       const visible = getVisibleRows();
       const lines = ["email,subscribed_at"];
       visible.forEach((r) => lines.push(`\"${String(r.email || "").replace(/\"/g, '\"\"')}\",\"${fmtDate(r.createdAt)}\"`));
-      const blob = new Blob([lines.join("\\n")], { type: "text/csv;charset=utf-8;" });
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = "newsletter-subscribers.csv";
@@ -212,7 +212,7 @@
       const emails = getVisibleRows().map((r) => String(r.email || "").trim()).filter(Boolean);
       if (!emails.length) return showNotice(notice, "No emails to copy.", "error");
       try {
-        await navigator.clipboard.writeText(emails.join("\\n"));
+        await navigator.clipboard.writeText(emails.join("\n"));
         showNotice(notice, "Emails copied.");
       } catch (_) {
         showNotice(notice, "Clipboard permission denied.", "error");

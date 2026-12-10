@@ -491,7 +491,7 @@
   <script type="module">
     import { collection, deleteDoc, doc, getDoc, getDocs, serverTimestamp, setDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
     import { auth, db } from "./dashboard-common.js";
-    import { bindLogout, enforceAdmin, formDataToObj, showNotice } from "./admin-common.js";
+    import { bindLogout, enforceAdmin, formDataToObj, showNotice, getRbacActor, hasPermission, rbacFetch } from "./admin-common.js";
     import { OTHER_FIRM_ID, compressFirmLogo, createFirmIdentity, renderFirmIdentityOptions } from "./firm-identity-service.js";
     import { wirePushButton } from "./admin-push-client.js";
     import { CLOUDFLARE_API_URL } from "./cloudflare-config.js";
@@ -1627,7 +1627,7 @@
             <td style="padding:10px 14px;color:#fff;font-weight:600;">#${f.ranking || f.sortOrder || 999}</td>
             <td style="padding:10px 14px;">${statusBadge}</td>
             <td style="padding:10px 14px;text-align:right;">
-              <button type="button" class="btn" data-edit-firm-id="${escapeHtml(f.id)}" style="padding:5px 12px;font-size:12px;">Edit Firm</button>
+              <button type="button" class="btn edit-firm-table-btn" data-edit-firm-id="${escapeHtml(f.id)}" style="padding:5px 12px;font-size:12px;cursor:pointer;">Edit Firm</button>
             </td>
           </tr>
         `;
@@ -1641,19 +1641,25 @@
       let loadError = "";
 
       try {
-        const [snap, statsSnap] = await Promise.all([
-          getDocs(collection(db, "firms")),
-          getDocs(collection(db, "firmRatingStats"))
-        ]);
-        snap.forEach((d) => nextFirms.push({ id: d.id, ...d.data() }));
-        statsSnap.forEach((d) => nextStatsMap.set(String(d.id || "").trim(), { id: d.id, ...d.data() }));
-        DEFAULT_BEST_FIRMS.forEach((def) => {
-          const k = String(def.slug || def.id || "").toLowerCase();
-          if (k && !nextFirms.some((f) => String(f.slug || f.id || "").toLowerCase() === k)) {
-            nextFirms.push({ id: def.id || def.slug, ...def });
-          }
-        });
-        if (nextFirms.length) writeFirmCache(nextFirms, nextStatsMap);
+        const actor = getRbacActor();
+        if (actor && !actor.isSuperAdmin) {
+          const res = await rbacFetch("/api/rbac/workspace?resource=firms");
+          nextFirms = Array.isArray(res.firms) ? res.firms : [];
+        } else {
+          const [snap, statsSnap] = await Promise.all([
+            getDocs(collection(db, "firms")),
+            getDocs(collection(db, "firmRatingStats"))
+          ]);
+          snap.forEach((d) => nextFirms.push({ id: d.id, ...d.data() }));
+          statsSnap.forEach((d) => nextStatsMap.set(String(d.id || "").trim(), { id: d.id, ...d.data() }));
+          DEFAULT_BEST_FIRMS.forEach((def) => {
+            const k = String(def.slug || def.id || "").toLowerCase();
+            if (k && !nextFirms.some((f) => String(f.slug || f.id || "").toLowerCase() === k)) {
+              nextFirms.push({ id: def.id || def.slug, ...def });
+            }
+          });
+          if (nextFirms.length) writeFirmCache(nextFirms, nextStatsMap);
+        }
       } catch (err) {
         loadError = err?.message || "Backend read failed";
       }
@@ -1698,113 +1704,6 @@
       await loadTeamReviewProfile(active);
       await syncMissingRuleModelsToCloudflare(active);
       if (usedCache) showNotice(notice, "Live read unavailable. Loaded cached firm data + draft safely.", "warn");
-    }
-
-    let selectedAdminCategory = "all";
-
-    function renderCategoryManagerTable() {
-      const tableBody = document.getElementById("adminFirmsTableBody");
-      const pillsContainer = document.getElementById("adminCategoryPills");
-      const totalChip = document.getElementById("categoryFirmsTotalChip");
-      const countLabel = document.getElementById("adminTableCountLabel");
-      const searchInput = document.getElementById("adminFirmTableSearch");
-      if (!tableBody || !pillsContainer) return;
-
-      const searchQuery = String(searchInput?.value || "").toLowerCase().trim();
-
-      const counts = { all: firms.length, cfd: 0, futures: 0, crypto: 0, indian: 0, prediction: 0, perps: 0 };
-      firms.forEach((f) => {
-        const cats = f.bestCategories || {};
-        if (cats.cfd) counts.cfd++;
-        if (cats.futures) counts.futures++;
-        if (cats.crypto) counts.crypto++;
-        if (cats.indian || f.bestRegions?.india || f.country === "India" || f.slug === "trade-bridges") counts.indian++;
-        if (cats.prediction) counts.prediction++;
-        if (cats.perps) counts.perps++;
-      });
-
-      if (totalChip) totalChip.textContent = `Total Firms: ${firms.length}`;
-
-      const categoryDefs = [
-        { key: "all", label: "All Firms" },
-        { key: "cfd", label: "Best CFD" },
-        { key: "futures", label: "Best Futures" },
-        { key: "crypto", label: "Best Crypto" },
-        { key: "indian", label: "Best Indian" },
-        { key: "prediction", label: "Best Prediction" },
-        { key: "perps", label: "Best Perps" }
-      ];
-
-      pillsContainer.innerHTML = categoryDefs.map((c) => `
-        <button type="button" class="btn ${selectedAdminCategory === c.key ? "btn-primary" : ""}" data-category-filter="${c.key}" style="padding:6px 14px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;">
-          ${c.label} (${counts[c.key] || 0})
-        </button>
-      `).join("");
-
-      const filtered = firms.filter((f) => {
-        if (selectedAdminCategory !== "all") {
-          const cats = f.bestCategories || {};
-          const match = selectedAdminCategory === "indian"
-            ? Boolean(cats.indian || f.bestRegions?.india || f.country === "India" || f.slug === "trade-bridges")
-            : Boolean(cats[selectedAdminCategory]);
-          if (!match) return false;
-        }
-        if (searchQuery) {
-          const text = [f.name, f.slug, f.id, f.country].join(" ").toLowerCase();
-          if (!text.includes(searchQuery)) return false;
-        }
-        return true;
-      });
-
-      if (countLabel) countLabel.textContent = `Showing ${filtered.length} of ${firms.length} firms`;
-
-      if (!filtered.length) {
-        tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:24px;color:#888;">No firms found matching current filter.</td></tr>`;
-        return;
-      }
-
-      tableBody.innerHTML = filtered.map((f) => {
-        const cats = f.bestCategories || {};
-        const catRanks = f.categoryRankings || {};
-        const assigned = categoryDefs.filter((c) => c.key !== "all" && (cats[c.key] || (c.key === "indian" && (f.bestRegions?.india || f.country === "India" || f.slug === "trade-bridges"))));
-        const assignedBadges = assigned.length
-          ? assigned.map((c) => `<span style="display:inline-block;padding:2px 8px;margin:2px;border-radius:4px;font-size:11px;font-weight:600;background:rgba(122,116,255,0.18);border:1px solid rgba(122,116,255,0.35);color:#cfcbff;">${c.label}</span>`).join("")
-          : `<span style="color:#666;font-size:11.5px;">None</span>`;
-
-        const rankPills = assigned.length
-          ? assigned.map((c) => {
-              const r = catRanks[c.key];
-              return `<span style="font-size:11px;color:#a78bfa;margin-right:6px;">${c.key.toUpperCase()}: <strong>#${(Number.isFinite(r) && r > 0) ? r : (f.ranking || "-")}</strong></span>`;
-            }).join(" ")
-          : "-";
-
-        const logoHtml = f.logo
-          ? `<img src="${f.logo}" style="width:26px;height:26px;border-radius:6px;object-fit:cover;" onerror="this.style.display='none'" />`
-          : `<span style="display:inline-block;width:26px;height:26px;line-height:26px;text-align:center;border-radius:6px;background:#2a2a3d;color:#fff;font-size:10px;font-weight:700;">${(f.name || "TB").slice(0,2).toUpperCase()}</span>`;
-
-        const statusBadge = f.active !== false
-          ? `<span style="color:#4ade80;font-size:12px;font-weight:600;">Active</span>`
-          : `<span style="color:#f87171;font-size:12px;">Inactive</span>`;
-
-        return `
-          <tr style="border-bottom:1px solid rgba(255,255,255,0.05);transition:background 0.15s ease;" onmouseover="this.style.background='rgba(255,255,255,0.02)'" onmouseout="this.style.background='transparent'">
-            <td style="padding:10px 14px;display:flex;align-items:center;gap:10px;">
-              ${logoHtml}
-              <div>
-                <strong style="color:#fff;font-size:13.5px;">${f.name || f.slug || f.id}</strong>
-                <div style="color:#888;font-size:11px;">${f.slug || f.id} • ${f.country || "Global"}</div>
-              </div>
-            </td>
-            <td style="padding:10px 14px;">${assignedBadges}</td>
-            <td style="padding:10px 14px;">${rankPills}</td>
-            <td style="padding:10px 14px;color:#fff;font-weight:600;">#${f.ranking || f.sortOrder || 999}</td>
-            <td style="padding:10px 14px;">${statusBadge}</td>
-            <td style="padding:10px 14px;text-align:right;">
-              <button type="button" class="btn edit-firm-table-btn" data-edit-firm-id="${f.id}" style="padding:5px 12px;font-size:12px;cursor:pointer;">Edit Firm</button>
-            </td>
-          </tr>
-        `;
-      }).join("");
     }
 
     document.getElementById("adminCategoryPills")?.addEventListener("click", (e) => {
@@ -2146,8 +2045,16 @@
         payload.rulesPanelData = normalizedRules && typeof normalizedRules === "object"
           ? normalizeRulesPanelData(normalizedRules, { ...currentRow, name: payload.name, evaluationPrograms })
           : normalizeRulesPanelData({}, { ...currentRow, name: payload.name, evaluationPrograms });
-        await setDoc(doc(db, "firms", id), payload, { merge: true });
-        await mirrorFirmToCloudflare(id, payload);
+        const actor = getRbacActor();
+        if (actor && !actor.isSuperAdmin) {
+          await rbacFetch("/api/rbac/workspace", {
+            method: "PUT",
+            body: JSON.stringify({ resource: "firm", firmId: id, slug: payload.slug, data: payload })
+          });
+        } else {
+          await setDoc(doc(db, "firms", id), payload, { merge: true });
+          await mirrorFirmToCloudflare(id, payload);
+        }
         await Promise.allSettled([
           setDoc(doc(db, "firmRatingStats", id), {
             firmSlug: canonicalSlug,
@@ -2387,8 +2294,17 @@
     bindLogout("logoutBtn");
     enforceAdmin(async (user) => {
       document.getElementById("adminEmail").textContent = user.email || "Admin";
-      await loadFirms();
-    });
+      if (!hasPermission("firms.create")) {
+        const cb = document.getElementById("createFirmBtn");
+        if (cb) cb.style.display = "none";
+      }
+      if (!hasPermission("firms.delete")) {
+        const dbBtn = document.getElementById("deleteFirmBtn");
+        if (dbBtn) dbBtn.style.display = "none";
+      }
+      const qFirm = new URLSearchParams(location.search).get("firm") || "";
+      await loadFirms(qFirm);
+    }, { requiredPermission: "firms.view" });
 
     ["detailMeta", "metaCeo", "metaMarketsCsv", "metaFounded", "metaHeadquarters"].forEach((name) => {
       const el = form.elements.namedItem(name);

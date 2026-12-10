@@ -39,6 +39,16 @@ for (const endpoint of supportHandlers) {
   app.all(`/api/${endpoint}`, handler)
 }
 app.all('/api/support-refresh', require('../api/support-session.js'))
+app.all('/api/admin-stats', require('../api/admin-stats.js'))
+app.all('/api/newsletter-subscribe', require('../api/newsletter-subscribe.js'))
+
+const rbacAuthHandler = require('../api/rbac-auth.js')
+app.all('/api/rbac/auth', rbacAuthHandler)
+app.all('/api/rbac/auth/:action', rbacAuthHandler)
+app.all('/api/rbac/roles', require('../api/rbac-roles.js'))
+app.all('/api/rbac/admins', require('../api/rbac-admins.js'))
+app.all('/api/rbac/audit', require('../api/rbac-audit.js'))
+app.all('/api/rbac/workspace', require('../api/rbac-workspace.js'))
 
 // Keep local development on the same route-content contract as the production
 // Cloudflare Worker compatibility API. This is registered before static assets.

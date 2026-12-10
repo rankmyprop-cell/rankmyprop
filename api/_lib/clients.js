@@ -94,6 +94,10 @@ function getFirebaseApp() {
 }
 
 function firestore() {
+  if (!env("FIREBASE_SERVICE_ACCOUNT_JSON") && env("NODE_ENV") !== "production") {
+    const { getLocalRbacFirestore } = require("./local-rbac-store");
+    return getLocalRbacFirestore();
+  }
   return getFirestore(getFirebaseApp());
 }
 

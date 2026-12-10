@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0a0b12" />
+  <title>Security &amp; Audit Logs | Rank My Prop Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/dashboard-layout.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-dot"></span><b>RMP Admin</b></div>
+    </aside>
+
+    <main class="main">
+      <header class="top">
+        <div>
+          <h3>Security &amp; Audit Logs</h3>
+          <div class="welcome">Immutable audit trail of admin logins, failed attempts, lockouts, role updates, and resource changes.</div>
+        </div>
+        <div class="top-actions">
+          <span class="chip" id="adminEmail">loading...</span>
+        </div>
+      </header>
+
+      <section class="cards">
+        <article class="card"><h3>Total Events</h3><div class="metric-value" id="logTotal">0</div></article>
+        <article class="card"><h3>Failed Logins</h3><div class="metric-value" id="logFailed">0</div></article>
+        <article class="card"><h3>Account Lockouts</h3><div class="metric-value" id="logLockouts">0</div></article>
+        <article class="card"><h3>Denied Attempts</h3><div class="metric-value" id="logDenied">0</div></article>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h3>Administrative Activity &amp; Security Events</h3>
+            <p>Logs are append-only and protected against modification or deletion by staff.</p>
+          </div>
+          <div class="panel-actions">
+            <select id="statusFilterSelect" class="btn">
+              <option value="">All Statuses</option>
+              <option value="success">Success</option>
+              <option value="failure">Failure</option>
+              <option value="denied">Denied</option>
+            </select>
+            <button type="button" class="btn-primary" id="refreshLogsBtn">Refresh</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Timestamp</th>
+                <th>Admin</th>
+                <th>Action</th>
+                <th>Module</th>
+                <th>Target Resource</th>
+                <th>Status</th>
+                <th>IP Address</th>
+              </tr>
+            </thead>
+            <tbody id="logsTableBody">
+              <tr><td colspan="7" class="empty">Loading audit logs...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module">
+    import { enforceAdmin, bindLogout, rbacFetch } from "./admin-common.js";
+
+    bindLogout("logoutBtn");
+
+    const logsTableBody = document.getElementById("logsTableBody");
+    const statusFilterSelect = document.getElementById("statusFilterSelect");
+
+    async function loadLogs() {
+      const status = statusFilterSelect.value;
+      const url = `/api/rbac/audit?limit=250${status ? `&status=${encodeURIComponent(status)}` : ""}`;
+      try {
+        const data = await rbacFetch(url);
+        const s = data.summary || {};
+        document.getElementById("logTotal").textContent = String(s.total || 0);
+        document.getElementById("logFailed").textContent = String(s.failedLogins || 0);
+        document.getElementById("logLockouts").textContent = String(s.lockouts || 0);
+        document.getElementById("logDenied").textContent = String(s.deniedActions || 0);
+
+        const logs = data.logs || [];
+        if (!logs.length) {
+          logsTableBody.innerHTML = '<tr><td colspan="7" class="empty">No audit logs recorded yet.</td></tr>';
+          return;
+        }
+
+        logsTableBody.innerHTML = logs.map((l) => {
+          const stClass = l.status === "success" ? "approved" : (l.status === "denied" ? "banned" : "pending");
+          return `
+            <tr>
+              <td style="white-space:nowrap;font-size:12px;color:#9aa3c7;">${l.timestamp ? new Date(l.timestamp).toLocaleString() : "—"}</td>
+              <td><strong>${l.adminName || "—"}</strong><div style="font-size:11px;color:#7e87a7;">${l.adminLoginId || l.adminId || ""}</div></td>
+              <td><code style="color:#c4b5fd;font-size:12px;">${l.action || ""}</code></td>
+              <td>${l.module || "—"}</td>
+              <td style="font-size:12px;color:#cbd5e1;">${l.targetResource || "—"}</td>
+              <td><span class="status ${stClass}">${l.status || "—"}</span></td>
+              <td style="font-size:12px;color:#7e87a7;">${l.ip || "—"}</td>
+            </tr>
+          `;
+        }).join("");
+      } catch (err) {
+        const msg = err.code === "workspace_not_configured"
+          ? "Backend Firestore Admin SDK is not configured locally. Add FIREBASE_SERVICE_ACCOUNT_JSON to .env.local and restart the dev server."
+          : (err.message || "Failed to load security logs.");
+        logsTableBody.innerHTML = `<tr><td colspan="7" class="empty" style="color:#fca5a5;">${msg}</td></tr>`;
+      }
+    }
+
+    statusFilterSelect.addEventListener("change", loadLogs);
+    document.getElementById("refreshLogsBtn").addEventListener("click", loadLogs);
+
+    enforceAdmin(async (user) => {
+      document.getElementById("adminEmail").textContent = user.email || "Super Admin";
+      await loadLogs();
+    }, { requiredPermission: "rbac.audit.view" });
+  </script>
+  <script defer src="/admin-shell.js"></script>
+  <script type="module" src="/site-performance.js"></script>
+</body>
+</html>

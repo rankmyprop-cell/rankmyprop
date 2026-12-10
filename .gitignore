@@ -10,3 +10,4 @@ rmp-runtime-env.json
 npm-debug.log*
 .vercel
 .env*
+.rmp-local-rbac.json

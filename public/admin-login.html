@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#090a10" />
+  <title>Admin &amp; Staff Login | Rank My Prop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background:
+        radial-gradient(circle at 18% 10%, rgba(122, 116, 255, 0.22), transparent 42%),
+        radial-gradient(circle at 82% 85%, rgba(91, 64, 245, 0.16), transparent 40%),
+        #090a10;
+      color: #eef0ff;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+    .login-card {
+      width: min(440px, 100%);
+      background: #10121c;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 18px;
+      padding: 28px 26px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .brand-row img {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      object-fit: cover;
+      border: 1px solid rgba(122, 116, 255, 0.4);
+    }
+    .brand-row strong { font-size: 17px; letter-spacing: -0.02em; }
+    .brand-badge {
+      margin-left: auto;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(122, 116, 255, 0.14);
+      border: 1px solid rgba(122, 116, 255, 0.35);
+      color: #c5bfff;
+    }
+    h1 { margin: 0 0 6px; font-size: 22px; letter-spacing: -0.02em; }
+    .sub { margin: 0 0 20px; font-size: 13px; color: #8d96b8; line-height: 1.5; }
+    .field { display: grid; gap: 6px; margin-bottom: 14px; }
+    .field label { font-size: 12px; font-weight: 600; color: #b6bfdf; }
+    .field input {
+      width: 100%;
+      height: 42px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #161926;
+      color: #fff;
+      padding: 0 13px;
+      font: inherit;
+      font-size: 13.5px;
+      outline: none;
+    }
+    .field input:focus {
+      border-color: #7a74ff;
+      box-shadow: 0 0 0 3px rgba(122, 116, 255, 0.16);
+    }
+    .btn-primary {
+      width: 100%;
+      height: 42px;
+      border: 0;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #7a74ff, #5b40f5);
+      color: #fff;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 4px;
+      transition: opacity 0.15s ease;
+    }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+    .msg {
+      display: none;
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .msg.error { display: block; background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.4); color: #fecaca; }
+    .msg.ok { display: block; background: rgba(34, 197, 94, 0.12); border: 1px solid rgba(34, 197, 94, 0.4); color: #bbf7d0; }
+    .pw-rules {
+      display: grid;
+      gap: 4px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 11.5px;
+      color: #8d96b8;
+      margin-bottom: 14px;
+    }
+    .pw-rules span.ok { color: #4ade80; font-weight: 600; }
+    .footer-links {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #8d96b8;
+    }
+    .footer-links a { color: #a89fff; text-decoration: none; font-weight: 600; }
+    .footer-links a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <main class="login-card">
+    <div class="brand-row">
+      <img src="/assets/Rank%20My%20Prop%20Logo%201.webp" alt="Rank My Prop" />
+      <strong>Rank My Prop</strong>
+      <span class="brand-badge">Admin RBAC</span>
+    </div>
+
+    <!-- Step 1: Login -->
+    <section id="loginView">
+      <h1>Admin &amp; Staff Sign In</h1>
+      <p class="sub">Enter the Login ID (or email) and password assigned by the Super Admin.</p>
+      <div id="loginMsg" class="msg"></div>
+      <form id="staffLoginForm">
+        <div class="field">
+          <label for="identifier">Login ID or Email</label>
+          <input id="identifier" type="text" autocomplete="username" placeholder="e.g. rmp_john_a1b2 or staff@rankmyprop.in" required />
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" type="password" autocomplete="current-password" placeholder="Enter your password" required />
+        </div>
+        <button type="submit" id="loginSubmitBtn" class="btn-primary">Sign In to Admin Panel</button>
+      </form>
+    </section>
+
+    <!-- Step 2: Forced Temporary Password Change -->
+    <section id="changePwView" hidden>
+      <h1>Set Your New Password</h1>
+      <p class="sub">Your account uses a temporary password. You must set a strong personal password before accessing modules.</p>
+      <div id="pwMsg" class="msg"></div>
+      <form id="changePwForm">
+        <div class="field">
+          <label for="curPw">Temporary / Current Password</label>
+          <input id="curPw" type="password" autocomplete="current-password" required />
+        </div>
+        <div class="field">
+          <label for="newPw">New Strong Password</label>
+          <input id="newPw" type="password" autocomplete="new-password" required />
+        </div>
+        <div class="field">
+          <label for="confirmPw">Confirm New Password</label>
+          <input id="confirmPw" type="password" autocomplete="new-password" required />
+        </div>
+        <div class="pw-rules" id="pwRules">
+          <span data-rule="len">• Minimum 12 characters</span>
+          <span data-rule="upper">• At least 1 uppercase letter (A–Z)</span>
+          <span data-rule="lower">• At least 1 lowercase letter (a–z)</span>
+          <span data-rule="num">• At least 1 number (0–9)</span>
+          <span data-rule="spec">• At least 1 special character (!@#$%^&amp;*)</span>
+        </div>
+        <button type="submit" id="pwSubmitBtn" class="btn-primary">Update Password &amp; Continue</button>
+      </form>
+    </section>
+
+    <div class="footer-links">
+      <span>Super Admin? <a href="/login.html">CEO Firebase Login</a></span>
+      <a href="/">Back to Website</a>
+    </div>
+  </main>
+
+  <script type="module">
+    import { logout } from "./dashboard-common.js";
+    const loginView = document.getElementById("loginView");
+    const changePwView = document.getElementById("changePwView");
+    const loginMsg = document.getElementById("loginMsg");
+    const pwMsg = document.getElementById("pwMsg");
+
+    function showMsg(el, text, isError = true) {
+      el.textContent = text;
+      el.className = `msg ${isError ? "error" : "ok"}`;
+    }
+
+    function readCookie(name) {
+      const m = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`));
+      return m ? decodeURIComponent(m[1]) : "";
+    }
+
+    const params = new URLSearchParams(location.search);
+    if (params.get("changePassword") === "1") {
+      loginView.hidden = true;
+      changePwView.hidden = false;
+    }
+
+    // Check if already logged in
+    fetch("/api/rbac/auth/me", { credentials: "include", cache: "no-store" })
+      .then((r) => r.ok ? r.json() : null)
+      .then((data) => {
+        if (!data?.ok) return;
+        if (data.actor?.mustChangePassword) {
+          loginView.hidden = true;
+          changePwView.hidden = false;
+        } else {
+          location.href = "/dashboard-admin";
+        }
+      })
+      .catch(() => {});
+
+    document.getElementById("staffLoginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("loginSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "Signing in...";
+      loginMsg.className = "msg";
+
+      try {
+        const res = await fetch("/api/rbac/auth/login", {
+          method: "POST",
+          credentials: "include",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            identifier: document.getElementById("identifier").value.trim(),
+            password: document.getElementById("password").value
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || "Sign in failed.");
+
+        // Clear any cached Firebase CEO session in this browser so staff permissions are strictly enforced
+        await logout().catch(() => {});
+
+        if (data.mustChangePassword) {
+          document.getElementById("curPw").value = document.getElementById("password").value;
+          loginView.hidden = true;
+          changePwView.hidden = false;
+        } else {
+          location.href = "/dashboard-admin";
+        }
+      } catch (err) {
+        showMsg(loginMsg, err.message || "Sign in failed.", true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Sign In to Admin Panel";
+      }
+    });
+
+    const newPwInput = document.getElementById("newPw");
+    newPwInput.addEventListener("input", () => {
+      const v = newPwInput.value || "";
+      const checks = {
+        len: v.length >= 12,
+        upper: /[A-Z]/.test(v),
+        lower: /[a-z]/.test(v),
+        num: /[0-9]/.test(v),
+        spec: /[^A-Za-z0-9]/.test(v)
+      };
+      Object.entries(checks).forEach(([k, pass]) => {
+        const el = document.querySelector(`[data-rule="${k}"]`);
+        if (el) el.classList.toggle("ok", pass);
+      });
+    });
+
+    document.getElementById("changePwForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const cur = document.getElementById("curPw").value;
+      const next = document.getElementById("newPw").value;
+      const conf = document.getElementById("confirmPw").value;
+      if (next !== conf) {
+        showMsg(pwMsg, "New password and confirmation do not match.", true);
+        return;
+      }
+
+      const btn = document.getElementById("pwSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "Updating...";
+
+      try {
+        const res = await fetch("/api/rbac/auth/change-password", {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "content-type": "application/json",
+            "x-rmp-csrf": readCookie("rmp_csrf")
+          },
+          body: JSON.stringify({ currentPassword: cur, newPassword: next })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || "Failed to update password.");
+        showMsg(pwMsg, "Password updated! Redirecting to dashboard...", false);
+        setTimeout(() => { location.href = "/dashboard-admin"; }, 700);
+      } catch (err) {
+        showMsg(pwMsg, err.message || "Failed to update password.", true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Update Password & Continue";
+      }
+    });
+  </script>
+</body>
+</html>
