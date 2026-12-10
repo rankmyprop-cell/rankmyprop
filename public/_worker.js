@@ -121,6 +121,8 @@ function redirectFor(url) {
   if (REDIRECTS.has(url.pathname)) return REDIRECTS.get(url.pathname);
   let match = url.pathname.match(/^\/prop-firms\/([^/]+)\/rules\/?$/);
   if (match) return `/firm-rules?firm=${encodeURIComponent(match[1])}`;
+  match = url.pathname.match(/^\/firms\/([^/]+)\/?$/);
+  if (match) return `/prop-firms/${encodeURIComponent(match[1])}`;
   match = url.pathname.match(/^\/(?:blog\/)?blog-post-(\d+)\/?$/);
   if (match) {
     const id = String(Number(match[1])).padStart(2, "0");
@@ -220,6 +222,29 @@ export default {
 
     const assetResponse = await env.ASSETS.fetch(request);
     if (assetResponse.status !== 404) return withCampaignPopup(assetResponse, incoming.pathname);
+
+    // Dynamic fallbacks for admin-created articles, offers, and rules pages created after build
+    const articleMatch = incoming.pathname.match(/^\/(trading-guides|funding-strategies|trading-psychology|beginner-tutorials|news)\/([^/]+)\/?$/);
+    if (articleMatch) {
+      const postUrl = new URL("/content-post", incoming);
+      postUrl.searchParams.set("type", articleMatch[1] === "news" ? "prop-news" : articleMatch[1]);
+      postUrl.searchParams.set("slug", decodeURIComponent(articleMatch[2]));
+      return withCampaignPopup(await env.ASSETS.fetch(new Request(postUrl, request)), incoming.pathname);
+    }
+    const offerMatch = incoming.pathname.match(/^\/offers\/([^/]+)\/?$/);
+    if (offerMatch) {
+      const offerUrl = new URL("/discount-offer", incoming);
+      offerUrl.searchParams.set("firm", decodeURIComponent(offerMatch[1]));
+      return withCampaignPopup(await env.ASSETS.fetch(new Request(offerUrl, request)), incoming.pathname);
+    }
+    const rulesMatch = incoming.pathname.match(/^\/prop-firm-rules\/([^/]+)(?:\/([^/]+))?\/?$/);
+    if (rulesMatch) {
+      const rulesUrl = new URL("/firm-rules", incoming);
+      rulesUrl.searchParams.set("firm", decodeURIComponent(rulesMatch[1]));
+      if (rulesMatch[2]) rulesUrl.searchParams.set("program", decodeURIComponent(rulesMatch[2]));
+      return withCampaignPopup(await env.ASSETS.fetch(new Request(rulesUrl, request)), incoming.pathname);
+    }
+
     return assetResponse;
   },
 };

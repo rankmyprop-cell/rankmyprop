@@ -50,13 +50,13 @@ function dashboardRoutes(): Plugin {
       req.url = `/content-post.html?${url.searchParams.toString()}`
       return false
     }
-    const detailMatch = url.pathname.match(/^\/prop-firms\/([^/]+)(?:\/(challenges|rules|reviews|spreads|announcements))?\/?$/)
+    const detailMatch = url.pathname.match(/^\/(?:prop-firms|firms)\/([^/]+)(?:\/(overview|challenges|rules|reviews|spreads|announcements))?\/?$/)
     if (detailMatch) {
       url.searchParams.set('slug', detailMatch[1])
       if (detailMatch[2] === 'reviews') {
         req.url = `/firm-reviews.html?${url.searchParams.toString()}`
       } else {
-        if (detailMatch[2]) url.searchParams.set('view', detailMatch[2])
+        if (detailMatch[2] && detailMatch[2] !== 'overview') url.searchParams.set('view', detailMatch[2])
         req.url = `/firm-detail.html?${url.searchParams.toString()}`
       }
     }

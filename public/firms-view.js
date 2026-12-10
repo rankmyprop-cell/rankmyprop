@@ -441,8 +441,8 @@ function detailHref(firm = {}) {
     toponetrader: "toponetraderdetail.html",
     "trader-scale": "traderscaledetail.html",
     traderscale: "traderscaledetail.html",
-    "trade-bridges": "/firms/trade-bridges",
-    tradebridges: "/firms/trade-bridges",
+    "trade-bridges": "/prop-firms/trade-bridges",
+    tradebridges: "/prop-firms/trade-bridges",
     "we-fund": "wefunddetail.html",
     wefund: "wefunddetail.html"
   };

@@ -34,7 +34,7 @@
       const last = String(parts[parts.length - 1] || "").toLowerCase();
       let slug = "";
       let view = "overview";
-      if (parts[0] === "prop-firms" && parts[1]) {
+      if ((parts[0] === "prop-firms" || parts[0] === "firms") && parts[1]) {
         slug = String(parts[1] || "").trim().toLowerCase();
         if (parts.length >= 3 && tabs.has(String(parts[2] || "").toLowerCase())) view = String(parts[2] || "").toLowerCase();
       } else if (last === "firm-detail.html" || last === "firm-detail") {
@@ -1615,7 +1615,7 @@
       const qView = normalizeView(url.searchParams.get('tab') || url.searchParams.get('view') || '');
       const parts = String(url.pathname || '/').split('/').filter(Boolean);
       const last = String(parts[parts.length - 1] || '').toLowerCase();
-      if (parts[0] === 'prop-firms' && parts[1]) {
+      if ((parts[0] === 'prop-firms' || parts[0] === 'firms') && parts[1]) {
         const maybeView = parts[2] && VALID_VIEWS.has(String(parts[2]).toLowerCase()) ? String(parts[2]).toLowerCase() : 'overview';
         return { slug: slugifyRoute(parts[1] || ''), view: normalizeView(maybeView) };
       }
@@ -1978,6 +1978,8 @@
 
 <script type="module">
   import { getDocument, listDocuments } from "./cloudflare-data.js";
+  import { db } from "./dashboard-common.js";
+  import { collection, doc, getDoc, getDocs, limit, query, where } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
   import { withFirmFieldOverrides } from "./firm-field-overrides.js";
   import { DEFAULT_LISTED_FIRMS, DEFAULT_BEST_FIRMS } from "./firms-data.js?v=20261014-profile-data";
 
@@ -1985,8 +1987,8 @@
   // Keep the skeleton visible while the CMS gets a short chance to respond.
   // The static firm catalog is used if the CMS stalls, so hydration never
   // leaves the detail page hidden behind an empty shell.
-  const PAGE_MAX_LOADER_MS = 2000;
-  const FIRM_DATA_TIMEOUT_MS = 1000;
+  const PAGE_MAX_LOADER_MS = 3500;
+  const FIRM_DATA_TIMEOUT_MS = 4000;
   const FIELD_OVERRIDE_TIMEOUT_MS = 400;
   const FALLBACK_LOGO = "assets/Rank%20My%20Prop%20Logo%201.webp";
   const pageLoadStartedAt = Date.now();
@@ -2225,7 +2227,7 @@
     const qView = normalizeDetailView(url.searchParams.get("tab") || url.searchParams.get("view") || "");
     const parts = String(url.pathname || "/").split("/").filter(Boolean);
     const last = String(parts[parts.length - 1] || "").toLowerCase();
-    if (parts[0] === "prop-firms" && parts[1]) {
+    if ((parts[0] === "prop-firms" || parts[0] === "firms") && parts[1]) {
       const v = parts[2] && VALID_DETAIL_VIEWS.has(String(parts[2]).toLowerCase()) ? String(parts[2]).toLowerCase() : "overview";
       return { slug: normalizeDetailSlug(parts[1] || ""), view: normalizeDetailView(v) };
     }
@@ -2551,6 +2553,38 @@
         const all = await listDocuments("firms", 100);
         const exact = all.find((row) => hasName(row) && routeSlugKeys.includes(slugify(row?.slug || "")));
         if (exact) return exact;
+      } catch (_) {}
+    }
+
+    // Firestore fallback for newly created firms not yet mirrored to Cloudflare
+    for (const key of directKeys) {
+      if (!key) continue;
+      try {
+        const snap = await getDoc(doc(db, "firms", key));
+        if (snap.exists()) {
+          const data = { id: snap.id, ...(snap.data() || {}) };
+          if (hasName(data)) return data;
+        }
+      } catch (_) {}
+    }
+    for (const rSlug of routeSlugKeys) {
+      if (!rSlug) continue;
+      try {
+        const qSnap = await getDocs(query(collection(db, "firms"), where("slug", "==", rSlug), limit(1)));
+        if (!qSnap.empty) {
+          const d = qSnap.docs[0];
+          const data = { id: d.id, ...(d.data() || {}) };
+          if (hasName(data)) return data;
+        }
+      } catch (_) {}
+    }
+    if (routeSlugKeys.length) {
+      try {
+        const allSnap = await getDocs(query(collection(db, "firms"), limit(200)));
+        for (const d of allSnap.docs) {
+          const data = { id: d.id, ...(d.data() || {}) };
+          if (hasName(data) && rowSlugKeys(data).some((k) => routeSlugKeys.includes(k))) return data;
+        }
       } catch (_) {}
     }
 

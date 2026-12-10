@@ -900,6 +900,17 @@
       const anyBest = Object.values(bestCategories).some(Boolean);
 
       const payload = {
+        ...(isNew ? {
+          firmId: firmSlug,
+          detailsLink: `/prop-firms/${firmSlug}`,
+          rulesLink: `/firm-rules?firm=${encodeURIComponent(firmSlug)}`,
+          discountPage: `/offers/${firmSlug}`,
+          showFirmProfile: true,
+          showHomeTable: true,
+          showRules: true,
+          showReviews: true,
+          showOffers: true
+        } : {}),
         name: isNew ? firmName : (existing.name || firmName),
         slug: isNew ? firmSlug : (existing.slug || firmId),
         publishState: m_publishState.value,
