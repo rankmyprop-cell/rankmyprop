@@ -270,7 +270,10 @@
           <h3>Firm Detail CMS</h3>
           <div class="welcome">Edit full dedicated detail-page content and panel data from one screen.</div>
         </div>
-        <div class="top-actions"><span class="chip" id="adminEmail">loading...</span></div>
+        <div class="top-actions">
+          <a class="btn" href="#universalJsonPanel" style="text-decoration:none;">Universal JSON</a>
+          <span class="chip" id="adminEmail">loading...</span>
+        </div>
       </header>
       <div class="chip" id="notice" style="display:none;"></div>
 
@@ -294,6 +297,45 @@
             </div>
           </div>
         </div>
+      </section>
+
+      <section class="panel" id="universalJsonPanel" style="border:1px solid rgba(122,116,255,0.42);">
+        <div class="panel-head" style="flex-wrap:wrap;gap:12px;">
+          <div>
+            <h3>Universal JSON Management System</h3>
+            <p style="margin:4px 0 0;font-size:12.5px;color:#9aa3c7;">Paste AI-extracted Challenge, Rules, or All-in-One JSON. Validate, preview mapped fields, detect missing/unknown/duplicate data, and save independently without overwriting unrelated sections.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn" id="ujsonLoadCurrentBtn">Load Current Firm</button>
+            <button type="button" class="btn" id="ujsonImportBtn">Import .json</button>
+            <button type="button" class="btn" id="ujsonExportBtn">Export .json</button>
+            <input type="file" id="ujsonFileInput" accept=".json,application/json" style="display:none;" />
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;" role="tablist" aria-label="Universal JSON Modes">
+          <button type="button" class="btn btn-primary" data-ujson-tab="challenges">Option 1: Challenge JSON</button>
+          <button type="button" class="btn" data-ujson-tab="rules">Option 2: Rules JSON</button>
+          <button type="button" class="btn" data-ujson-tab="all_in_one">Option 3: All-in-One JSON</button>
+        </div>
+
+        <div id="ujsonModeDesc" style="font-size:12px;color:#b8c0de;margin-bottom:10px;padding:8px 12px;border-radius:8px;background:rgba(122,116,255,0.08);border:1px solid rgba(122,116,255,0.22);">
+          <strong>Challenge JSON:</strong> Updates only challenge &amp; account-related fields (`challenges[]`, `evaluationPrograms`, `challengesPanelData`). Rules &amp; firm profile remain untouched.
+        </div>
+
+        <textarea id="ujsonEditorChallenges" rows="12" style="width:100%;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;background:#0c0e1a;color:#e6ebff;border:1px solid rgba(122,116,255,0.35);border-radius:10px;padding:12px;" placeholder='{"schema_version":"1.0.0","mode":"challenges","challenges":[...]}'></textarea>
+        <textarea id="ujsonEditorRules" rows="12" style="width:100%;display:none;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;background:#0c0e1a;color:#e6ebff;border:1px solid rgba(122,116,255,0.35);border-radius:10px;padding:12px;" placeholder='{"schema_version":"1.0.0","mode":"rules","rules":{"trading_rules":{...},"drawdown_rules":{...},"payout_rules":{...},"additional_rules":{...}},"custom_rules":[]}'></textarea>
+        <textarea id="ujsonEditorAll" rows="14" style="width:100%;display:none;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;background:#0c0e1a;color:#e6ebff;border:1px solid rgba(122,116,255,0.35);border-radius:10px;padding:12px;" placeholder='{"schema_version":"1.0.0","mode":"all_in_one","firm_info":{...},"challenges":[...],"rules":{...},"custom_rules":[]}'></textarea>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center;">
+          <button type="button" class="btn" id="ujsonValidateBtn">Validate JSON</button>
+          <button type="button" class="btn" id="ujsonPreviewBtn">Preview Extracted Data</button>
+          <button type="button" class="btn" id="ujsonApplyFormBtn">Apply to Form Fields</button>
+          <button type="button" class="btn-primary" id="ujsonSaveBtn">Save Active JSON Mode</button>
+        </div>
+
+        <div id="ujsonStatusBox" style="display:none;margin-top:12px;padding:12px 14px;border-radius:10px;font-size:12.5px;line-height:1.5;"></div>
+        <div id="ujsonPreviewBox" style="display:none;margin-top:12px;padding:14px;border-radius:10px;background:#0c0e1a;border:1px solid rgba(255,255,255,0.1);font-size:12.5px;max-height:360px;overflow:auto;"></div>
       </section>
 
       <section class="panel">
@@ -445,45 +487,6 @@
             <button class="btn-primary" type="submit">Save Detail Content</button>
           </div>
         </form>
-      </section>
-
-      <section class="panel" id="universalJsonPanel" style="border:1px solid rgba(122,116,255,0.32);">
-        <div class="panel-head" style="flex-wrap:wrap;gap:12px;">
-          <div>
-            <h3>Universal JSON Management System</h3>
-            <p style="margin:4px 0 0;font-size:12.5px;color:#9aa3c7;">Paste AI-extracted Challenge, Rules, or All-in-One JSON. Validate, preview mapped fields, detect missing/unknown/duplicate data, and save independently without overwriting unrelated sections.</p>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn" id="ujsonLoadCurrentBtn">Load Current Firm</button>
-            <button type="button" class="btn" id="ujsonImportBtn">Import .json</button>
-            <button type="button" class="btn" id="ujsonExportBtn">Export .json</button>
-            <input type="file" id="ujsonFileInput" accept=".json,application/json" style="display:none;" />
-          </div>
-        </div>
-
-        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;" role="tablist" aria-label="Universal JSON Modes">
-          <button type="button" class="btn btn-primary" data-ujson-tab="challenges">Option 1: Challenge JSON</button>
-          <button type="button" class="btn" data-ujson-tab="rules">Option 2: Rules JSON</button>
-          <button type="button" class="btn" data-ujson-tab="all_in_one">Option 3: All-in-One JSON</button>
-        </div>
-
-        <div id="ujsonModeDesc" style="font-size:12px;color:#b8c0de;margin-bottom:10px;padding:8px 12px;border-radius:8px;background:rgba(122,116,255,0.08);border:1px solid rgba(122,116,255,0.22);">
-          <strong>Challenge JSON:</strong> Updates only challenge &amp; account-related fields (`challenges[]`, `evaluationPrograms`, `challengesPanelData`). Rules &amp; firm profile remain untouched.
-        </div>
-
-        <textarea id="ujsonEditorChallenges" rows="12" style="width:100%;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;background:#0c0e1a;color:#e6ebff;border:1px solid rgba(122,116,255,0.35);border-radius:10px;padding:12px;" placeholder='{"schema_version":"1.0.0","mode":"challenges","challenges":[...]}'></textarea>
-        <textarea id="ujsonEditorRules" rows="12" style="width:100%;display:none;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;background:#0c0e1a;color:#e6ebff;border:1px solid rgba(122,116,255,0.35);border-radius:10px;padding:12px;" placeholder='{"schema_version":"1.0.0","mode":"rules","rules":{"trading_rules":{...},"drawdown_rules":{...},"payout_rules":{...},"additional_rules":{...}},"custom_rules":[]}'></textarea>
-        <textarea id="ujsonEditorAll" rows="14" style="width:100%;display:none;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;background:#0c0e1a;color:#e6ebff;border:1px solid rgba(122,116,255,0.35);border-radius:10px;padding:12px;" placeholder='{"schema_version":"1.0.0","mode":"all_in_one","firm_info":{...},"challenges":[...],"rules":{...},"custom_rules":[]}'></textarea>
-
-        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center;">
-          <button type="button" class="btn" id="ujsonValidateBtn">Validate JSON</button>
-          <button type="button" class="btn" id="ujsonPreviewBtn">Preview Extracted Data</button>
-          <button type="button" class="btn" id="ujsonApplyFormBtn">Apply to Form Fields</button>
-          <button type="button" class="btn-primary" id="ujsonSaveBtn">Save Active JSON Mode</button>
-        </div>
-
-        <div id="ujsonStatusBox" style="display:none;margin-top:12px;padding:12px 14px;border-radius:10px;font-size:12.5px;line-height:1.5;"></div>
-        <div id="ujsonPreviewBox" style="display:none;margin-top:12px;padding:14px;border-radius:10px;background:#0c0e1a;border:1px solid rgba(255,255,255,0.1);font-size:12.5px;max-height:360px;overflow:auto;"></div>
       </section>
 
       <section class="panel">
