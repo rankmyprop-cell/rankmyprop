@@ -13,6 +13,15 @@
 /site-performance.js
   Cache-Control: no-cache, no-store, must-revalidate
 
+/firms-service.js
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/firms-view.js
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/universal-firm-json.js
+  Cache-Control: no-cache, no-store, must-revalidate
+
 /site.webmanifest
   Cache-Control: public, max-age=3600
 

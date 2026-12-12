@@ -1,4 +1,4 @@
-import { getFirmsByType, regionKey, bestCategoryKey } from "./firms-service.js";
+import { getFirmsByType, regionKey, bestCategoryKey } from "./firms-service.js?v=20261212-1";
 import { db } from "./dashboard-common.js";
 import { collection, doc, getDoc, getDocs, limit, query, where } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 import { escapeHtml, formatInline } from "./text-format.js";
