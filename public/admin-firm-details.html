@@ -447,6 +447,45 @@
         </form>
       </section>
 
+      <section class="panel" id="universalJsonPanel" style="border:1px solid rgba(122,116,255,0.32);">
+        <div class="panel-head" style="flex-wrap:wrap;gap:12px;">
+          <div>
+            <h3>Universal JSON Management System</h3>
+            <p style="margin:4px 0 0;font-size:12.5px;color:#9aa3c7;">Paste AI-extracted Challenge, Rules, or All-in-One JSON. Validate, preview mapped fields, detect missing/unknown/duplicate data, and save independently without overwriting unrelated sections.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn" id="ujsonLoadCurrentBtn">Load Current Firm</button>
+            <button type="button" class="btn" id="ujsonImportBtn">Import .json</button>
+            <button type="button" class="btn" id="ujsonExportBtn">Export .json</button>
+            <input type="file" id="ujsonFileInput" accept=".json,application/json" style="display:none;" />
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;" role="tablist" aria-label="Universal JSON Modes">
+          <button type="button" class="btn btn-primary" data-ujson-tab="challenges">Option 1: Challenge JSON</button>
+          <button type="button" class="btn" data-ujson-tab="rules">Option 2: Rules JSON</button>
+          <button type="button" class="btn" data-ujson-tab="all_in_one">Option 3: All-in-One JSON</button>
+        </div>
+
+        <div id="ujsonModeDesc" style="font-size:12px;color:#b8c0de;margin-bottom:10px;padding:8px 12px;border-radius:8px;background:rgba(122,116,255,0.08);border:1px solid rgba(122,116,255,0.22);">
+          <strong>Challenge JSON:</strong> Updates only challenge &amp; account-related fields (`challenges[]`, `evaluationPrograms`, `challengesPanelData`). Rules &amp; firm profile remain untouched.
+        </div>
+
+        <textarea id="ujsonEditorChallenges" rows="12" style="width:100%;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;background:#0c0e1a;color:#e6ebff;border:1px solid rgba(122,116,255,0.35);border-radius:10px;padding:12px;" placeholder='{"schema_version":"1.0.0","mode":"challenges","challenges":[...]}'></textarea>
+        <textarea id="ujsonEditorRules" rows="12" style="width:100%;display:none;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;background:#0c0e1a;color:#e6ebff;border:1px solid rgba(122,116,255,0.35);border-radius:10px;padding:12px;" placeholder='{"schema_version":"1.0.0","mode":"rules","rules":{"trading_rules":{...},"drawdown_rules":{...},"payout_rules":{...},"additional_rules":{...}},"custom_rules":[]}'></textarea>
+        <textarea id="ujsonEditorAll" rows="14" style="width:100%;display:none;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;background:#0c0e1a;color:#e6ebff;border:1px solid rgba(122,116,255,0.35);border-radius:10px;padding:12px;" placeholder='{"schema_version":"1.0.0","mode":"all_in_one","firm_info":{...},"challenges":[...],"rules":{...},"custom_rules":[]}'></textarea>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center;">
+          <button type="button" class="btn" id="ujsonValidateBtn">Validate JSON</button>
+          <button type="button" class="btn" id="ujsonPreviewBtn">Preview Extracted Data</button>
+          <button type="button" class="btn" id="ujsonApplyFormBtn">Apply to Form Fields</button>
+          <button type="button" class="btn-primary" id="ujsonSaveBtn">Save Active JSON Mode</button>
+        </div>
+
+        <div id="ujsonStatusBox" style="display:none;margin-top:12px;padding:12px 14px;border-radius:10px;font-size:12.5px;line-height:1.5;"></div>
+        <div id="ujsonPreviewBox" style="display:none;margin-top:12px;padding:14px;border-radius:10px;background:#0c0e1a;border:1px solid rgba(255,255,255,0.1);font-size:12.5px;max-height:360px;overflow:auto;"></div>
+      </section>
+
       <section class="panel">
         <div class="panel-head">
           <h3>Rules by Account Models</h3>
@@ -493,6 +532,7 @@
     import { auth, db } from "./dashboard-common.js";
     import { bindLogout, enforceAdmin, formDataToObj, showNotice, getRbacActor, hasPermission, rbacFetch } from "./admin-common.js";
     import { OTHER_FIRM_ID, compressFirmLogo, createFirmIdentity, renderFirmIdentityOptions } from "./firm-identity-service.js";
+    import { validateAndAnalyzeUniversalJson, mapUniversalToFirmPatch, exportFirmToUniversalJson } from "./universal-firm-json.js";
     import { wirePushButton } from "./admin-push-client.js";
     import { CLOUDFLARE_API_URL } from "./cloudflare-config.js";
     import { DEFAULT_BEST_FIRMS } from "./firms-data.js";
@@ -1077,7 +1117,7 @@
         ? source.modelSlugs
         : (migrationModels.length ? migrationModels : Object.keys(programRules)))
         .map((value) => slugify(value)).filter((value, index, list) => value && list.indexOf(value) === index && programRules[value]);
-      return { sections, programRules, modelSlugs, violations, importantNote };
+      return { ...source, sections, programRules, modelSlugs, violations, importantNote };
     }
 
     function readRulesSectionCard(card) {
@@ -1178,6 +1218,11 @@
         </article>`;
     }
 
+    let ruleStudioDirty = false;
+    if (ruleStudioRoot) {
+      ruleStudioRoot.addEventListener("input", () => { ruleStudioDirty = true; });
+    }
+
     function rulesStudioPayload() {
       if (!ruleStudioRoot) return defaultRulesPanelData();
       let rawSource = null;
@@ -1189,6 +1234,16 @@
         : window.__rmpCurrentRulesSource && typeof window.__rmpCurrentRulesSource === "object"
           ? window.__rmpCurrentRulesSource
           : defaultRulesPanelData(String(form.elements.namedItem("name")?.value || "This Firm").trim(), Array.isArray(window.__rmpCurrentEvaluationPrograms) ? window.__rmpCurrentEvaluationPrograms : []);
+      if (!ruleStudioDirty && rawSource && typeof rawSource === "object" && rawSource.programRules && Object.keys(rawSource.programRules).length) {
+        return {
+          ...sourceSnapshot,
+          sections: sourceSnapshot.sections || {},
+          programRules: rawSource.programRules,
+          modelSlugs: Array.isArray(rawSource.modelSlugs) && rawSource.modelSlugs.length ? rawSource.modelSlugs : Object.keys(rawSource.programRules),
+          violations: sourceSnapshot.violations,
+          importantNote: sourceSnapshot.importantNote,
+        };
+      }
       const programRules = {};
       String(ruleStudioRoot.value || "").split(/\n\s*\n+/).map((block) => block.split("\n").map((line) => line.trim()).filter(Boolean)).forEach((lines) => {
         const program = String(lines.shift() || "").trim();
@@ -1201,28 +1256,36 @@
         }).filter((rule) => rule.title || rule.text);
         const slug = slugify(program);
         if (!slug) return;
+        const existingModel = sourceSnapshot.programRules?.[slug] || {};
         programRules[slug] = {
+          ...existingModel,
           program,
           slug,
-          title: `${program} Challenge Rules`,
-          desc: `Rules for the ${program} account model.`,
-          notice: "",
+          title: existingModel.title || `${program} Challenge Rules`,
+          desc: existingModel.desc || `Rules for the ${program} account model.`,
+          notice: existingModel.notice || "",
           rules,
         };
       });
       return {
+        ...sourceSnapshot,
         // Preserve legacy shared sections, but publish all editable rules by model.
         sections: sourceSnapshot.sections || {},
         programRules: Object.keys(programRules).length ? programRules : sourceSnapshot.programRules,
-        modelSlugs: Object.keys(programRules),
+        modelSlugs: Object.keys(programRules).length ? Object.keys(programRules) : (sourceSnapshot.modelSlugs || Object.keys(sourceSnapshot.programRules || {})),
         violations: sourceSnapshot.violations,
         importantNote: sourceSnapshot.importantNote,
       };
     }
 
-    function syncRulesStudioJson() {
+    function syncRulesStudioJson(forceFromStudio = false) {
       const field = form.elements.namedItem("rulesPanelDataJson");
       if (!field) return;
+      if (!forceFromStudio && !ruleStudioDirty && String(field.value || "").trim()) {
+        try {
+          return JSON.parse(String(field.value || ""));
+        } catch (_) {}
+      }
       const payload = rulesStudioPayload();
       field.value = JSON.stringify(payload, null, 2);
       if (ruleStudioEmpty) ruleStudioEmpty.style.display = ruleStudioRoot?.children?.length ? "none" : "block";
@@ -1231,6 +1294,7 @@
 
     function renderRulesStudio(row = null) {
       if (!ruleStudioRoot) return;
+      ruleStudioDirty = false;
       const currentName = String(form.elements.namedItem("name")?.value || row?.name || "This Firm").trim();
       const source = normalizeRulesPanelData(row?.rulesPanelData || {}, row || {});
       window.__rmpCurrentRulesSource = source;
@@ -1247,7 +1311,7 @@
         const rows = Array.isArray(program?.rules) ? program.rules : [];
         return [model, ...rows.map((rule) => `${String(rule?.title || "Rule").trim()}||${String(rule?.text || "").trim()}`)].join("\n");
       }).filter(Boolean).join("\n\n");
-      syncRulesStudioJson();
+      syncRulesStudioJson(false);
     }
 
     function resetRulesStudio(row = null) {
@@ -1506,6 +1570,7 @@
       updateMetaPreview();
       renderRulesStudio(row);
       window.RmpFirmStructuredEditor?.load();
+      populateUniversalJsonEditors(row);
     }
 
     async function loadTeamReviewProfile(row = null) {
@@ -2028,6 +2093,7 @@
           challengesPanelData: jsonParse(data.challengesPanelDataJson, null, "challengesPanelData"),
           spreadsPanelData: jsonParse(data.spreadsPanelDataJson, null, "spreadsPanelData"),
           announcementsPanelData: jsonParse(data.announcementsPanelDataJson, null, "announcementsPanelData"),
+          ...(currentRow.universalJson ? { universalJson: currentRow.universalJson } : {}),
           logo: String(data.existingLogo || "").trim(),
           banner: String(data.existingBanner || "").trim(),
           updatedAt: serverTimestamp()
@@ -2289,6 +2355,246 @@
       fillCategoryToggles({});
       queueDraftSave();
       showNotice(notice, "Visibility preset applied. Save Detail Content to publish it.", "warn");
+    });
+
+    // =====================================================
+    // UNIVERSAL JSON MANAGEMENT SYSTEM CONTROLLER
+    // =====================================================
+    const ujsonEditors = {
+      challenges: document.getElementById("ujsonEditorChallenges"),
+      rules: document.getElementById("ujsonEditorRules"),
+      all_in_one: document.getElementById("ujsonEditorAll")
+    };
+    const ujsonStatusBox = document.getElementById("ujsonStatusBox");
+    const ujsonPreviewBox = document.getElementById("ujsonPreviewBox");
+    const ujsonModeDesc = document.getElementById("ujsonModeDesc");
+    const ujsonSaveBtn = document.getElementById("ujsonSaveBtn");
+    let activeUjsonMode = "challenges";
+
+    const MODE_DESCRIPTIONS = {
+      challenges: "<strong>Option 1 — Challenge JSON:</strong> Updates only challenge &amp; account-related fields (`challenges[]`, `evaluationPrograms`, `challengesPanelData`). Rules &amp; firm profile remain untouched.",
+      rules: "<strong>Option 2 — Rules JSON:</strong> Updates only trading, drawdown, payout, additional, and custom rules (`rulesPanelData`, `tradingConditions`). Challenge models remain untouched.",
+      all_in_one: "<strong>Option 3 — All-in-One JSON:</strong> Populates &amp; updates the complete firm profile, all challenges, and all rules."
+    };
+
+    function populateUniversalJsonEditors(row = null) {
+      if (!row || !ujsonEditors.challenges) return;
+      try {
+        ujsonEditors.challenges.value = JSON.stringify(exportFirmToUniversalJson(row, "challenges"), null, 2);
+        ujsonEditors.rules.value = JSON.stringify(exportFirmToUniversalJson(row, "rules"), null, 2);
+        ujsonEditors.all_in_one.value = JSON.stringify(exportFirmToUniversalJson(row, "all_in_one"), null, 2);
+      } catch (_) {}
+    }
+
+    function setUjsonTab(mode) {
+      activeUjsonMode = mode;
+      document.querySelectorAll("[data-ujson-tab]").forEach((btn) => {
+        btn.classList.toggle("btn-primary", btn.dataset.ujsonTab === mode);
+      });
+      Object.entries(ujsonEditors).forEach(([k, el]) => {
+        if (el) el.style.display = k === mode ? "block" : "none";
+      });
+      if (ujsonModeDesc) ujsonModeDesc.innerHTML = MODE_DESCRIPTIONS[mode] || "";
+    }
+
+    document.querySelectorAll("[data-ujson-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => setUjsonTab(btn.dataset.ujsonTab));
+    });
+
+    function renderUjsonSummary(result) {
+      if (!ujsonStatusBox) return;
+      ujsonStatusBox.style.display = "block";
+      if (!result.ok) {
+        ujsonStatusBox.style.background = "rgba(239,68,68,0.12)";
+        ujsonStatusBox.style.border = "1px solid rgba(239,68,68,0.4)";
+        ujsonStatusBox.style.color = "#fecaca";
+        ujsonStatusBox.innerHTML = `<strong>Validation Failed:</strong> ${escapeHtml(result.syntaxError)}`;
+        return;
+      }
+      const s = result.summary;
+      ujsonStatusBox.style.background = "rgba(34,197,94,0.1)";
+      ujsonStatusBox.style.border = "1px solid rgba(34,197,94,0.35)";
+      ujsonStatusBox.style.color = "#dcfce7";
+      const listHtml = (arr, color) => arr.length
+        ? `<div style="margin-top:6px;color:${color};">${arr.map((x) => `• ${escapeHtml(typeof x === "string" ? x : JSON.stringify(x))}`).join("<br/>")}</div>`
+        : "";
+      ujsonStatusBox.innerHTML = `
+        <div><strong>Valid ${escapeHtml(s.mode.toUpperCase())} JSON</strong> — Detected: <strong>${s.totalFieldsDetected}</strong> | Mapped: <strong>${s.totalFieldsMapped}</strong> | Challenges: <strong>${s.challengeCount}</strong> | Custom Rules: <strong>${s.customRulesCount}</strong></div>
+        ${s.missingFields.length ? `<div style="margin-top:6px;color:#fde68a;"><strong>Missing Recommended Fields (${s.missingFields.length}):</strong> ${escapeHtml(s.missingFields.join(", "))}</div>` : ""}
+        ${s.unknownFields.length ? `<div style="margin-top:6px;color:#93c5fd;"><strong>Unknown Fields Preserved (${s.unknownFields.length}):</strong> ${escapeHtml(s.unknownFields.join(", "))}</div>` : ""}
+        ${s.duplicateChallenges.length ? `<div style="margin-top:6px;color:#fca5a5;"><strong>Duplicate Challenges Detected:</strong> ${escapeHtml(s.duplicateChallenges.join(", "))}</div>` : ""}
+        ${s.conflictingValues.length ? `<div style="margin-top:6px;color:#fca5a5;"><strong>Conflicting Values (${s.conflictingValues.length}):</strong>${listHtml(s.conflictingValues, "#fca5a5")}</div>` : ""}
+        ${s.manualVerificationFields.length ? `<div style="margin-top:6px;color:#fde68a;"><strong>Needs Manual Verification (${s.manualVerificationFields.length}):</strong>${listHtml(s.manualVerificationFields, "#fde68a")}</div>` : ""}
+      `;
+    }
+
+    function applyPatchToFormControls(patch = {}, currentRow = {}) {
+      if (patch.name) setValue("name", patch.name);
+      if (patch.slug) setValue("docSlug", patch.slug);
+      if (patch.website !== undefined) setValue("website", patch.website);
+      if (patch.buyLink !== undefined) setValue("buyLink", patch.buyLink);
+      if (patch.country !== undefined) setValue("country", patch.country);
+      if (patch.metaHeadquarters !== undefined) setValue("metaHeadquarters", patch.metaHeadquarters);
+      if (patch.metaFounded !== undefined) setValue("metaFounded", patch.metaFounded);
+      if (patch.metaCeo !== undefined) setValue("metaCeo", patch.metaCeo);
+      if (patch.bio !== undefined) setValue("bio", patch.bio);
+      if (patch.overviewTitle !== undefined) setValue("overviewTitle", patch.overviewTitle);
+      if (patch.overviewShort !== undefined) setValue("overviewShort", patch.overviewShort);
+      if (patch.overviewLong !== undefined) setValue("overviewLong", patch.overviewLong);
+      if (patch.promoText !== undefined) setValue("promoText", patch.promoText);
+      if (Array.isArray(patch.platforms)) setValue("platformsCsv", patch.platforms.join(", "));
+      if (Array.isArray(patch.markets)) setValue("marketsCsv", patch.markets.join(", "));
+      if (Array.isArray(patch.metaMarkets)) setValue("metaMarketsCsv", patch.metaMarkets.join(", "));
+      if (Array.isArray(patch.paymentMethods)) setValue("paymentMethodsCsv", patch.paymentMethods.join(", "));
+      if (Array.isArray(patch.restrictedCountries)) setValue("restrictedCountriesCsv", patch.restrictedCountries.join(", "));
+      if (Array.isArray(patch.whyChoose)) setValue("whyChooseLines", patch.whyChoose.join("\n"));
+      if (patch.prosCons) setValue("prosConsJson", jsonInputValue(patch.prosCons));
+      if (patch.firmDetails) setValue("firmDetailsJson", jsonInputValue(patch.firmDetails));
+      if (patch.tradingConditions) setValue("tradingConditionsJson", jsonInputValue(patch.tradingConditions));
+      if (patch.cardMetrics) setValue("cardMetricsJson", jsonInputValue(patch.cardMetrics));
+      if (patch.evaluationPrograms) setValue("evaluationProgramsJson", jsonInputValue(patch.evaluationPrograms));
+      if (patch.challengesPanelData) setValue("challengesPanelDataJson", jsonInputValue(patch.challengesPanelData));
+      if (patch.rulesPanelData) {
+        setValue("rulesPanelDataJson", jsonInputValue(patch.rulesPanelData));
+        renderRulesStudio({ ...currentRow, ...patch });
+      }
+      if (patch.spreadsPanelData) setValue("spreadsPanelDataJson", jsonInputValue(patch.spreadsPanelData));
+      if (patch.announcementsPanelData) setValue("announcementsPanelDataJson", jsonInputValue(patch.announcementsPanelData));
+      updateMetaPreview();
+      window.RmpFirmStructuredEditor?.load();
+    }
+
+    function runUjsonValidation() {
+      const editor = ujsonEditors[activeUjsonMode];
+      const result = validateAndAnalyzeUniversalJson(editor?.value || "", activeUjsonMode);
+      renderUjsonSummary(result);
+      return result;
+    }
+
+    document.getElementById("ujsonValidateBtn")?.addEventListener("click", () => {
+      runUjsonValidation();
+    });
+
+    document.getElementById("ujsonPreviewBtn")?.addEventListener("click", () => {
+      const res = runUjsonValidation();
+      if (!ujsonPreviewBox) return;
+      if (!res.ok) {
+        ujsonPreviewBox.style.display = "none";
+        return;
+      }
+      const n = res.normalized;
+      const challengesHtml = (n.challenges || []).length
+        ? `<div><strong>Challenges (${n.challenges.length}):</strong><ul>${n.challenges.map((c) => `<li><strong>${escapeHtml(c.challenge_name || c.program || "Unnamed")}</strong> — Target: ${escapeHtml(String(c.profit_target ?? "null"))} | Daily Loss: ${escapeHtml(String(c.daily_loss_limit ?? "null"))} | Max Loss: ${escapeHtml(String(c.maximum_loss_limit ?? "null"))} | Split: ${escapeHtml(String(c.profit_split ?? "null"))}</li>`).join("")}</ul></div>`
+        : "";
+      const rulesHtml = n.rules
+        ? `<div><strong>Rules Sections:</strong> Trading (${Object.keys(n.rules.trading_rules || {}).length}), Drawdown (${Object.keys(n.rules.drawdown_rules || {}).length}), Payout (${Object.keys(n.rules.payout_rules || {}).length}), Additional (${Object.keys(n.rules.additional_rules || {}).length}), Custom (${(n.custom_rules || []).length})</div>`
+        : "";
+      const firmHtml = n.firm_info
+        ? `<div><strong>Firm Info:</strong> ${escapeHtml(n.firm_info.firm_name || "—")} (${escapeHtml(n.firm_info.headquarters || n.firm_info.country || "Global")}) — Platforms: ${escapeHtml((n.firm_info.available_platforms || []).join(", ") || "—")}</div>`
+        : "";
+      ujsonPreviewBox.style.display = "block";
+      ujsonPreviewBox.innerHTML = `${firmHtml}${challengesHtml}${rulesHtml}`;
+    });
+
+    document.getElementById("ujsonApplyFormBtn")?.addEventListener("click", () => {
+      const res = runUjsonValidation();
+      if (!res.ok) {
+        showNotice(notice, res.syntaxError, "error");
+        return;
+      }
+      const id = activeFirmId();
+      const currentRow = firms.find((x) => x.id === id) || {};
+      const patch = mapUniversalToFirmPatch(res.normalized, activeUjsonMode, currentRow);
+      applyPatchToFormControls(patch, currentRow);
+      showNotice(notice, `Applied ${activeUjsonMode.toUpperCase()} JSON to form fields. Review and click Save.`);
+    });
+
+    ujsonSaveBtn?.addEventListener("click", async () => {
+      const res = runUjsonValidation();
+      if (!res.ok) {
+        showNotice(notice, res.syntaxError, "error");
+        return;
+      }
+      const id = activeFirmId();
+      if (!id) {
+        showNotice(notice, "Please select or create a firm first.", "error");
+        return;
+      }
+      const currentRow = firms.find((x) => x.id === id) || {};
+      const patch = mapUniversalToFirmPatch(res.normalized, activeUjsonMode, currentRow);
+      if (patch.rulesPanelData) {
+        patch.rulesPanelData = normalizeRulesPanelData(patch.rulesPanelData, { ...currentRow, ...patch });
+      }
+      const savePayload = {
+        ...patch,
+        updatedAt: serverTimestamp()
+      };
+      ujsonSaveBtn.disabled = true;
+      const origLabel = ujsonSaveBtn.textContent;
+      ujsonSaveBtn.textContent = "Saving…";
+      try {
+        const actor = getRbacActor();
+        if (actor && !actor.isSuperAdmin) {
+          await rbacFetch("/api/rbac/workspace", {
+            method: "PUT",
+            body: JSON.stringify({
+              resource: "firm",
+              firmId: id,
+              slug: patch.slug || currentRow.slug || id,
+              isRulesUpdate: activeUjsonMode === "rules",
+              data: patch
+            })
+          });
+        } else {
+          await setDoc(doc(db, "firms", id), savePayload, { merge: true });
+          await mirrorFirmToCloudflare(id, { ...currentRow, ...patch, firmId: id, slug: patch.slug || currentRow.slug || id });
+        }
+        applyPatchToFormControls(patch, currentRow);
+        clearDraft(id);
+        await loadFirms(id);
+        showNotice(notice, `Saved ${activeUjsonMode.toUpperCase()} JSON for "${currentRow.name || id}".`);
+        showCenterSaveToast(`${activeUjsonMode.toUpperCase()} JSON saved.`);
+      } catch (err) {
+        showNotice(notice, err?.message || "Failed to save Universal JSON.", "error");
+      } finally {
+        ujsonSaveBtn.disabled = false;
+        ujsonSaveBtn.textContent = origLabel;
+      }
+    });
+
+    document.getElementById("ujsonLoadCurrentBtn")?.addEventListener("click", () => {
+      const id = activeFirmId();
+      const currentRow = firms.find((x) => x.id === id);
+      if (!currentRow) {
+        showNotice(notice, "Select a firm first.", "error");
+        return;
+      }
+      populateUniversalJsonEditors(currentRow);
+      showNotice(notice, `Loaded current data for "${currentRow.name || id}" into all 3 JSON modes.`);
+    });
+
+    document.getElementById("ujsonImportBtn")?.addEventListener("click", () => {
+      document.getElementById("ujsonFileInput")?.click();
+    });
+    document.getElementById("ujsonFileInput")?.addEventListener("change", async (ev) => {
+      const file = ev.target?.files?.[0];
+      if (!file) return;
+      const text = await file.text();
+      if (ujsonEditors[activeUjsonMode]) ujsonEditors[activeUjsonMode].value = text;
+      runUjsonValidation();
+      ev.target.value = "";
+    });
+
+    document.getElementById("ujsonExportBtn")?.addEventListener("click", () => {
+      const editor = ujsonEditors[activeUjsonMode];
+      const id = activeFirmId() || "firm";
+      const blob = new Blob([editor?.value || "{}"], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${id}-${activeUjsonMode}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
     });
 
     bindLogout("logoutBtn");

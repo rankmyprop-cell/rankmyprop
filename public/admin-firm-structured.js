@@ -151,6 +151,7 @@
       var row = document.createElement("div");
       row.className = "rmp-editor-row";
       row.style.setProperty("--cols", String(Math.min(keys.length, 4)));
+      row.__rawItem = (data && typeof data === "object") ? Object.assign({}, data) : {};
       keys.forEach(function (key, index) {
         var value = data && data[key];
         if (Array.isArray(value)) value = value.join("\n");
@@ -176,7 +177,7 @@
 
     function sync() {
       var rows = Array.from(list.querySelectorAll(".rmp-editor-row")).map(function (row) {
-        var item = {};
+        var item = Object.assign({}, row.__rawItem || {});
         row.querySelectorAll("input,textarea").forEach(function (input) {
           var value = String(input.value || "").trim();
           item[input.dataset.key] = input.dataset.key === "lines" || input.dataset.key === "features"
@@ -184,7 +185,7 @@
             : value;
         });
         return item;
-      }).filter(function (item) { return Object.values(item).some(Boolean); });
+      }).filter(function (item) { return Object.values(item).some(function (v) { return Array.isArray(v) ? v.length : Boolean(v); }); });
       hidden.value = JSON.stringify(rows);
     }
 
@@ -213,15 +214,21 @@
       picker.appendChild(label);
     });
     root.appendChild(card);
+    var extraPlatforms = [];
     return {
       load: function () {
-        var active = new Set(String(hidden.value || "").split(",").map(platformKey));
+        var rawList = String(hidden.value || "").split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+        var active = new Set(rawList.map(platformKey));
+        var knownKeys = new Set(choices.map(platformKey));
+        extraPlatforms = rawList.filter(function (name) { return !knownKeys.has(platformKey(name)); });
         picker.querySelectorAll("input").forEach(function (input) {
           input.checked = active.has(platformKey(input.value));
         });
       },
       sync: function () {
-        hidden.value = Array.from(picker.querySelectorAll("input:checked")).map(function (input) { return input.value; }).join(", ");
+        var selected = Array.from(picker.querySelectorAll("input:checked")).map(function (input) { return input.value; });
+        var combined = selected.concat(extraPlatforms).filter(function (v, i, a) { return v && a.indexOf(v) === i; });
+        hidden.value = combined.join(", ");
       }
     };
   }
