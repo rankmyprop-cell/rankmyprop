@@ -301,7 +301,11 @@ function norm(row = {}) {
         : row.cardMetrics && typeof row.cardMetrics === "object"
           ? Object.entries(row.cardMetrics).map(([label, value]) => ({ label: String(label).replace(/([a-z])([A-Z])/g, "$1 $2"), value: String(value ?? "-") }))
           : [],
-    cardMetrics: normalizeCardMetrics(row),
+    cardMetrics: (() => {
+      const cm = normalizeCardMetrics(row);
+      if (cm && (cm.startingPrice === "{}" || cm.startingPrice === "[object Object]")) cm.startingPrice = "";
+      return cm;
+    })(),
     score: Number(row.score || 0),
     reviewCount: Number(row.reviewCount || 0),
     trustedBy: String(row.trustedBy || "").trim(),
@@ -442,7 +446,10 @@ export async function getFirmsByType(listingType, options = {}) {
         }
       }
     });
-    const all = Array.from(mergedMap.values());
+    const all = Array.from(mergedMap.values()).filter((item) => {
+      if (mergedMap.has("trade-bridge") && slugify(item.slug || item.id || "") === "trade-bridges") return false;
+      return true;
+    });
     const statsMap = new Map();
     statRows.forEach((row) => {
       const idKey = slugify(row.id || "");
