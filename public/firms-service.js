@@ -357,17 +357,25 @@ function norm(row = {}) {
 
 function uniqBySlug(rows) {
   const map = new Map();
+  const byName = new Map();
   rows.forEach((row) => {
-    const key = String(row.slug || row.id || "").trim().toLowerCase();
+    const key = slugify(row.slug || row.id || row.name || "");
+    const nameKey = slugify(row.name || "");
     if (!key) return;
-    const prev = map.get(key);
+    const prev = map.get(key) || (nameKey ? byName.get(nameKey) : null);
     if (!prev) {
       map.set(key, row);
+      if (nameKey) byName.set(nameKey, row);
       return;
     }
-    const prevScore = (prev.visibleNow ? 1000 : 0) + (prev.publishState === "published" ? 100 : 0) + (prev.active ? 10 : 0);
-    const nextScore = (row.visibleNow ? 1000 : 0) + (row.publishState === "published" ? 100 : 0) + (row.active ? 10 : 0);
-    if (nextScore >= prevScore) map.set(key, row);
+    const prevScore = (prev.visibleNow ? 1000 : 0) + (prev.publishState === "published" ? 100 : 0) + (prev.active ? 10 : 0) + (prev.cardMetrics?.startingPrice ? 5 : 0);
+    const nextScore = (row.visibleNow ? 1000 : 0) + (row.publishState === "published" ? 100 : 0) + (row.active ? 10 : 0) + (row.cardMetrics?.startingPrice ? 5 : 0);
+    if (nextScore >= prevScore) {
+      const prevKey = slugify(prev.slug || prev.id || prev.name || "");
+      if (prevKey && prevKey !== key) map.delete(prevKey);
+      map.set(key, row);
+      if (nameKey) byName.set(nameKey, row);
+    }
   });
   return Array.from(map.values());
 }
@@ -395,7 +403,11 @@ export async function getFirmsByType(listingType, options = {}) {
     });
     firmRows.forEach((row) => {
       const f = norm(row);
-      const k = slugify(f.slug || f.id || f.name);
+      let k = slugify(f.slug || f.id || f.name);
+      if (k && !mergedMap.has(k) && f.name) {
+        const nameMatch = slugify(f.name);
+        if (mergedMap.has(nameMatch)) k = nameMatch;
+      }
       if (k) {
         if (DETACHED_INDIA_FIRMS.has(k) && f.bestRegions?.india) {
           f.bestRegions = { ...f.bestRegions, india: false };

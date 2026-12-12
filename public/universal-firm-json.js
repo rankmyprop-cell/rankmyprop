@@ -77,7 +77,9 @@ function toStr(v) {
     if (hasVal(v.summary)) return String(v.summary).trim();
     if (hasVal(v.value)) return String(v.value).trim();
     if (hasVal(v.rule)) return String(v.rule).trim();
-    return JSON.stringify(v);
+    const vals = Object.values(v).map((x) => (x == null ? "" : String(x).trim())).filter(Boolean);
+    if (!vals.length) return "";
+    return vals[0];
   }
   return String(v).trim();
 }
