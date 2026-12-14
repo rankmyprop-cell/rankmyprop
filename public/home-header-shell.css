@@ -883,17 +883,49 @@ a:hover > .arrow,
 }
 
 @media (max-width: 520px) {
+  html, body {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  .brand {
+    min-width: 0;
+  }
+
   .brand img {
-    width: 41px;
-    height: 41px;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
   }
 
   .brand span {
-    font-size: 16px;
+    font-size: 15.5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .mobile-actions {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 380px) {
+  .site-header {
+    padding: 8px 8px;
+  }
+
+  .header-shell {
+    gap: 8px;
+    padding-inline: 10px;
+  }
+
+  .brand img {
+    width: 34px;
+    height: 34px;
+  }
+
+  .brand span {
+    font-size: 14.5px;
   }
 }
 

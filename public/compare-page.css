@@ -903,6 +903,8 @@ a { color: inherit; }
   .results-actions { grid-template-columns: 1fr 1fr; }
   .results-actions .add-firm-action { grid-column: 1 / -1; }
   .firm-picker-panel { padding: 18px; }
+  .compare-profile-actions { flex-wrap: wrap; overflow-x: visible; gap: 8px; }
+  .compare-profile-actions .profile-link { min-width: 0; flex: 1 1 140px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
