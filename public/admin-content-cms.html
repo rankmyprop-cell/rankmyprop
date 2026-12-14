@@ -984,8 +984,9 @@
           nextPayload.defaultHeading = String(prev.defaultHeading || "");
           nextPayload.defaultParagraph = String(prev.defaultParagraph || "");
           await setDoc(ref, nextPayload, { merge: true });
-          await setDoc(doc(db, PUBLIC_CONTENT_COLL, stablePublicContentId(page, item)), {
-            id: stablePublicContentId(page, item),
+          const pubId = stablePublicContentId(page, item);
+          const pubPayload = {
+            id: pubId,
             heading,
             paragraph: item.paragraph,
             seoTitle: item.seoTitle || heading,
@@ -994,8 +995,19 @@
             robots: "index, follow, max-image-preview:large, max-snippet:-1",
             page,
             updatedAt: serverTimestamp()
-          }, { merge: true });
-          publicIds.push(stablePublicContentId(page, item));
+          };
+          await setDoc(doc(db, PUBLIC_CONTENT_COLL, pubId), pubPayload, { merge: true });
+          try {
+            localStorage.setItem(`rmp:last-good-route-content:${pubId}`, JSON.stringify({
+              id: pubId,
+              heading,
+              paragraph: item.paragraph,
+              seoTitle: item.seoTitle || heading,
+              seoDescription: item.seoDescription || item.paragraph,
+              canonical: publicCanonical(page)
+            }));
+          } catch (_) {}
+          publicIds.push(pubId);
           delete shadowMap[page];
         } catch (err) {
           if (!isPermErr(err)) throw err;

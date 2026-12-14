@@ -1,16 +1,22 @@
-const words = ["ranked", "verified", "trusted"];
-const rotateEl = document.getElementById("rotateWord");
-let wordIndex = 0;
+(function () {
+  "use strict";
+  if (window.__rmpHomeHeroInitialized) return;
+  window.__rmpHomeHeroInitialized = true;
 
-if (rotateEl) {
-  setInterval(() => {
-    wordIndex = (wordIndex + 1) % words.length;
-    rotateEl.classList.remove("word-animate");
-    void rotateEl.offsetWidth;
-    rotateEl.textContent = words[wordIndex];
-    rotateEl.classList.add("word-animate");
-  }, 3000);
-}
+  const words = ["ranked", "verified", "trusted"];
+  const rotateEl = document.getElementById("rotateWord");
+  let wordIndex = 0;
+
+  if (rotateEl) {
+    setInterval(() => {
+      if (!document.body.contains(rotateEl)) return;
+      wordIndex = (wordIndex + 1) % words.length;
+      rotateEl.classList.remove("word-animate");
+      void rotateEl.offsetWidth;
+      rotateEl.textContent = words[wordIndex];
+      rotateEl.classList.add("word-animate");
+    }, 3000);
+  }
 
 const offers = [
   { name: "TraderScale", rating: 4.4, discount: "15 OFF", code: "RMP", logo: "assets/traderscale-logo.webp", link: "/traderscaledetail" },
@@ -128,6 +134,20 @@ function resetAutoPlay() {
   state.timer = setInterval(() => changePage(state.page + 1, "next"), 20000);
 }
 
+const HERO_OFFERS_CACHE_KEY = "rmp:hero-offers-cache:v1";
+let lastRenderedSignature = "";
+
+try {
+  const cachedHero = JSON.parse(sessionStorage.getItem(HERO_OFFERS_CACHE_KEY) || "null");
+  if (cachedHero && Array.isArray(cachedHero.offers) && cachedHero.offers.length) {
+    offers.splice(0, offers.length, ...cachedHero.offers);
+    if (Array.isArray(cachedHero.futures) && cachedHero.futures.length) {
+      futures.splice(0, futures.length, ...cachedHero.futures);
+    }
+    lastRenderedSignature = JSON.stringify({ offers, futures });
+  }
+} catch (_) {}
+
 async function hydrateCentralFirmLogos() {
   try {
     const { getAllOffers } = await import("/offers-service.js");
@@ -146,9 +166,15 @@ async function hydrateCentralFirmLogos() {
       category: String(item.category || "forex").toLowerCase()
     })).filter((item) => item.firmId && item.name);
     if (!normalized.length) return;
+    const liveFutures = normalized.filter((item) => item.category === "futures").slice(0, 3)
+      .map((item, index) => ({ ...item, isNew: index === 0 }));
+    const nextSignature = JSON.stringify({ offers: normalized, futures: liveFutures.length ? liveFutures : futures });
+    if (nextSignature === lastRenderedSignature) return;
+    lastRenderedSignature = nextSignature;
+
     offers.splice(0, offers.length, ...normalized);
-    const liveFutures = normalized.filter((item) => item.category === "futures").slice(0, 3);
-    if (liveFutures.length) futures.splice(0, futures.length, ...liveFutures.map((item, index) => ({ ...item, isNew: index === 0 })));
+    if (liveFutures.length) futures.splice(0, futures.length, ...liveFutures);
+    try { sessionStorage.setItem(HERO_OFFERS_CACHE_KEY, nextSignature); } catch (_) {}
     state.page = 0;
     renderOffers();
     renderFutures();
@@ -203,3 +229,4 @@ renderOffers();
 renderFutures();
 resetAutoPlay();
 hydrateCentralFirmLogos();
+})();

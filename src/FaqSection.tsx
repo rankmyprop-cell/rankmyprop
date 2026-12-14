@@ -118,7 +118,8 @@ export default function FaqSection({
           normalize(row.scope || (row.id.startsWith('type-') ? 'type' : 'page')) === 'type' &&
           normalize(row.pageType) === normalize(pageType),
         )
-        setContent(mergeCmsContent(fallback, exactPage || typeDefault))
+        const nextContent = mergeCmsContent(fallback, exactPage || typeDefault)
+        setContent((prev) => (JSON.stringify(prev) === JSON.stringify(nextContent) ? prev : nextContent))
       })
       .catch((error: unknown) => {
         console.warn('FAQ CMS could not be loaded; using editorial page copy.', error)

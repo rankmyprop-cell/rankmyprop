@@ -28,8 +28,8 @@
   }
   var routeId = expectedId();
   var directCodeRoute = bootstrapMatchesDirectCode();
-  var authoritativeRecord = null;
-  var hydrationApplyQueued = false;
+  var isReactHome = routeId === "home-hero" && Boolean(document.getElementById("root"));
+  var inflightRefresh = null;
   // Query-driven rules pages share one HTML shell but have distinct CMS identities.
   if (location.pathname.replace(/\/+$/, "") === "/firm-rules") {
     var firm = slugify(new URLSearchParams(location.search).get("firm"));
@@ -54,21 +54,6 @@
   function setMeta(selector, attribute, value) { var el = document.querySelector(selector); if (el && clean(value) && el.getAttribute(attribute) !== value) el.setAttribute(attribute, value); }
   function apply(record) {
     if (!valid(record)) return;
-    authoritativeRecord = record;
-    // Firm detail pages resolve their visible name, hero copy and metadata from
-    // the current firm record. A generic page-content record must not replace
-    // the firm name shown inside the detail card during hydration.
-    if (document.getElementById("firmNameHeading")) return;
-    // Interactive rule pages own their hero and metadata after the selected
-    // account model is known. Do not restore the route bootstrap over it.
-    var h1 = document.querySelector("[data-rmp-route-heading], main h1, h1");
-    // Article templates resolve their title from the current article record.
-    // Their generic shell bootstrap says "Loading article...", so it must never
-    // be allowed to overwrite a loaded article title during hydration.
-    if (document.documentElement.dataset.rmpDynamicRouteContent === "true" || h1?.classList?.contains("post-title")) return;
-    if (h1 && clean(record.heading) && clean(h1.textContent) !== clean(record.heading)) h1.textContent = record.heading;
-    var hero = document.querySelector("[data-rmp-route-hero], .home-hero-bg p, section.hero p, .hero p, main h1 + p");
-    if (hero && clean(record.paragraph) && clean(hero.textContent) !== clean(record.paragraph)) hero.textContent = record.paragraph;
     if (clean(record.seoTitle) && document.title !== record.seoTitle) document.title = record.seoTitle;
     setMeta('meta[name="description"]', "content", record.seoDescription);
     setMeta('meta[property="og:title"]', "content", record.seoTitle);
@@ -78,38 +63,51 @@
     setMeta('link[rel="canonical"]', "href", record.canonical);
     setMeta('meta[name="robots"]', "content", record.robots);
     document.documentElement.dataset.rmpRouteContentId = record.id;
+
+    // On React homepage (#root), React owns <h1> and <p class="hero-copy">; notify it cleanly instead of mutating DOM outside React.
+    if (isReactHome) {
+      window.dispatchEvent(new CustomEvent("rmp:route-content-updated", { detail: { id: routeId, record: record } }));
+      return;
+    }
+
+    // Firm detail pages resolve their visible name, hero copy and metadata from
+    // the current firm record. A generic page-content record must not replace
+    // the firm name shown inside the detail card during hydration.
+    if (document.getElementById("firmNameHeading")) return;
+    var h1 = document.querySelector("[data-rmp-route-heading], main h1, h1");
+    if (document.documentElement.dataset.rmpDynamicRouteContent === "true" || h1?.classList?.contains("post-title")) return;
+    if (h1 && clean(record.heading) && clean(h1.textContent) !== clean(record.heading)) h1.textContent = record.heading;
+    var hero = document.querySelector("[data-rmp-route-hero], .home-hero-bg p, section.hero p, .hero p, main h1 + p");
+    if (hero && clean(record.paragraph) && clean(hero.textContent) !== clean(record.paragraph)) hero.textContent = record.paragraph;
   }
   async function refresh() {
+    if (inflightRefresh) return inflightRefresh;
     var ctx = current();
-    try {
-      var url = "/api/public-page-content?pathname=" + encodeURIComponent(ctx.pathname) + "&search=" + encodeURIComponent(ctx.search);
-      var response = await fetch(url, { cache: "no-store", headers: { "Cache-Control": "no-store" } });
-      if (!response.ok) return;
-      var payload = await response.json();
-      if (!payload || payload.id !== routeId || !valid(payload.record)) return;
-      apply(payload.record);
-      remember(payload.record, payload.version);
-    } catch (_) {
-      // SSR bootstrap intentionally remains rendered on any public-cache failure.
-    }
+    inflightRefresh = (async function () {
+      try {
+        var url = "/api/public-page-content?pathname=" + encodeURIComponent(ctx.pathname) + "&search=" + encodeURIComponent(ctx.search);
+        var response = await fetch(url, { cache: "no-store", headers: { "Cache-Control": "no-store" } });
+        if (!response.ok) return;
+        var payload = await response.json();
+        if (!payload || payload.id !== routeId || !valid(payload.record)) return;
+        apply(payload.record);
+        remember(payload.record, payload.version);
+      } catch (_) {
+        // SSR bootstrap intentionally remains rendered on any public-cache failure.
+      } finally {
+        inflightRefresh = null;
+      }
+    })();
+    return inflightRefresh;
   }
-  // SSR wins over stale local/static cache. Last-good only matters if an SSR record is absent,
-  // which this branch never allows to overwrite a valid bootstrap.
-  if (bootstrapMatchesRoute) {
+  var initialRecord = lastGood();
+  if (bootstrapMatchesRoute && clean(bootstrap.heading)) {
     apply(bootstrap);
     remember(bootstrap, bootstrap.version);
-  }
-  // Some route templates render their static/default hero after deferred scripts run.
-  // Keep the route-specific server record authoritative through that hydration pass.
-  if (document.body && window.MutationObserver) {
-    new MutationObserver(function () {
-      if (!authoritativeRecord || hydrationApplyQueued) return;
-      hydrationApplyQueued = true;
-      queueMicrotask(function () {
-        hydrationApplyQueued = false;
-        apply(authoritativeRecord);
-      });
-    }).observe(document.body, { childList: true, subtree: true });
+  } else if (initialRecord) {
+    apply(initialRecord);
+  } else if (bootstrapMatchesRoute) {
+    apply(bootstrap);
   }
   if (!directCodeRoute) refresh();
   window.addEventListener("rankmyprop-public-cache-updated", function (event) {
@@ -117,5 +115,5 @@
     var ids = Array.isArray(affected) ? affected : [affected];
     if (!directCodeRoute && (!ids.length || ids.includes(routeId))) refresh();
   });
-  window.addEventListener("storage", function (event) { if (event.key === VERSION_KEY + ":" + routeId) refresh(); });
+  window.addEventListener("storage", function (event) { if (event.key === VERSION_KEY + ":" + routeId || event.key === PREFIX + routeId) refresh(); });
 })();

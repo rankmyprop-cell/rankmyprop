@@ -1,19 +1,81 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
+
+type HomeHeroRecord = {
+  id?: string
+  heading?: string
+  paragraph?: string
+}
+
+const CACHE_KEY = 'rmp:last-good-route-content:home-hero'
+
+function isValidHomeRecord(record?: HomeHeroRecord | null): record is HomeHeroRecord {
+  if (!record || record.id !== 'home-hero') return false
+  const h = String(record.heading || '').trim().toLowerCase()
+  const p = String(record.paragraph || '').trim().toLowerCase()
+  if (h === 'index insights for traders' && p.startsWith('explore this index section')) return false
+  return Boolean(String(record.heading || '').trim() || String(record.paragraph || '').trim())
+}
+
+function readInitialHomeContent(): HomeHeroRecord | null {
+  try {
+    const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null') as HomeHeroRecord | null
+    if (isValidHomeRecord(cached) && String(cached.heading || '').trim()) return cached
+  } catch {
+    // ignore storage errors
+  }
+  const ssr = (window as Window & { __RMP_SSR_BOOTSTRAP?: HomeHeroRecord }).__RMP_SSR_BOOTSTRAP
+  return isValidHomeRecord(ssr) ? ssr : null
+}
 
 function HomeHero() {
-  const routeContent = (window as Window & { __RMP_SSR_BOOTSTRAP?: { id?: string; heading?: string; paragraph?: string } }).__RMP_SSR_BOOTSTRAP
-  const isGeneratedIndexPlaceholder = routeContent?.id === 'home-hero'
-    && routeContent.heading?.trim().toLowerCase() === 'index insights for traders'
-    && routeContent.paragraph?.trim().toLowerCase().startsWith('explore this index section')
-  const homeContent = routeContent?.id === 'home-hero' && !isGeneratedIndexPlaceholder ? routeContent : null
+  const [homeContent, setHomeContent] = useState<HomeHeroRecord | null>(() => readInitialHomeContent())
 
   useEffect(() => {
-    if (document.querySelector('script[data-home-hero]')) return
+    const applyIfChanged = (next?: HomeHeroRecord | null) => {
+      if (!isValidHomeRecord(next)) return
+      setHomeContent((prev) => {
+        const nextHeading = String(next.heading || '').trim()
+        const nextParagraph = String(next.paragraph || '').trim()
+        if (
+          prev
+          && String(prev.heading || '').trim() === nextHeading
+          && String(prev.paragraph || '').trim() === nextParagraph
+        ) {
+          return prev
+        }
+        return { id: 'home-hero', heading: nextHeading, paragraph: nextParagraph }
+      })
+    }
 
-    const script = document.createElement('script')
-    script.src = '/home-hero.js'
-    script.dataset.homeHero = 'true'
-    document.body.appendChild(script)
+    const onRuntimeUpdate = (event: Event) => {
+      const detail = (event as CustomEvent<{ id?: string; record?: HomeHeroRecord }>).detail
+      if (detail?.id === 'home-hero' && detail.record) applyIfChanged(detail.record)
+    }
+
+    const onStorageSync = (event: StorageEvent) => {
+      if (event.key !== CACHE_KEY) return
+      try {
+        const next = JSON.parse(event.newValue || 'null') as HomeHeroRecord | null
+        applyIfChanged(next)
+      } catch {
+        // ignore parse errors
+      }
+    }
+
+    window.addEventListener('rmp:route-content-updated', onRuntimeUpdate)
+    window.addEventListener('storage', onStorageSync)
+
+    if (!document.querySelector('script[data-home-hero]')) {
+      const script = document.createElement('script')
+      script.src = '/home-hero.js'
+      script.dataset.homeHero = 'true'
+      document.body.appendChild(script)
+    }
+
+    return () => {
+      window.removeEventListener('rmp:route-content-updated', onRuntimeUpdate)
+      window.removeEventListener('storage', onStorageSync)
+    }
   }, [])
 
   return (
