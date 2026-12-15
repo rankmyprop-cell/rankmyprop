@@ -28,6 +28,12 @@
 /home-hero.js
   Cache-Control: no-cache, no-store, must-revalidate
 
+/site-heading-theme.js
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/site-heading-theme.css
+  Cache-Control: no-cache, no-store, must-revalidate
+
 /site.webmanifest
   Cache-Control: public, max-age=3600
 
