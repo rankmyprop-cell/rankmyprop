@@ -410,7 +410,7 @@ function App() {
         </div>
       </header>
       <HomeHero />
-      <DeferredSection minHeight={760}><RankingsSection /></DeferredSection>
+      <Suspense fallback={<div style={{ minHeight: 760 }} aria-hidden="true" />}><RankingsSection /></Suspense>
       <DeferredSection><FundingOffersBanner /></DeferredSection>
       <DeferredSection><WhyRankMyProp /></DeferredSection>
       <DeferredSection><TradersLoveRankMyProp /></DeferredSection>

@@ -22,6 +22,12 @@
 /universal-firm-json.js
   Cache-Control: no-cache, no-store, must-revalidate
 
+/route-content-runtime.js
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/home-hero.js
+  Cache-Control: no-cache, no-store, must-revalidate
+
 /site.webmanifest
   Cache-Control: public, max-age=3600
 

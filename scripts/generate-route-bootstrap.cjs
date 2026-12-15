@@ -195,7 +195,9 @@ for (const file of walk(publicRoot).filter((file) => file.endsWith('.html') && !
   let route = fileRoute
   try { route = new URL(canonical, origin).pathname } catch (_) {}
   const heading = text(html, /<h1[^>]*>([\s\S]*?)<\/h1>/i)
-  const description = text(html, /<meta[^>]+name=["']description["'][^>]+content=["']([^"']*)/i)
+  const metaDesc = text(html, /<meta[^>]+name=["']description["'][^>]+content=["']([^"']*)/i)
+  const heroPara = fileRoute === '/' ? text(html, /<p[^>]+class=["'][^"']*hero-copy[^"']*["'][^>]*>([\s\S]*?)<\/p>/i) : ''
+  const description = heroPara || metaDesc
   const title = text(html, /<title>([\s\S]*?)<\/title>/i)
   const directRecord = directCodeRecords[route]
   const isDirectOfferRoute = /^\/offers\/[^/]+$/.test(route)

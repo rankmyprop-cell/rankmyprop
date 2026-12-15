@@ -78,6 +78,9 @@ function HomeHero() {
     }
   }, [])
 
+  const defaultHeading = 'Compare top ranked prop firms. Built for serious traders.'
+  const customHeading = homeContent?.heading && homeContent.heading.trim() !== defaultHeading ? homeContent.heading.trim() : ''
+
   return (
     <main className="hero-stage">
       <section className="home-hero-bg" aria-labelledby="hero-title">
@@ -88,7 +91,7 @@ function HomeHero() {
           </a>
 
           <h1 id="hero-title" className="hero-title" data-rmp-route-heading>
-            {homeContent?.heading || <>
+            {customHeading || <>
               Compare top <span className="word-wrap"><span id="rotateWord" className="gradient-text word-animate">ranked</span></span> prop firms.<br />
               Built for serious traders.
             </>}
