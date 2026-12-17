@@ -52,23 +52,57 @@
     try { localStorage.setItem(PREFIX + routeId, JSON.stringify(record)); if (version) localStorage.setItem(VERSION_KEY + ":" + routeId, String(version)); } catch (_) {}
   }
   function setMeta(selector, attribute, value) { var el = document.querySelector(selector); if (el && clean(value) && el.getAttribute(attribute) !== value) el.setAttribute(attribute, value); }
-  function apply(record) {
-    if (!valid(record)) return;
-    if (clean(record.seoTitle) && document.title !== record.seoTitle) document.title = record.seoTitle;
-    setMeta('meta[name="description"]', "content", record.seoDescription);
-    setMeta('meta[property="og:title"]', "content", record.seoTitle);
-    setMeta('meta[property="og:description"]', "content", record.seoDescription);
-    setMeta('meta[name="twitter:title"]', "content", record.seoTitle);
-    setMeta('meta[name="twitter:description"]', "content", record.seoDescription);
-    setMeta('link[rel="canonical"]', "href", record.canonical);
-    setMeta('meta[name="robots"]', "content", record.robots);
-    document.documentElement.dataset.rmpRouteContentId = record.id;
+  var initialBootstrapHeading = bootstrapMatchesRoute ? clean(bootstrap.heading) : "";
+  var initialBootstrapParagraph = bootstrapMatchesRoute ? clean(bootstrap.paragraph) : "";
+  var lastAppliedSignature = "";
 
-    // On React homepage (#root), React owns <h1> and <p class="hero-copy">; notify it cleanly instead of mutating DOM outside React.
-    if (isReactHome) {
-      window.dispatchEvent(new CustomEvent("rmp:route-content-updated", { detail: { id: routeId, record: record } }));
+  function setStyledHeading(h1, text) {
+    if (!h1 || !clean(text)) return;
+    if (h1.querySelector(".white") && h1.querySelector(".purple")) {
+      var words = clean(text).split(/\s+/);
+      var splitAt = Math.max(1, words.length - 2);
+      var whitePart = words.slice(0, splitAt).join(" ") + (words.length > 1 ? " " : "");
+      var purplePart = words.slice(splitAt).join(" ");
+      var whiteSpan = document.createElement("span");
+      whiteSpan.className = "white";
+      whiteSpan.textContent = whitePart;
+      var purpleSpan = document.createElement("span");
+      purpleSpan.className = "purple";
+      purpleSpan.textContent = purplePart;
+      h1.replaceChildren(whiteSpan, purpleSpan);
       return;
     }
+    h1.textContent = text;
+  }
+
+  function apply(record, source) {
+    if (!valid(record)) return;
+    var isMarketFiltered = ctx.pathname === "/listedprop" && Boolean(new URLSearchParams(ctx.search).get("market"));
+    if (!isMarketFiltered) {
+      if (clean(record.seoTitle) && document.title !== record.seoTitle) document.title = record.seoTitle;
+      setMeta('meta[name="description"]', "content", record.seoDescription);
+      setMeta('meta[property="og:title"]', "content", record.seoTitle);
+      setMeta('meta[property="og:description"]', "content", record.seoDescription);
+      setMeta('meta[name="twitter:title"]', "content", record.seoTitle);
+      setMeta('meta[name="twitter:description"]', "content", record.seoDescription);
+      setMeta('link[rel="canonical"]', "href", record.canonical);
+      setMeta('meta[name="robots"]', "content", record.robots);
+    }
+    document.documentElement.dataset.rmpRouteContentId = record.id;
+
+    var sig = clean(record.heading) + "\u0000" + clean(record.paragraph);
+    if (source === "refresh" && sig === lastAppliedSignature) return;
+    lastAppliedSignature = sig;
+
+    // On React homepage (#root), React owns <h1> and <p class="hero-copy">; notify only on real remote updates.
+    if (isReactHome) {
+      if (source === "refresh") {
+        window.dispatchEvent(new CustomEvent("rmp:route-content-updated", { detail: { id: routeId, record: record } }));
+      }
+      return;
+    }
+
+    if (isMarketFiltered) return;
 
     // Firm detail pages resolve their visible name, hero copy and metadata from
     // the current firm record. A generic page-content record must not replace
@@ -76,9 +110,16 @@
     if (document.getElementById("firmNameHeading")) return;
     var h1 = document.querySelector("[data-rmp-route-heading], main h1, h1");
     if (document.documentElement.dataset.rmpDynamicRouteContent === "true" || h1?.classList?.contains("post-title")) return;
-    if (h1 && clean(record.heading) && clean(h1.textContent) !== clean(record.heading)) h1.textContent = record.heading;
+    var isStaticFormattedH1 = Boolean(h1 && (h1.dataset.rmpStaticHeading === "1" || h1.querySelector("span, em")));
+    var headingChangedFromDefault = clean(record.heading) && clean(record.heading) !== initialBootstrapHeading;
+    if (h1 && clean(record.heading) && (!isStaticFormattedH1 || headingChangedFromDefault) && clean(h1.textContent) !== clean(record.heading)) {
+      setStyledHeading(h1, record.heading);
+    }
     var hero = document.querySelector("[data-rmp-route-hero], .home-hero-bg p, section.hero p, .hero p, main h1 + p");
-    if (hero && clean(record.paragraph) && clean(hero.textContent) !== clean(record.paragraph)) hero.textContent = record.paragraph;
+    var paragraphChangedFromDefault = clean(record.paragraph) && clean(record.paragraph) !== initialBootstrapParagraph;
+    if (hero && clean(record.paragraph) && (!isStaticFormattedH1 || paragraphChangedFromDefault) && clean(hero.textContent) !== clean(record.paragraph)) {
+      hero.textContent = record.paragraph;
+    }
   }
   async function refresh() {
     if (inflightRefresh) return inflightRefresh;
@@ -90,7 +131,7 @@
         if (!response.ok) return;
         var payload = await response.json();
         if (!payload || payload.id !== routeId || !valid(payload.record)) return;
-        apply(payload.record);
+        apply(payload.record, "refresh");
         remember(payload.record, payload.version);
       } catch (_) {
         // SSR bootstrap intentionally remains rendered on any public-cache failure.
@@ -102,12 +143,12 @@
   }
   var initialRecord = lastGood();
   if (bootstrapMatchesRoute && clean(bootstrap.heading)) {
-    apply(bootstrap);
+    apply(bootstrap, "initial");
     remember(bootstrap, bootstrap.version);
   } else if (initialRecord) {
-    apply(initialRecord);
+    apply(initialRecord, "initial");
   } else if (bootstrapMatchesRoute) {
-    apply(bootstrap);
+    apply(bootstrap, "initial");
   }
   if (!directCodeRoute) refresh();
   window.addEventListener("rankmyprop-public-cache-updated", function (event) {

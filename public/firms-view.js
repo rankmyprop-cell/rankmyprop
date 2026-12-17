@@ -695,6 +695,91 @@ let selectedMarket = (() => {
   }
 })();
 
+const MARKET_DIRECTORY_META = {
+  all: {
+    breadcrumb: "Listed Prop Firms",
+    heading: "Listed Prop Firms in 2026",
+    description: "Compare all listed prop trading firms in 2026 by funding models, profit splits, drawdown rules, payout cycles, trading platforms, and verified trader reviews.",
+    title: "Listed Prop Firms 2026 | Compare Prop Firm Rules & Payouts",
+    metaDescription: "Compare listed prop firms in 2026 by account sizes, profit splits, drawdown rules, payouts, trading platforms, challenge fees, and trader reviews.",
+    seoTitle: "How to Compare Listed Prop Firms in 2026",
+    seoCopy: "Review evaluation rules, trailing or static drawdown limits, profit splits, payout schedules, and supported trading platforms before choosing a funded trading firm."
+  },
+  futures: {
+    breadcrumb: "Listed Futures Prop Firms",
+    heading: "Listed Futures Prop Firms in 2026",
+    description: "Compare listed futures prop firms in 2026 offering funded futures accounts. Review contract limits, trailing drawdown rules, profit splits, payout schedules, and supported futures platforms.",
+    title: "Listed Futures Prop Firms in 2026 | Compare Funded Futures Accounts",
+    metaDescription: "Compare listed futures prop firms in 2026. Explore funded futures accounts, trailing drawdown rules, profit splits, payouts, platforms, and verified trader reviews.",
+    seoTitle: "Compare Listed Futures Prop Firms in 2026",
+    seoCopy: "Evaluate futures prop firms by intraday vs end-of-day trailing drawdown, contract scaling tiers, reset fees, and supported futures platforms such as Tradovate, Rithmic, and NinjaTrader."
+  },
+  cfd: {
+    breadcrumb: "Listed CFD Prop Firms",
+    heading: "Listed CFD & Forex Prop Firms in 2026",
+    description: "Compare listed CFD and Forex prop firms in 2026 by account sizes, leverage, spreads, profit splits, drawdown limits, and payout speed.",
+    title: "Listed CFD & Forex Prop Firms in 2026 | Rank My Prop",
+    metaDescription: "Compare listed CFD and Forex prop firms in 2026. Review funded accounts, leverage, spreads, profit splits, and trading rules.",
+    seoTitle: "Compare Listed CFD & Forex Prop Firms in 2026",
+    seoCopy: "Check maximum allocation, daily drawdown rules, news trading policies, and MT5, cTrader, or DXtrade support before starting a CFD challenge."
+  },
+  crypto: {
+    breadcrumb: "Listed Crypto Prop Firms",
+    heading: "Listed Crypto Prop Firms in 2026",
+    description: "Compare listed crypto prop firms in 2026 supporting Bitcoin, Ethereum, and altcoin funded accounts with transparent drawdown and payout rules.",
+    title: "Listed Crypto Prop Firms in 2026 | Rank My Prop",
+    metaDescription: "Compare listed crypto prop firms in 2026. Review funded crypto accounts, leverage, profit splits, and payout terms.",
+    seoTitle: "Compare Listed Crypto Prop Firms in 2026",
+    seoCopy: "Compare weekend trading policies, crypto pair coverage, leverage limits, and stablecoin or fiat payout options."
+  },
+  perps: {
+    breadcrumb: "Listed Perps Prop Firms",
+    heading: "Listed Perpetuals Prop Firms in 2026",
+    description: "Compare listed perpetuals (Perps) prop firms in 2026 offering funded DEX and CEX perpetual futures accounts with clear risk limits.",
+    title: "Listed Perps Prop Firms in 2026 | Rank My Prop",
+    metaDescription: "Compare listed perpetuals prop firms in 2026. Explore funded perps accounts, profit splits, and payout conditions.",
+    seoTitle: "Compare Listed Perpetuals Prop Firms in 2026",
+    seoCopy: "Review funding rate handling, liquidation thresholds, and supported on-chain or exchange perpetuals venues."
+  },
+  predictions: {
+    breadcrumb: "Listed Prediction Prop Firms",
+    heading: "Listed Prediction Market Prop Firms in 2026",
+    description: "Compare listed prediction market prop firms in 2026 for event forecasting and funded prediction trading.",
+    title: "Listed Prediction Market Prop Firms in 2026 | Rank My Prop",
+    metaDescription: "Compare listed prediction market prop firms in 2026. Review funded accounts, rules, and payout terms.",
+    seoTitle: "Compare Listed Prediction Prop Firms in 2026",
+    seoCopy: "Review market eligibility, position limits, settlement rules, and payout cycles for prediction market prop firms."
+  },
+  indian: {
+    breadcrumb: "Listed Indian Prop Firms",
+    heading: "Listed Indian Prop Firms in 2026",
+    description: "Compare listed prop firms available to Indian traders in 2026, including local payment methods, payout reliability, and funded challenge rules.",
+    title: "Listed Indian Prop Firms in 2026 | Rank My Prop",
+    metaDescription: "Compare listed prop firms available to Indian traders in 2026. Check INR-friendly payment options, payouts, and trading rules.",
+    seoTitle: "Compare Listed Prop Firms for Indian Traders in 2026",
+    seoCopy: "Verify supported deposit and withdrawal methods, KYC requirements, and payout history for traders in India."
+  }
+};
+
+function syncDirectoryMarketHero(market) {
+  if (listingType !== "listed") return;
+  const normalized = market === "cfds" ? "cfd" : market === "perp" ? "perps" : market === "prediction" ? "predictions" : market === "india" ? "indian" : market;
+  const meta = MARKET_DIRECTORY_META[normalized] || MARKET_DIRECTORY_META.all;
+  const h1 = document.getElementById("directoryHeading");
+  const desc = document.getElementById("directoryDescription");
+  const crumb = document.getElementById("directoryBreadcrumbCurrent");
+  const seoTitleEl = document.getElementById("directorySeoTitle");
+  const seoCopyEl = document.getElementById("directorySeoCopy");
+  if (h1) h1.textContent = meta.heading;
+  if (desc) desc.textContent = meta.description;
+  if (crumb) crumb.textContent = meta.breadcrumb;
+  if (seoTitleEl) seoTitleEl.textContent = meta.seoTitle;
+  if (seoCopyEl) seoCopyEl.textContent = meta.seoCopy;
+  document.title = meta.title;
+  const descTag = document.querySelector('meta[name="description"]');
+  if (descTag) descTag.setAttribute("content", meta.metaDescription);
+}
+
 function bindMarketToggles() {
   const container = document.getElementById("marketToggles");
   if (!container) return;
@@ -710,6 +795,7 @@ function bindMarketToggles() {
         (selectedMarket === "india" && m === "indian");
       btn.classList.toggle("is-active", Boolean(active));
     });
+    syncDirectoryMarketHero(selectedMarket);
   };
 
   updateActive();

@@ -96,10 +96,10 @@ const directCodeRecords = {
     seoDescription: 'Find the latest prop firm offers, discount codes, promo codes and deals in 2026. Discover active prop firm discounts and save on funded trading challenges.'
   },
   '/listedprop': {
-    heading: 'Best Prop Firms 2026: Compare Funded Trading Firms',
-    paragraph: 'Compare the best prop firms in 2026 based on funding options, profit splits, drawdown rules, payout cycles, trading platforms, challenge fees, news trading policies, and trader reviews.',
-    seoTitle: 'Best Prop Firms 2026 | Compare Prop Firm Rules & Payouts',
-    seoDescription: 'Compare the best prop firms in 2026 by account sizes, profit splits, drawdown rules, payouts, trading platforms, challenge fees, news trading, and trader reviews.'
+    heading: 'Listed Prop Firms in 2026',
+    paragraph: 'Compare all listed prop trading firms in 2026 by funding models, profit splits, drawdown rules, payout cycles, trading platforms, and verified trader reviews.',
+    seoTitle: 'Listed Prop Firms 2026 | Compare Prop Firm Rules & Payouts',
+    seoDescription: 'Compare listed prop firms in 2026 by account sizes, profit splits, drawdown rules, payouts, trading platforms, challenge fees, and trader reviews.'
   },
   '/best-prop-firms-2026': {
     heading: 'Best Forex Prop Firms in 2026: Top-Rated Funded Trading Firms',
