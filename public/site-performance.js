@@ -2,6 +2,7 @@ import "/global-footer.js";
 import "/site-heading-theme.js";
 import "/funding-offers-banner.js";
 import "/push-notifications.js";
+import "/whatsapp-support.js";
 
 (() => {
   const GTAG_ID = "G-W3E425827L";

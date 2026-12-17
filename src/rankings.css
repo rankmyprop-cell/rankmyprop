@@ -201,19 +201,23 @@
   white-space: nowrap;
 }
 
-.ranking-name small { color: #817e8a; font-size: 11.5px; }
+.ranking-name small { color: #b4b0c4; font-size: 11.5px; }
 .ranking-name small b { color: #a59dff; font-weight: 600; }
 
 .verified-dot {
-  display: inline-grid;
-  place-items: center;
-  width: 15px;
-  height: 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
   margin-left: 6px;
   border-radius: 50%;
-  color: #0b0910;
-  background: #8f86ff;
-  font-size: 9px;
+  color: #ffffff;
+  background: linear-gradient(135deg, #8f86ff, #6256ff);
+  box-shadow: 0 0 0 1px rgba(168, 160, 255, 0.35), 0 2px 6px rgba(98, 86, 255, 0.35);
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1;
   vertical-align: 1px;
 }
 

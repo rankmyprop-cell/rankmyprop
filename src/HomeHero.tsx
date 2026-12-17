@@ -81,6 +81,31 @@ function HomeHero() {
   const defaultHeading = 'Compare top ranked prop firms. Built for serious traders.'
   const customHeading = homeContent?.heading && homeContent.heading.trim() !== defaultHeading ? homeContent.heading.trim() : ''
 
+  const renderHeading = () => {
+    if (!customHeading) {
+      return (
+        <>
+          Compare top <span className="word-wrap"><span id="rotateWord" className="gradient-text word-animate">ranked</span></span> prop firms.<br />
+          Built for serious traders.
+        </>
+      )
+    }
+    const match = customHeading.match(/\b(ranked|verified|trusted|best|top)\b/i)
+    if (match && match.index !== undefined) {
+      const before = customHeading.slice(0, match.index)
+      const word = match[0]
+      const after = customHeading.slice(match.index + word.length)
+      return (
+        <>
+          {before}
+          <span className="gradient-text">{word}</span>
+          {after}
+        </>
+      )
+    }
+    return customHeading
+  }
+
   return (
     <main className="hero-stage">
       <section className="home-hero-bg" aria-labelledby="hero-title">
@@ -91,10 +116,7 @@ function HomeHero() {
           </a>
 
           <h1 id="hero-title" className="hero-title" data-rmp-route-heading>
-            {customHeading || <>
-              Compare top <span className="word-wrap"><span id="rotateWord" className="gradient-text word-animate">ranked</span></span> prop firms.<br />
-              Built for serious traders.
-            </>}
+            {renderHeading()}
           </h1>
 
           <p className="hero-copy" data-rmp-route-hero>{homeContent?.paragraph || <>Find the best prop firms, exclusive discount codes, verified payout proofs, and<br className="desktop-break" /> trading tools — all in one place.</>}</p>

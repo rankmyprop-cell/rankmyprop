@@ -62,8 +62,27 @@ type BackendOffer = Record<string, unknown> & {
   code?: string
 }
 
-const text = (value: unknown) => String(value ?? '').trim()
+const text = (value: unknown) => {
+  if (value && typeof value === 'object') return ''
+  const str = String(value ?? '').trim()
+  if (!str || str === '{}' || str === '[]' || str === '[object Object]' || /^(null|undefined)$/i.test(str)) return ''
+  return str
+}
 const key = (value: unknown) => text(value).toLowerCase().replace(/[^a-z0-9]/g, '')
+
+function compactDrawdown(value: unknown) {
+  const raw = text(value)
+  if (!raw) return ''
+  if (raw.length <= 16 && !/[()]/.test(raw)) return raw
+  const matches = [...raw.matchAll(/(\d+(?:\.\d+)?)\s*%/g)].map((m) => Number(m[1])).filter(Number.isFinite)
+  if (matches.length >= 2) {
+    const min = Math.min(...matches)
+    const max = Math.max(...matches)
+    return min === max ? `${min}%` : `${min}% – ${max}%`
+  }
+  if (matches.length === 1) return `${matches[0]}%`
+  return raw.replace(/\s*\([^)]*\)/g, '').trim()
+}
 
 function metric(rows: Array<Record<string, unknown>> | undefined, labels: string[]) {
   if (!Array.isArray(rows)) return ''
@@ -91,7 +110,7 @@ function logoPath(value: unknown) {
 
 function feeText(value: unknown) {
   const fee = text(value)
-  if (!fee) return ''
+  if (!fee || /^(not specified|n\/a|na|-+|—)$/i.test(fee)) return ''
   return /^from\b/i.test(fee) ? fee : `From ${fee}`
 }
 
@@ -154,6 +173,7 @@ function normalizeFirm(firm: BackendFirm, offer?: BackendOffer): RankedFirm {
       firstProgramValue(firm.evaluationPrograms, ['startingPrice', 'challengeFee', 'price', 'fee']),
     ),
     accountSize:
+      text(card.maxAllocation || card.accountSize) ||
       metric(firm.keyMetrics, ['maxallocation', 'accountsize', 'allocation']) ||
       metric(firm.firmDetails, ['maxallocation', 'accountsize', 'allocation']) ||
       firstProgramValue(firm.evaluationPrograms, ['allocation', 'accountSize', 'maxAllocation']),
@@ -165,13 +185,26 @@ function normalizeFirm(firm: BackendFirm, offer?: BackendOffer): RankedFirm {
       metric(firm.keyMetrics, ['profitsplit', 'split']) ||
       metric(firm.firmDetails, ['profitsplit', 'split']) ||
       firstProgramValue(firm.evaluationPrograms, ['split', 'profitSplit']),
-    maxDrawdown:
+    maxDrawdown: compactDrawdown(
       metric(firm.tradingConditions, ['maximumdrawdown', 'maxdrawdown', 'overalldrawdown']) ||
       metric(firm.keyMetrics, ['maximumdrawdown', 'maxdrawdown']) ||
       metric(firm.firmDetails, ['maximumdrawdown', 'maxdrawdown']),
+    ),
     offer: offerText(offer, firm),
     filters: filtersFor(firm),
     href: text(firm.detailsLink) || `/prop-firms/${encodeURIComponent(text(firm.slug || firm.id))}`,
+  }
+}
+
+const RANKINGS_CACHE_KEY = 'rmp:home-rankings-cache:v1'
+
+export function readCachedRankedFirms(): RankedFirm[] {
+  try {
+    const raw = sessionStorage.getItem(RANKINGS_CACHE_KEY)
+    const parsed = JSON.parse(raw || 'null')
+    return Array.isArray(parsed) ? parsed : []
+  } catch {
+    return []
   }
 }
 
@@ -206,7 +239,7 @@ export async function loadRankedFirms(): Promise<RankedFirm[]> {
     ;[offer.firmId, offer.slug, offer.name].map(key).filter(Boolean).forEach((offerKey) => offersByFirm.set(offerKey, offer))
   })
 
-  return backendFirms
+  const result = backendFirms
     .filter(isVisibleFirm)
     .sort((a, b) => rankingValue(a) - rankingValue(b))
     .map((firm) => normalizeFirm(
@@ -214,4 +247,12 @@ export async function loadRankedFirms(): Promise<RankedFirm[]> {
       offersByFirm.get(key(firm.id)) || offersByFirm.get(key(firm.slug)) || offersByFirm.get(key(firm.name)),
     ))
     .filter((firm) => firm.id && firm.name)
+
+  try {
+    sessionStorage.setItem(RANKINGS_CACHE_KEY, JSON.stringify(result))
+  } catch {
+    // ignore storage errors
+  }
+
+  return result
 }

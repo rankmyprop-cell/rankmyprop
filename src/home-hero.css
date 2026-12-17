@@ -166,16 +166,16 @@ button, a { font: inherit; }
 
 .hero-offers {
   display: grid;
-  grid-template-columns: minmax(0, 2.75fr) minmax(340px, 1fr);
-  gap: 18px;
+  grid-template-columns: minmax(0, 2.75fr) minmax(320px, 1fr);
+  gap: 16px;
   width: 100%;
-  margin: 43px auto 0;
+  margin: 28px auto 0;
   text-align: left;
 }
 
 .hero-offer-panel {
   min-width: 0;
-  padding: 14px;
+  padding: 12px;
   border: 1px solid rgba(122,116,255,.52);
   border-radius: 16px;
   background: linear-gradient(180deg,rgba(28,24,66,.92),rgba(13,14,39,.95) 48%,rgba(8,10,28,.96));
@@ -236,7 +236,7 @@ button, a { font: inherit; }
   letter-spacing: -.01em;
 }
 
-.hero-offer-grid-wrap { position: relative; min-height: 199px; overflow: hidden; }
+.hero-offer-grid-wrap { position: relative; min-height: 0; overflow: hidden; }
 
 .hero-offer-grid {
   display: grid;
@@ -265,8 +265,8 @@ button, a { font: inherit; }
   display: flex;
   min-width: 0;
   align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
+  gap: 9px;
+  padding: 7px 9px;
   border-radius: 12px;
 }
 
@@ -301,8 +301,8 @@ button, a { font: inherit; }
   display: block;
   max-width: 100%;
   overflow: hidden;
-  font-size: 17px;
-  line-height: 1.1;
+  font-size: 15px;
+  line-height: 1.15;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -341,10 +341,25 @@ button, a { font: inherit; }
   user-select: none;
 }
 
-.hero-offer-deal { min-width: 72px; margin-left: auto; }
-.hero-future-deal { min-width: 84px; }
-.hero-offer-deal b, .hero-future-deal b { color: #f5e8ff; font-size: 13px; }
-.hero-offer-deal span, .hero-future-deal span { margin-top: 4px; color: #fff; font-size: 11px; }
+.hero-offer-deal { min-width: 72px; max-width: 96px; margin-left: auto; }
+.hero-future-deal { min-width: 84px; max-width: 104px; }
+.hero-offer-deal b, .hero-future-deal b {
+  color: #f5e8ff;
+  font-size: 12px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hero-offer-deal span, .hero-future-deal span {
+  margin-top: 4px;
+  color: #fff;
+  font-size: 11px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .hero-offer-deal.is-copied, .hero-future-deal.is-copied { border-color: rgba(102,243,188,.78); background: linear-gradient(180deg,rgba(40,153,116,.72),rgba(17,102,74,.9)); }
 
 .hero-future-list { display: grid; gap: 10px; margin-top: 10px; }

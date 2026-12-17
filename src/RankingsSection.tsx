@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { PlatformLogo } from './PlatformLogo'
-import { loadRankedFirms, type RankedFirm, type RankingFilter } from './rankingsData'
+import { loadRankedFirms, readCachedRankedFirms, type RankedFirm, type RankingFilter } from './rankingsData'
 
 const filters: RankingFilter[] = ['Best Overall', 'Fast Payout', 'Instant Funding', 'Lowest Fee']
 const pageSize = 10
@@ -21,8 +21,8 @@ function RankingsSection() {
   const [activeFilter, setActiveFilter] = useState<RankingFilter>('Best Overall')
   const [selected, setSelected] = useState<string[]>([])
   const [currentPage, setCurrentPage] = useState(0)
-  const [firms, setFirms] = useState<RankedFirm[]>([])
-  const [loading, setLoading] = useState(true)
+  const [firms, setFirms] = useState<RankedFirm[]>(() => readCachedRankedFirms())
+  const [loading, setLoading] = useState(() => readCachedRankedFirms().length === 0)
   const [loadError, setLoadError] = useState('')
 
   useEffect(() => {
@@ -194,7 +194,7 @@ function RankingsSection() {
         )}
 
         <div className="rankings-footer">
-          <span>Firm details, ratings and community counts come directly from the Rank My Prop CMS.</span>
+          <span />
           <a href="/bestprop">View complete rankings <Arrow /></a>
         </div>
 

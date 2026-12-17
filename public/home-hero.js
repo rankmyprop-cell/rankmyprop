@@ -71,8 +71,16 @@ function ratingMarkup(item, className) {
   return `<span class="${className}" aria-label="${safeRating.toFixed(1)} out of 5">${safeRating.toFixed(1)} <em aria-hidden="true">${stars}</em></span>`;
 }
 
+function compactDiscount(discount) {
+  const clean = String(discount || "").trim().replace(/\s+/g, " ");
+  const pctMatch = clean.match(/(\d+(?:\.\d+)?%\s*(?:OFF)?)/i);
+  if (clean.length > 12 && pctMatch) return pctMatch[1].toUpperCase();
+  return clean.length > 14 ? `${clean.slice(0, 12)}...` : clean;
+}
+
 function dealMarkup(item, className) {
-  return `<span class="${className} hero-copy-code" data-copy="${escapeHtml(item.code)}"><b>${escapeHtml(item.discount)}</b><span class="hero-copy-caption">${escapeHtml(item.code)}</span></span>`;
+  const label = compactDiscount(item.discount);
+  return `<span class="${className} hero-copy-code" data-copy="${escapeHtml(item.code)}" title="${escapeHtml(item.discount)}"><b>${escapeHtml(label)}</b><span class="hero-copy-caption">${escapeHtml(item.code)}</span></span>`;
 }
 
 function renderDots(totalPages) {

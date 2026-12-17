@@ -80,24 +80,38 @@
               <div class="welcome" style="margin-top:8px">Used only for this unlisted firm's offers. It does not create a firm listing or Firm ID.</div>
             </div>
           </div>
-          <div class="field"><label>Discount</label><input name="discount" placeholder="26%" required /></div>
-          <div class="field"><label>Code</label><input name="code" placeholder="RMP" required /></div>
+          <div class="field"><label>Discount <small style="color:#9a97aa">(max 18 chars)</small></label><input name="discount" maxlength="18" placeholder="25% OFF" required /></div>
+          <div class="field"><label>Code <small style="color:#9a97aa">(max 16 chars)</small></label><input name="code" maxlength="16" placeholder="FIRST25" required /></div>
 
           <div class="field"><label>Category</label><select name="category"><option value="forex">Forex</option><option value="futures">Futures</option><option value="crypto">Crypto</option><option value="all">All</option></select></div>
           <div class="field"><label>Sort Order</label><input name="sortOrder" type="number" min="0" placeholder="130" /></div>
 
-          <div class="field full"><label>Visit URL</label><input name="link" placeholder="https://fundednext.com" required /></div>
-          <div class="field full"><label>Description</label><textarea name="description" placeholder="Apply code RMP ..." required></textarea></div>
+          <div class="field full"><label>Visit URL</label><input name="link" type="url" placeholder="https://fundednext.com" required /></div>
+          <div class="field full"><label>Description <small style="color:#9a97aa">(max 240 chars)</small></label><textarea name="description" maxlength="240" placeholder="Apply code RMP at checkout for instant savings." required></textarea></div>
 
           <div class="field"><label>Dedicated Page</label><input name="page" placeholder="fundednextdiscount" /></div>
           <div class="field" style="align-self:end"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="active" checked /> Active</label></div>
           <div class="field" style="align-self:end"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="exclusive" /> Exclusive</label></div>
-          <div class="field"><label>SEO Title</label><input name="seoTitle" placeholder="FundedNext Discount Code | Rank My Prop" /></div>
-          <div class="field full"><label>SEO Description</label><textarea name="seoDescription" placeholder="Get latest verified discount code..." rows="3"></textarea></div>
+          <div class="field"><label>SEO Title <small style="color:#9a97aa">(max 70 chars)</small></label><input name="seoTitle" maxlength="70" placeholder="FundedNext Discount Code | Rank My Prop" /></div>
+          <div class="field full"><label>SEO Description <small style="color:#9a97aa">(max 160 chars)</small></label><textarea name="seoDescription" maxlength="160" placeholder="Get the latest verified discount code, current savings and checkout steps." rows="3"></textarea></div>
           <div class="field"><label>SEO Keywords</label><input name="seoKeywords" placeholder="fundednext discount, prop firm code" /></div>
           <div class="field"><label>Page Heading</label><input name="heading" placeholder="FundedNext Discount Code" /></div>
           <div class="field full"><label>Page Paragraph</label><textarea name="paragraph" placeholder="Get the latest verified FundedNext discount code, current savings and checkout conditions." rows="3"></textarea></div>
           <div class="field"><label>Last Updated Label</label><input name="lastUpdatedLabel" placeholder="July 28, 2026" /></div>
+
+          <div class="field full" style="padding:14px;border:1px solid rgba(139,115,255,.3);border-radius:12px;background:rgba(15,17,36,.75)">
+            <div style="font-size:12px;font-weight:700;color:#b8b4d2;margin-bottom:8px;text-transform:uppercase;letter-spacing:.04em">Live Hero Card Preview</div>
+            <div id="offerLivePreview" style="display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:340px;padding:10px 12px;border-radius:12px;border:1px solid rgba(160,149,255,.26);background:linear-gradient(180deg,rgba(33,32,62,.92),rgba(16,18,38,.94));color:#fff">
+              <div style="min-width:0;flex:1">
+                <div id="previewFirmName" style="font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">FundedNext</div>
+                <div id="previewDesc" style="font-size:11px;color:#b4b0c4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Apply code at checkout</div>
+              </div>
+              <div style="min-width:72px;max-width:96px;padding:6px 8px;border-radius:10px;background:linear-gradient(180deg,#7a74ff,#5b55ff);text-align:center;flex-shrink:0">
+                <div id="previewDiscount" style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">25% OFF</div>
+                <div id="previewCode" style="font-size:10px;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">FIRST25</div>
+              </div>
+            </div>
+          </div>
 
           <div class="field full" style="margin-top:10px;padding:16px;border:1px solid rgba(139,115,255,.32);border-radius:14px;background:rgba(98,67,255,.07)">
             <div class="panel-head" style="margin-bottom:12px"><div><h3>Offer Push Alert</h3><p class="welcome">Save/update the offer, then send this alert separately.</p></div><span class="chip">Cloudflare</span></div>
@@ -212,22 +226,47 @@
       syncOtherFirmFields();
     }
 
+    function updateOfferPreview() {
+      const firmOpt = firmSelect.options[firmSelect.selectedIndex];
+      const firmLabel = (form.elements.namedItem("newFirmName")?.value || form.elements.namedItem("unlistedFirmName")?.value || firmOpt?.textContent || "Prop Firm").trim();
+      const disc = (form.elements.namedItem("discount")?.value || "25% OFF").trim();
+      const code = (form.elements.namedItem("code")?.value || "RMP").trim();
+      const desc = (form.elements.namedItem("description")?.value || "Apply code at checkout").trim();
+      const pName = document.getElementById("previewFirmName");
+      const pDisc = document.getElementById("previewDiscount");
+      const pCode = document.getElementById("previewCode");
+      const pDesc = document.getElementById("previewDesc");
+      if (pName) pName.textContent = firmLabel;
+      if (pDisc) pDisc.textContent = disc;
+      if (pCode) pCode.textContent = code;
+      if (pDesc) pDesc.textContent = desc;
+    }
+
+    form.addEventListener("input", updateOfferPreview);
+    firmSelect.addEventListener("change", updateOfferPreview);
+
     function normalizeInput(data) {
       const fid = String(data.firmId || "").trim();
       const pageRaw = String(data.page || "").trim();
+      const discount = String(data.discount || "").trim();
+      const code = String(data.code || "RMP").trim() || "RMP";
+      const description = String(data.description || "").trim();
+      if (discount.length > 18) throw new Error("Discount badge text must be 18 characters or fewer (e.g. 25% OFF).");
+      if (code.length > 16) throw new Error("Promo code must be 16 characters or fewer.");
+      if (description.length > 240) throw new Error("Description must be 240 characters or fewer.");
       return {
         firmId: fid,
-        discount: String(data.discount || "").trim(),
-        code: String(data.code || "RMP").trim() || "RMP",
+        discount,
+        code,
         category: String(data.category || "forex").toLowerCase(),
         sortOrder: Number(data.sortOrder || 0),
         link: String(data.link || "").trim(),
-        description: String(data.description || "").trim(),
+        description,
         page: pageRaw || `/offers/${encodeURIComponent(fid)}`,
         active: Boolean(data.active),
         exclusive: Boolean(data.exclusive),
-        seoTitle: String(data.seoTitle || "").trim(),
-        seoDescription: String(data.seoDescription || "").trim(),
+        seoTitle: String(data.seoTitle || "").trim().slice(0, 70),
+        seoDescription: String(data.seoDescription || "").trim().slice(0, 160),
         seoKeywords: String(data.seoKeywords || "").trim(),
         heading: String(data.heading || "").trim(),
         paragraph: String(data.paragraph || "").trim(),

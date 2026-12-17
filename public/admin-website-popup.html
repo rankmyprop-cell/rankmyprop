@@ -43,6 +43,26 @@
       <section class="panel campaign-panel"><div class="panel-title"><div><h3>Live preview</h3><p id="previewMeta">Desktop 620px · Mobile 92vw</p></div></div><div class="preview-stage"><div id="previewCard" class="preview-card"><button class="preview-close" type="button" tabindex="-1">×</button><div class="preview-empty">Your popup poster will appear here.<br />Upload a creative to preview it.</div><img id="previewImage" alt="Popup preview" /></div></div></section>
     </div>
     <section class="panel campaign-shell campaign-list"><div class="campaign-list-head"><h3>All popup campaigns</h3><span class="campaign-count" id="campaignCount">0 campaigns</span></div><div class="campaign-items" id="campaignItems"></div></section>
+    <section class="panel campaign-shell campaign-list" id="whatsappSupportPanel">
+      <div class="campaign-list-head">
+        <div>
+          <h3>Floating WhatsApp &amp; Call Support</h3>
+          <p style="margin:4px 0 0;color:#aaa4c2;font-size:12px;">Configure the bottom-right WhatsApp chat and call support widget without changing source code.</p>
+        </div>
+        <span class="campaign-count">siteSettings/supportWidget</span>
+      </div>
+      <form id="supportWidgetForm">
+        <div class="form-grid">
+          <div class="field"><label for="waNumber">WhatsApp Number (with country code)</label><input id="waNumber" placeholder="e.g. +9198XXXXXXXX" /></div>
+          <div class="field"><label for="waCallNumber">Call Support Number (optional, defaults to WhatsApp)</label><input id="waCallNumber" placeholder="e.g. +9198XXXXXXXX" /></div>
+          <div class="field"><label for="waTitle">Widget Heading</label><input id="waTitle" maxlength="60" placeholder="Need Quick Help?" /></div>
+          <div class="field"><label for="waDefaultMsg">Prefilled WhatsApp Message</label><input id="waDefaultMsg" maxlength="160" placeholder="Hi RankMyProp team, I need help with a prop firm." /></div>
+          <div class="field full"><label for="waSubtitle">Widget Description</label><input id="waSubtitle" maxlength="140" placeholder="Chat with RankMyProp support on WhatsApp or call our support desk." /></div>
+        </div>
+        <label class="toggle-row" style="margin-top:14px"><input id="waEnabled" type="checkbox" checked /><span><strong>Show floating WhatsApp &amp; Call Support button</strong><small>Displays at the bottom-right corner on public pages while live alerts stay on the bottom-left.</small></span></label>
+        <div class="actions"><button class="btn-primary" type="submit">Save Support Settings</button><span id="waNotice" class="notice"></span></div>
+      </form>
+    </section>
   </main></div>
   <script type="module">
     import { doc, getDoc, serverTimestamp, setDoc } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
@@ -80,6 +100,10 @@
     form.addEventListener("submit",async event=>{event.preventDefault();const campaign=campaignFromForm();if(!campaign.imageUrl)return say("Upload or enter an image URL first.",true);if(campaign.targetMode==="firm"&&!campaign.targetFirmSlug)return say("Select the firm to target.",true);if(campaign.targetMode==="paths"&&!campaign.targetPaths.length)return say("Add at least one target path.",true);const button=form.querySelector("button[type=submit]");button.disabled=true;button.textContent="Saving…";try{campaigns=editingId?campaigns.map(c=>c.id===editingId?campaign:c):[campaign,...campaigns];await saveCampaigns();renderList();say(campaign.enabled?"Campaign saved and ready to target visitors.":"Campaign saved as disabled.");loadEditor(campaign)}catch(error){say(error.message||"Could not save campaign.",true)}finally{button.disabled=false;button.textContent="Save campaign"}});
     $("deleteCampaign").addEventListener("click",async()=>{if(!editingId)return;campaigns=campaigns.filter(c=>c.id!==editingId);await saveCampaigns();renderList();resetEditor();say("Campaign deleted.")});
     $("campaignItems").addEventListener("click",async event=>{const button=event.target.closest("button");if(!button)return;const key=button.dataset.edit||button.dataset.duplicate||button.dataset.delete,c=campaigns.find(x=>x.id===key);if(!c)return;if(button.dataset.edit)return loadEditor(c);if(button.dataset.duplicate){const copy={...c,id:id(),name:`${c.name||"Campaign"} copy`,enabled:false,updatedAt:Date.now()};campaigns=[copy,...campaigns];await saveCampaigns();renderList();return loadEditor(copy)}if(button.dataset.delete){campaigns=campaigns.filter(x=>x.id!==key);await saveCampaigns();renderList();if(editingId===key)resetEditor();say("Campaign deleted.")}});
-    bindLogout("logoutBtn");enforceAdmin(async user=>{ $("adminEmail").textContent=user.email||"Admin";try{await Promise.all([loadFirms(),loadCampaigns(),loadPageOptions()]);resetEditor()}catch(error){say("Could not load popup campaigns.",true)}});
+    const waForm=$("supportWidgetForm"), waNotice=$("waNotice");
+    function sayWa(msg,err=false){if(waNotice){waNotice.textContent=msg;waNotice.classList.toggle("error",err)}}
+    async function loadSupportWidget(){try{const snap=await getDoc(doc(db,SETTINGS_COLLECTION,"supportWidget"));const d=snap.exists()?(snap.data()||{}):{};$("waNumber").value=d.whatsappNumber||"";$("waCallNumber").value=d.callNumber||"";$("waTitle").value=d.title||"Need Quick Help?";$("waDefaultMsg").value=d.defaultMessage||"Hi RankMyProp team, I need help with a prop firm.";$("waSubtitle").value=d.subtitle||"Chat with RankMyProp support on WhatsApp or call our support desk.";$("waEnabled").checked=d.enabled!==false}catch{sayWa("Could not load support widget settings.",true)}}
+    waForm?.addEventListener("submit",async e=>{e.preventDefault();const btn=waForm.querySelector("button[type=submit]");btn.disabled=true;btn.textContent="Saving…";try{await setDoc(doc(db,SETTINGS_COLLECTION,"supportWidget"),{whatsappNumber:clean($("waNumber").value),callNumber:clean($("waCallNumber").value),title:clean($("waTitle").value)||"Need Quick Help?",defaultMessage:clean($("waDefaultMsg").value)||"Hi RankMyProp team, I need help with a prop firm.",subtitle:clean($("waSubtitle").value)||"Chat with RankMyProp support on WhatsApp or call our support desk.",enabled:$("waEnabled").checked,updatedAt:serverTimestamp()},{merge:true});sayWa("WhatsApp & Call Support settings saved.")}catch(err){sayWa(err.message||"Could not save support settings.",true)}finally{btn.disabled=false;btn.textContent="Save Support Settings"}});
+    bindLogout("logoutBtn");enforceAdmin(async user=>{ $("adminEmail").textContent=user.email||"Admin";try{await Promise.all([loadFirms(),loadCampaigns(),loadPageOptions(),loadSupportWidget()]);resetEditor()}catch(error){say("Could not load popup campaigns.",true)}});
   </script><script defer src="/admin-shell.js"></script><script defer src="/dashboard-mobile-nav.js"></script>
 </body></html>

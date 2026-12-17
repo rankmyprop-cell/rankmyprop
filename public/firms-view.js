@@ -254,14 +254,12 @@ function normalizeWebsiteUrl(site = "") {
 
 function resolveBuyUrl(firm) {
   const raw = String(firm.buyLink || "").trim();
-  // If older data still points to a local discount page, ignore it.
-  if (raw && isProbablyHttpUrl(raw)) return raw;
-  if (raw && /(?:^|\/)[a-z0-9-]+(?:discount|offer|coupon)\.html$/i.test(raw)) {
-    return normalizeWebsiteUrl(firm.website);
-  }
-  if (raw && raw.includes("://")) return raw;
-  // Otherwise fall back to firm website.
-  return normalizeWebsiteUrl(firm.website);
+  const isLocalOrPlaceholder = !raw || raw === "#" || raw.startsWith("/") || /(?:^|\/)[a-z0-9-]+(?:discount|offer|coupon|detail)\.html$/i.test(raw);
+  if (!isLocalOrPlaceholder && isProbablyHttpUrl(raw)) return raw;
+  if (!isLocalOrPlaceholder && raw.includes("://")) return raw;
+  const siteUrl = normalizeWebsiteUrl(firm.website);
+  if (siteUrl) return siteUrl;
+  return !isLocalOrPlaceholder ? normalizeWebsiteUrl(raw) : "";
 }
 
 function normalizeLabel(v = "") {

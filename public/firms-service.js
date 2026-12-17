@@ -441,8 +441,27 @@ export async function getFirmsByType(listingType, options = {}) {
               ...Object.fromEntries(Object.entries(f.cardMetrics || {}).filter(([, val]) => val && String(val).trim()))
             }
           });
+        } else if (prev) {
+          const cleanF = Object.fromEntries(Object.entries(f).filter(([key, val]) => {
+            if (val == null || val === "" || val === "#") return false;
+            if (Array.isArray(val) && val.length === 0) return false;
+            if (typeof val === "object" && Object.keys(val).length === 0) return false;
+            if (key === "name" && String(val).trim().toLowerCase() === k) return false;
+            return true;
+          }));
+          mergedMap.set(k, {
+            ...prev,
+            ...cleanF,
+            cardMetrics: {
+              ...(prev.cardMetrics || {}),
+              ...Object.fromEntries(Object.entries(f.cardMetrics || {}).filter(([, val]) => {
+                const s = val == null ? "" : String(val).trim();
+                return s && s !== "{}" && s !== "[object Object]";
+              }))
+            }
+          });
         } else {
-          mergedMap.set(k, prev ? { ...prev, ...f } : f);
+          mergedMap.set(k, f);
         }
       }
     });

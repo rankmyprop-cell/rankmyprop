@@ -81,7 +81,29 @@ function toStr(v) {
     if (!vals.length) return "";
     return vals[0];
   }
-  return String(v).trim();
+  const str = String(v).trim();
+  if (str === "{}" || str === "[]" || str === "[object Object]") return "";
+  return str;
+}
+
+function cleanCardVal(v) {
+  const s = toStr(v);
+  if (!s || /^(not specified|n\/a|na|null|undefined)$/i.test(s)) return "";
+  return s;
+}
+
+function compactPctRange(v) {
+  const raw = cleanCardVal(v);
+  if (!raw) return "";
+  if (raw.length <= 16 && !/[()]/.test(raw)) return raw;
+  const nums = [...raw.matchAll(/(\d+(?:\.\d+)?)\s*%/g)].map((m) => Number(m[1])).filter(Number.isFinite);
+  if (nums.length >= 2) {
+    const min = Math.min(...nums);
+    const max = Math.max(...nums);
+    return min === max ? `${min}%` : `${min}% – ${max}%`;
+  }
+  if (nums.length === 1) return `${nums[0]}%`;
+  return raw.replace(/\s*\([^)]*\)/g, "").trim();
 }
 
 function toArray(v) {
@@ -491,12 +513,13 @@ export function mapUniversalToFirmPatch(normalized, mode = "all_in_one", existin
       const prevCard = isPlainObject(existingRow.cardMetrics) ? existingRow.cardMetrics : {};
       patch.cardMetrics = {
         ...prevCard,
-        allocation: prevCard.allocation || first.allocation || "",
-        leverage: prevCard.leverage || first.leverage || "",
-        profitSplit: prevCard.profitSplit || first.split || "",
-        minTradingDays: prevCard.minTradingDays || first.minTradingDays || "",
-        timeLimit: prevCard.timeLimit || first.timeLimit || "",
-        startingPrice: prevCard.startingPrice || toStr(first.price) || ""
+        allocation: cleanCardVal(prevCard.allocation) || first.allocation || "",
+        leverage: cleanCardVal(prevCard.leverage) || first.leverage || "",
+        profitSplit: cleanCardVal(prevCard.profitSplit) || first.split || "",
+        minTradingDays: cleanCardVal(prevCard.minTradingDays) || first.minTradingDays || "",
+        timeLimit: cleanCardVal(prevCard.timeLimit) || first.timeLimit || "",
+        startingPrice: cleanCardVal(prevCard.startingPrice) || cleanCardVal(first.price) || "",
+        maxDrawdown: compactPctRange(cleanCardVal(prevCard.maxDrawdown) || first.maxDrawdown || "")
       };
     }
   }
