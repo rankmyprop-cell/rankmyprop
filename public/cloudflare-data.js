@@ -5,9 +5,36 @@ const isLocal = typeof window !== "undefined" && (location.hostname === "localho
 const CACHE_TTL_MS = isLocal ? 60 * 1000 : 5 * 60 * 1000; // 60s on localhost, 5m in prod
 const STALE_TTL_MS = 15 * 60 * 1000; // serve stale immediately while revalidating in background
 
+export function invalidateCloudflareCache(collection = "") {
+  const prefix = collection ? `${collection}:` : "";
+  for (const k of Array.from(cache.keys())) {
+    if (!prefix || k.startsWith(prefix)) cache.delete(k);
+  }
+  try {
+    if (typeof sessionStorage !== "undefined") {
+      for (let i = sessionStorage.length - 1; i >= 0; i -= 1) {
+        const k = sessionStorage.key(i);
+        if (!k) continue;
+        if (k === "rmp:home-rankings-cache:v1" || (k.startsWith("rmp_cache_") && (!prefix || k.startsWith(`rmp_cache_${prefix}`)))) {
+          sessionStorage.removeItem(k);
+        }
+      }
+    }
+    if (typeof localStorage !== "undefined" && collection) {
+      localStorage.setItem(`rmp_cache_invalidated_at:${collection}`, String(Date.now()));
+    }
+  } catch (_) {}
+}
+
 export async function listDocuments(collection, maxRows = 500, params = {}) {
   const cacheKey = `${collection}:${maxRows}:${JSON.stringify(params)}`;
   const now = Date.now();
+  let invalidatedAt = 0;
+  try {
+    if (typeof localStorage !== "undefined") {
+      invalidatedAt = Number(localStorage.getItem(`rmp_cache_invalidated_at:${collection}`) || 0) || 0;
+    }
+  } catch (_) {}
   let cached = cache.get(cacheKey);
   if (!cached) {
     try {
@@ -21,7 +48,7 @@ export async function listDocuments(collection, maxRows = 500, params = {}) {
     } catch (_) {}
   }
 
-  if (cached && (now - cached.time < CACHE_TTL_MS)) {
+  if (cached && cached.time >= invalidatedAt && (now - cached.time < CACHE_TTL_MS)) {
     return cached.data;
   }
 
@@ -38,6 +65,7 @@ export async function listDocuments(collection, maxRows = 500, params = {}) {
       const timeout = controller ? setTimeout(() => controller.abort(), 4000) : null;
       try {
         const response = await fetch(url, {
+          cache: "no-store",
           headers: { accept: "application/json" },
           signal: controller?.signal
         });
@@ -63,7 +91,7 @@ export async function listDocuments(collection, maxRows = 500, params = {}) {
     return finalRows;
   };
 
-  if (cached && (now - cached.time < STALE_TTL_MS)) {
+  if (cached && cached.time >= invalidatedAt && (now - cached.time < STALE_TTL_MS)) {
     fetchFresh().catch(() => {});
     return cached.data;
   }

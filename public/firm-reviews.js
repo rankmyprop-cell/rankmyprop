@@ -137,7 +137,7 @@ function reviewMatchesFirm(row = {}) {
 
 async function loadFirms() {
   firms = (await listDocuments("firms", 500))
-    .filter((firm) => firm.active !== false && firm.showReviews !== false && String(firm.publishState || "published").toLowerCase() === "published")
+    .filter((firm) => firm.active !== false && firm.delisted !== true && firm.showReviews !== false && String(firm.publishState || "published").toLowerCase() === "published")
     .sort((a, b) => String(a.name || a.id).localeCompare(String(b.name || b.id)));
   if (activeSlug.endsWith("-review")) activeSlug = activeSlug.replace(/-review$/, "");
   const requestedSlug = Boolean(activeSlug);

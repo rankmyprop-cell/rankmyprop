@@ -128,11 +128,11 @@ function filtersFor(firm: BackendFirm): RankingFilter[] {
 }
 
 function isVisibleFirm(firm: BackendFirm) {
-  if (firm.active === false) return false
+  if (firm.active === false || (firm as Record<string, unknown>).delisted === true) return false
   if (firm.showHomeTable === false) return false
   if (!(firm.showListed || text(firm.listingType).toLowerCase() === 'listed')) return false
   const state = text(firm.publishState || firm.status || 'published').toLowerCase()
-  if (state === 'draft') return false
+  if (state === 'draft' || state === 'delisted') return false
   const publishAt = Date.parse(text(firm.publishAt))
   if (Number.isFinite(publishAt) && Date.now() < publishAt) return false
   if (state === 'unpublished') {

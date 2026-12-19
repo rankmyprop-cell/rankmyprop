@@ -292,8 +292,8 @@
           <div class="field full">
             <div class="firm-identity-card">
               <span class="firm-logo-preview" id="firmLogoPreview">RMP</span>
-              <div class="firm-identity-copy"><strong id="identityFirmName">Select a firm</strong><code id="identityFirmId">ID: —</code><small>This ID never changes. The uploaded logo is used everywhere this firm ID appears.</small></div>
-              <div class="firm-identity-actions"><input id="identityLogoFile" name="logoFile" form="detailForm" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" /><button class="btn-primary" id="saveFirmLogoBtn" type="button">Upload & Save Logo</button><button class="btn-danger" id="deleteFirmBtn" type="button">Delete Selected Firm</button></div>
+              <div class="firm-identity-copy"><strong id="identityFirmName">Select a firm</strong><code id="identityFirmId">ID: —</code><span id="identityStatusChip" class="chip" style="margin-top:4px;display:inline-flex;font-size:11px;padding:3px 9px;">Status: Active</span><small>This ID never changes. Firms are never permanently deleted — use Delist to hide from public pages or Make Active to restore.</small></div>
+              <div class="firm-identity-actions"><input id="identityLogoFile" name="logoFile" form="detailForm" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" /><button class="btn-primary" id="saveFirmLogoBtn" type="button">Upload & Save Logo</button><button class="btn-danger" id="delistFirmBtn" type="button">Delist Firm</button><button class="btn-primary" id="activateFirmBtn" type="button" style="display:none;background:linear-gradient(135deg,#10b981,#059669);border-color:rgba(52,211,153,.5);">Make Active</button></div>
             </div>
           </div>
         </div>
@@ -382,6 +382,39 @@
         </div>
       </section>
 
+      <section class="panel" id="firmBackupPanel" style="border:1px solid rgba(52,211,153,0.3);">
+        <div class="panel-head" style="flex-wrap:wrap;gap:12px;">
+          <div>
+            <h3>Firm Backup History &amp; Version Restore</h3>
+            <p class="welcome" style="margin:4px 0 0;font-size:13px;color:#bdb8d9;">Automatic snapshots are created before every edit, JSON save, rules update, or delist/activate action. Restore any previous version safely.</p>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <label style="display:flex;gap:6px;align-items:center;font-size:12.5px;color:#cfd3ec;cursor:pointer;">
+              <input type="checkbox" id="backupFilterSelectedOnly" checked /> Selected firm only
+            </label>
+            <button type="button" class="btn" id="createManualBackupBtn">Create Backup Now</button>
+            <button type="button" class="btn" id="refreshBackupsBtn">Refresh History</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;max-height:340px;border:1px solid rgba(255,255,255,0.08);border-radius:10px;">
+          <table style="width:100%;border-collapse:collapse;font-size:13px;text-align:left;">
+            <thead>
+              <tr style="background:rgba(255,255,255,0.04);border-bottom:1px solid rgba(255,255,255,0.1);color:#6ee7b7;">
+                <th style="padding:10px 14px;">Backup Time</th>
+                <th style="padding:10px 14px;">Firm</th>
+                <th style="padding:10px 14px;">Trigger</th>
+                <th style="padding:10px 14px;">Saved By</th>
+                <th style="padding:10px 14px;text-align:right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="firmBackupsTableBody">
+              <tr><td colspan="5" style="text-align:center;padding:20px;color:#888;">Loading backup history...</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <pre id="backupSnapshotPreview" hidden style="margin-top:12px;max-height:260px;overflow:auto;padding:12px;border-radius:10px;background:#0a0b15;color:#dbe4ff;border:1px solid rgba(122,116,255,0.3);font-size:12px;"></pre>
+      </section>
+
       <section class="panel">
         <div class="panel-head"><h3>Detail Content</h3></div>
         <form id="detailForm" class="form-grid">
@@ -433,7 +466,7 @@
 
           <div class="field full"><label>Card Bio</label><textarea name="bio" rows="3" placeholder="Best fit for HFT-focused traders."></textarea></div>
 
-          <div class="field"><label>Publish State</label><select name="publishState"><option value="published">Published</option><option value="draft">Draft</option><option value="unpublished">Unpublished</option></select></div>
+          <div class="field"><label>Publish State</label><select name="publishState"><option value="published">Published</option><option value="draft">Draft</option><option value="unpublished">Unpublished</option><option value="delisted">Delisted</option></select></div>
           <div class="field"><label>Unpublish Until</label><input name="unpublishUntil" type="datetime-local" /></div>
           <div class="field"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="active" checked /> Active</label></div>
 
@@ -608,6 +641,17 @@
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.error || "Cloudflare public sync failed.");
+      try {
+        localStorage.setItem("rmp_cache_invalidated_at:firms", String(Date.now()));
+        localStorage.setItem("rmp_cache_invalidated_at:offers", String(Date.now()));
+        sessionStorage.removeItem("rmp:home-rankings-cache:v1");
+        for (let i = sessionStorage.length - 1; i >= 0; i -= 1) {
+          const k = sessionStorage.key(i);
+          if (k && (k.startsWith("rmp_cache_firms:") || k.startsWith("rmp_cache_offers:"))) {
+            sessionStorage.removeItem(k);
+          }
+        }
+      } catch (_) {}
       return data;
     }
 
@@ -639,7 +683,9 @@
       clickUrl: document.getElementById("firmPushClickUrl"),
     };
     const createBtn = document.getElementById("createFirmBtn");
-    const deleteBtn = document.getElementById("deleteFirmBtn");
+    const delistFirmBtn = document.getElementById("delistFirmBtn");
+    const activateFirmBtn = document.getElementById("activateFirmBtn");
+    const identityStatusChip = document.getElementById("identityStatusChip");
     const newFirmName = document.getElementById("newFirmName");
     const newFirmSlug = document.getElementById("newFirmSlug");
     const newFirmFields = document.getElementById("newFirmFields");
@@ -1345,6 +1391,7 @@
       saveRulesStudioBtn.textContent = "Saving…";
       if (rulesSaveMessage) rulesSaveMessage.textContent = "Saving your rules…";
       try {
+        await createFirmBackup(id, "before-rules-save", row);
         // Replace the complete rules map. setDoc(..., { merge: true }) recursively
         // retains deleted section keys, which can leak stale rules into later edits.
         await updateDoc(doc(db, "firms", id), {
@@ -1486,7 +1533,27 @@
     function updateIdentityPreview(row = null) {
       const isOther = picker.value === OTHER_FIRM_ID || !row;
       newFirmFields.hidden = !isOther;
-      deleteBtn.disabled = isOther;
+      const isActiveFirm = !isOther && row.active !== false && row.delisted !== true && String(row.publishState || "published").toLowerCase() !== "delisted";
+      if (delistFirmBtn) {
+        delistFirmBtn.disabled = isOther;
+        delistFirmBtn.style.display = isOther || isActiveFirm ? "inline-flex" : "none";
+      }
+      if (activateFirmBtn) {
+        activateFirmBtn.disabled = isOther;
+        activateFirmBtn.style.display = !isOther && !isActiveFirm ? "inline-flex" : "none";
+      }
+      if (identityStatusChip) {
+        if (isOther) {
+          identityStatusChip.textContent = "Status: New Firm";
+          identityStatusChip.style.color = "#cfcbff";
+        } else if (isActiveFirm) {
+          identityStatusChip.textContent = "Status: Active (Visible on Site)";
+          identityStatusChip.style.color = "#4ade80";
+        } else {
+          identityStatusChip.textContent = "Status: Delisted (Hidden from Site)";
+          identityStatusChip.style.color = "#f87171";
+        }
+      }
       saveFirmLogoBtn.disabled = isOther;
       identityFirmName.textContent = isOther ? "Create a new prop firm" : String(row.name || row.id || "Prop Firm");
       identityFirmId.textContent = `ID: ${isOther ? "generated from the new firm name" : row.id}`;
@@ -1677,9 +1744,13 @@
           ? `<img src="${escapeHtml(f.logo)}" style="width:26px;height:26px;border-radius:6px;object-fit:cover;" onerror="this.style.display='none'" />`
           : `<span style="display:inline-block;width:26px;height:26px;line-height:26px;text-align:center;border-radius:6px;background:#2a2a3d;color:#fff;font-size:10px;font-weight:700;">${(f.name || "TB").slice(0,2).toUpperCase()}</span>`;
 
-        const statusBadge = f.active !== false
-          ? `<span style="color:#4ade80;font-size:12px;font-weight:600;">Active</span>`
-          : `<span style="color:#f87171;font-size:12px;">Inactive</span>`;
+        const isActiveFirm = f.active !== false && f.delisted !== true && String(f.publishState || "published").toLowerCase() !== "delisted";
+        const statusBadge = isActiveFirm
+          ? `<span style="color:#4ade80;font-size:12px;font-weight:700;">Active</span>`
+          : `<span style="color:#f87171;font-size:12px;font-weight:700;">Delisted</span>`;
+        const toggleBtn = isActiveFirm
+          ? `<button type="button" class="btn-danger toggle-firm-status-btn" data-toggle-firm-id="${escapeHtml(f.id)}" data-next-active="false" style="padding:5px 10px;font-size:11.5px;cursor:pointer;">Delist</button>`
+          : `<button type="button" class="btn-primary toggle-firm-status-btn" data-toggle-firm-id="${escapeHtml(f.id)}" data-next-active="true" style="padding:5px 10px;font-size:11.5px;cursor:pointer;background:linear-gradient(135deg,#10b981,#059669);border-color:rgba(52,211,153,.5);">Make Active</button>`;
 
         return `
           <tr style="border-bottom:1px solid rgba(255,255,255,0.05);">
@@ -1694,8 +1765,11 @@
             <td style="padding:10px 14px;">${rankPills}</td>
             <td style="padding:10px 14px;color:#fff;font-weight:600;">#${f.ranking || f.sortOrder || 999}</td>
             <td style="padding:10px 14px;">${statusBadge}</td>
-            <td style="padding:10px 14px;text-align:right;">
-              <button type="button" class="btn edit-firm-table-btn" data-edit-firm-id="${escapeHtml(f.id)}" style="padding:5px 12px;font-size:12px;cursor:pointer;">Edit Firm</button>
+            <td style="padding:10px 14px;text-align:right;white-space:nowrap;">
+              <div style="display:inline-flex;gap:6px;">
+                <button type="button" class="btn edit-firm-table-btn" data-edit-firm-id="${escapeHtml(f.id)}" style="padding:5px 12px;font-size:12px;cursor:pointer;">Edit Firm</button>
+                ${toggleBtn}
+              </div>
             </td>
           </tr>
         `;
@@ -1714,11 +1788,21 @@
           const res = await rbacFetch("/api/rbac/workspace?resource=firms");
           nextFirms = Array.isArray(res.firms) ? res.firms : [];
         } else {
-          const [snap, statsSnap] = await Promise.all([
+          const [snap, statsSnap, cloudRes] = await Promise.all([
             getDocs(collection(db, "firms")),
-            getDocs(collection(db, "firmRatingStats"))
+            getDocs(collection(db, "firmRatingStats")),
+            fetch(`${CLOUDFLARE_API_URL}/v1/collections/firms?limit=500`, { cache: "no-store" })
+              .then((r) => (r.ok ? r.json() : { data: [] }))
+              .catch(() => ({ data: [] }))
           ]);
           snap.forEach((d) => nextFirms.push({ id: d.id, ...d.data() }));
+          const cloudFirms = Array.isArray(cloudRes?.data) ? cloudRes.data : [];
+          cloudFirms.forEach((cf) => {
+            const k = String(cf.slug || cf.id || "").toLowerCase();
+            if (k && !nextFirms.some((f) => String(f.slug || f.id || "").toLowerCase() === k)) {
+              nextFirms.push({ id: cf.id || cf.slug, ...cf });
+            }
+          });
           statsSnap.forEach((d) => nextStatsMap.set(String(d.id || "").trim(), { id: d.id, ...d.data() }));
           DEFAULT_BEST_FIRMS.forEach((def) => {
             const k = String(def.slug || def.id || "").toLowerCase();
@@ -1771,6 +1855,7 @@
       applyDraftIfExists(active.id);
       await loadTeamReviewProfile(active);
       await syncMissingRuleModelsToCloudflare(active);
+      await loadFirmBackups(active.id);
       if (usedCache) showNotice(notice, "Live read unavailable. Loaded cached firm data + draft safely.", "warn");
     }
 
@@ -1808,6 +1893,7 @@
       fillForm(row);
       applyDraftIfExists(row.id);
       await loadTeamReviewProfile(row);
+      renderFirmBackups(row.id);
       await syncMissingRuleModelsToCloudflare(row);
     });
 
@@ -1952,6 +2038,7 @@
       const originalLabel = saveFirmLogoBtn.textContent;
       saveFirmLogoBtn.textContent = "Optimizing & saving…";
       try {
+        await createFirmBackup(id, "before-logo-save", firms.find((x) => x.id === id));
         const logo = await compressFirmLogo(file);
         await setDoc(doc(db, "firms", id), { firmId: id, logo, updatedAt: serverTimestamp() }, { merge: true });
         await mirrorFirmToCloudflare(id, { firmId: id, logo });
@@ -1968,20 +2055,238 @@
       }
     });
 
-    deleteBtn.addEventListener("click", async () => {
-      const id = String(form.elements.namedItem("docId")?.value || picker.value || "").trim();
+    const BACKUP_CACHE_KEY = "rmp:firm-backups-v1";
+    let firmBackups = [];
+
+    function sanitizeBackupSnapshot(obj) {
+      try {
+        return JSON.parse(JSON.stringify(obj || {}));
+      } catch {
+        return {};
+      }
+    }
+
+    function readLocalBackups() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(BACKUP_CACHE_KEY) || "[]");
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function writeLocalBackups(items) {
+      try {
+        localStorage.setItem(BACKUP_CACHE_KEY, JSON.stringify((items || []).slice(0, 60)));
+      } catch {}
+    }
+
+    async function createFirmBackup(firmId, reason = "before-edit", localRow = null) {
+      const id = String(firmId || "").trim();
+      if (!id || id === OTHER_FIRM_ID) return null;
+      const row = localRow || firms.find((x) => x.id === id);
+      let cloudRow = {};
+      try { cloudRow = await readCloudflareFirm(id); } catch {}
+      const mergedSnapshot = sanitizeBackupSnapshot({ ...(row || {}), ...(cloudRow || {}), id });
+      if (!Object.keys(mergedSnapshot).length) return null;
+      const backupId = `${id}__${Date.now()}`;
+      const actorEmail = String(auth?.currentUser?.email || getRbacActor()?.email || "admin").trim();
+      const backupRecord = {
+        id: backupId,
+        firmId: id,
+        firmName: String(mergedSnapshot.name || id),
+        slug: String(mergedSnapshot.slug || id),
+        reason,
+        backedUpAt: new Date().toISOString(),
+        backedUpBy: actorEmail,
+        snapshot: mergedSnapshot
+      };
+      try {
+        await setDoc(doc(db, "firmBackups", backupId), { ...backupRecord, createdAt: serverTimestamp() });
+      } catch (err) {
+        console.warn("Firestore firmBackups write skipped:", err?.message || err);
+      }
+      const nextLocal = [backupRecord, ...readLocalBackups().filter((b) => b.id !== backupId)];
+      writeLocalBackups(nextLocal);
+      firmBackups = [backupRecord, ...firmBackups.filter((b) => b.id !== backupId)];
+      renderFirmBackups();
+      return backupRecord;
+    }
+
+    async function loadFirmBackups(selectedFirmId = "") {
+      const remote = [];
+      try {
+        const snap = await getDocs(collection(db, "firmBackups"));
+        snap.forEach((d) => remote.push({ id: d.id, ...d.data() }));
+      } catch (err) {
+        console.warn("Firestore firmBackups read skipped:", err?.message || err);
+      }
+      const map = new Map();
+      [...remote, ...readLocalBackups()].forEach((b) => {
+        if (b && b.id && !map.has(b.id)) map.set(b.id, b);
+      });
+      try {
+        const recResp = await fetch("/recovered-upcomers.json", { cache: "no-store" });
+        if (recResp.ok) {
+          const rec = await recResp.json();
+          if (rec?.firm && !map.has("upcomers__recovered_git_snapshot")) {
+            map.set("upcomers__recovered_git_snapshot", {
+              id: "upcomers__recovered_git_snapshot",
+              firmId: "upcomers",
+              firmName: rec.firm.name || "Upcomers",
+              slug: rec.firm.slug || "upcomers",
+              reason: "recovered-git-snapshot",
+              backedUpAt: "2026-12-17T15:58:00.000Z",
+              backedUpBy: "git-recovery",
+              snapshot: { ...rec.firm, id: "upcomers", firmId: "upcomers", active: true, delisted: false, publishState: "published" },
+              recoveredOffer: rec.offer || null
+            });
+          }
+        }
+      } catch {}
+      firmBackups = Array.from(map.values()).sort((a, b) => String(b.backedUpAt || "").localeCompare(String(a.backedUpAt || "")));
+      renderFirmBackups(selectedFirmId);
+    }
+
+    function renderFirmBackups(selectedFirmId = "") {
+      const tbody = document.getElementById("firmBackupsTableBody");
+      if (!tbody) return;
+      const onlySelected = document.getElementById("backupFilterSelectedOnly")?.checked !== false;
+      const targetId = String(selectedFirmId || activeFirmId() || "").trim();
+      const rows = onlySelected && targetId
+        ? firmBackups.filter((b) => String(b.firmId || "") === targetId)
+        : firmBackups;
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:20px;color:#888;">No backups recorded yet for ${onlySelected && targetId ? escapeHtml(targetId) : "any firm"}. Backups are created automatically on every edit, JSON save, or delist action.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = rows.slice(0, 40).map((b) => {
+        const when = b.backedUpAt ? new Date(b.backedUpAt).toLocaleString() : "Unknown";
+        return `
+          <tr style="border-bottom:1px solid rgba(255,255,255,0.05);">
+            <td style="padding:9px 14px;color:#d6dbff;font-size:12px;">${escapeHtml(when)}</td>
+            <td style="padding:9px 14px;"><strong style="color:#fff;">${escapeHtml(b.firmName || b.firmId)}</strong> <span style="color:#888;font-size:11px;">(${escapeHtml(b.firmId)})</span></td>
+            <td style="padding:9px 14px;"><span style="padding:2px 8px;border-radius:999px;font-size:11px;background:rgba(122,116,255,0.16);color:#cfcbff;">${escapeHtml(b.reason || "auto")}</span></td>
+            <td style="padding:9px 14px;color:#a5abc9;font-size:12px;">${escapeHtml(b.backedUpBy || "admin")}</td>
+            <td style="padding:9px 14px;text-align:right;white-space:nowrap;">
+              <div style="display:inline-flex;gap:6px;">
+                <button type="button" class="btn view-backup-btn" data-backup-id="${escapeHtml(b.id)}" style="padding:4px 10px;font-size:11.5px;cursor:pointer;">View</button>
+                <button type="button" class="btn-primary restore-backup-btn" data-backup-id="${escapeHtml(b.id)}" style="padding:4px 10px;font-size:11.5px;cursor:pointer;">Restore Version</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function restoreFirmBackup(backupId) {
+      const record = firmBackups.find((b) => b.id === backupId);
+      if (!record || !record.snapshot) return showNotice(notice, "Backup snapshot not found.", "error");
+      const id = String(record.firmId || "").trim();
       if (!id) return;
-      if (!confirm("Delete selected firm and all its detail data?")) return;
-      await deleteDoc(doc(db, "firms", id));
-      await Promise.allSettled([
-        deleteDoc(doc(db, "firmReviewProfiles", id)),
-        deleteDoc(doc(db, "firmRatingStats", id)),
-        deleteDoc(doc(db, "firmReviews", id)),
-        deleteDoc(doc(db, "offers", id))
-      ]);
-      clearDraft(id);
-      showNotice(notice, "Firm deleted.");
-      await loadFirms();
+      if (!confirm(`Restore "${record.firmName || id}" to backup from ${new Date(record.backedUpAt).toLocaleString()}? A safety backup of the current state will be saved first.`)) return;
+      try {
+        await createFirmBackup(id, "before-restore");
+        const restored = sanitizeBackupSnapshot(record.snapshot);
+        delete restored.createdAt;
+        const actor = getRbacActor();
+        if (actor && !actor.isSuperAdmin) {
+          await rbacFetch("/api/rbac/workspace", {
+            method: "PUT",
+            body: JSON.stringify({ resource: "firm", firmId: id, slug: restored.slug || id, data: restored })
+          });
+        } else {
+          await setDoc(doc(db, "firms", id), { ...restored, updatedAt: serverTimestamp() });
+          await mirrorFirmToCloudflare(id, restored);
+          if (record.recoveredOffer) {
+            await setDoc(doc(db, "offers", id), { ...record.recoveredOffer, firmId: id, active: true, updatedAt: serverTimestamp() }, { merge: true }).catch(() => {});
+          }
+        }
+        clearDraft(id);
+        await loadFirms(id);
+        showNotice(notice, `Restored "${restored.name || id}" from backup (${record.reason}).`);
+        showCenterSaveToast("Previous firm version restored.");
+      } catch (err) {
+        showNotice(notice, err?.message || "Failed to restore backup.", "error");
+      }
+    }
+
+    async function setFirmActiveStatus(firmId, nextActive) {
+      const id = String(firmId || "").trim();
+      if (!id || id === OTHER_FIRM_ID) return;
+      const row = firms.find((x) => x.id === id) || {};
+      const label = row.name || id;
+      const msg = nextActive
+        ? `Make "${label}" ACTIVE again? It will reappear across search, categories, rankings, comparisons, and detail pages.`
+        : `DELIST "${label}"? It will be hidden from the entire public website while remaining safely stored in the database.`;
+      if (!confirm(msg)) return;
+      try {
+        await createFirmBackup(id, nextActive ? "before-make-active" : "before-delist", row);
+        const statusPatch = {
+          active: Boolean(nextActive),
+          delisted: !nextActive,
+          publishState: nextActive ? "published" : "delisted"
+        };
+        const actor = getRbacActor();
+        if (actor && !actor.isSuperAdmin) {
+          await rbacFetch("/api/rbac/workspace", {
+            method: "PUT",
+            body: JSON.stringify({ resource: "firm", firmId: id, slug: row.slug || id, data: statusPatch })
+          });
+        } else {
+          await setDoc(doc(db, "firms", id), { ...statusPatch, updatedAt: serverTimestamp() }, { merge: true });
+          await mirrorFirmToCloudflare(id, { ...row, ...statusPatch, firmId: id, slug: row.slug || id });
+        }
+        await loadFirms(id);
+        showNotice(notice, nextActive ? `"${label}" is now ACTIVE on the public website.` : `"${label}" has been DELISTED from the public website.`);
+        showCenterSaveToast(nextActive ? "Firm activated." : "Firm delisted.");
+      } catch (err) {
+        showNotice(notice, err?.message || "Could not update firm status.", "error");
+      }
+    }
+
+    delistFirmBtn?.addEventListener("click", () => {
+      const id = String(form.elements.namedItem("docId")?.value || picker.value || "").trim();
+      if (id) setFirmActiveStatus(id, false);
+    });
+
+    activateFirmBtn?.addEventListener("click", () => {
+      const id = String(form.elements.namedItem("docId")?.value || picker.value || "").trim();
+      if (id) setFirmActiveStatus(id, true);
+    });
+
+    document.getElementById("adminFirmsTableBody")?.addEventListener("click", (e) => {
+      const toggleBtn = e.target.closest(".toggle-firm-status-btn");
+      if (!toggleBtn) return;
+      const fid = toggleBtn.dataset.toggleFirmId;
+      const nextActive = toggleBtn.dataset.nextActive === "true";
+      setFirmActiveStatus(fid, nextActive);
+    });
+
+    document.getElementById("backupFilterSelectedOnly")?.addEventListener("change", () => renderFirmBackups());
+    document.getElementById("refreshBackupsBtn")?.addEventListener("click", () => loadFirmBackups());
+    document.getElementById("createManualBackupBtn")?.addEventListener("click", async () => {
+      const id = activeFirmId();
+      if (!id) return showNotice(notice, "Select a firm first.", "error");
+      await createFirmBackup(id, "manual-backup");
+      showNotice(notice, "Manual backup created.");
+      showCenterSaveToast("Backup created.");
+    });
+
+    document.getElementById("firmBackupsTableBody")?.addEventListener("click", (e) => {
+      const viewBtn = e.target.closest(".view-backup-btn");
+      if (viewBtn) {
+        const rec = firmBackups.find((b) => b.id === viewBtn.dataset.backupId);
+        const pre = document.getElementById("backupSnapshotPreview");
+        if (pre && rec) {
+          pre.hidden = !pre.hidden && pre.dataset.showing === rec.id;
+          pre.dataset.showing = rec.id;
+          pre.textContent = JSON.stringify(rec.snapshot, null, 2);
+        }
+        return;
+      }
+      const restoreBtn = e.target.closest(".restore-backup-btn");
+      if (restoreBtn) restoreFirmBackup(restoreBtn.dataset.backupId);
     });
 
     form.addEventListener("submit", async (e) => {
@@ -2115,6 +2420,7 @@
           ? normalizeRulesPanelData(normalizedRules, { ...currentRow, name: payload.name, evaluationPrograms })
           : normalizeRulesPanelData({}, { ...currentRow, name: payload.name, evaluationPrograms });
         const actor = getRbacActor();
+        await createFirmBackup(id, "before-edit", currentRow);
         if (actor && !actor.isSuperAdmin) {
           await rbacFetch("/api/rbac/workspace", {
             method: "PUT",
@@ -2536,6 +2842,7 @@
       const origLabel = ujsonSaveBtn.textContent;
       ujsonSaveBtn.textContent = "Saving…";
       try {
+        await createFirmBackup(id, `before-json-${activeUjsonMode}`, currentRow);
         const actor = getRbacActor();
         if (actor && !actor.isSuperAdmin) {
           await rbacFetch("/api/rbac/workspace", {

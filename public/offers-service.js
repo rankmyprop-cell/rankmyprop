@@ -155,7 +155,14 @@ export async function getAllOffers() {
       if (nameKey) statsMap.set(nameKey, stats);
     });
     const fromDb = [];
-    offerRows.forEach((row) => fromDb.push(norm(row, firmMap, statsMap)));
+    offerRows.forEach((row) => {
+      const fKey = toKey(row.firmId || row.slug || row.name);
+      const linkedFirm = firmMap.get(fKey);
+      if (linkedFirm && (linkedFirm.active === false || linkedFirm.delisted === true || String(linkedFirm.publishState || "").toLowerCase() === "delisted")) {
+        return;
+      }
+      fromDb.push(norm(row, firmMap, statsMap));
+    });
     return withFallback(fromDb);
   } catch (err) {
     console.warn("offers load failed:", err?.message || err);

@@ -1,0 +1,1538 @@
+{
+  "firm": {
+    "slug": "upcomers",
+    "name": "Upcomers",
+    "website": "https://app.upcomers.com/en/checkout?code=rmp",
+    "buyLink": "https://app.upcomers.com/en/checkout?code=rmp",
+    "country": "UAE",
+    "tags": [
+      "CFD",
+      "Forex",
+      "Instant Funding",
+      "1-Step",
+      "2-Step"
+    ],
+    "bio": "Upcomers offers challenge, turbo, instant-funding, limited-drop, and timed CFD account models with published drawdown, payout, and consistency conditions.",
+    "logo": "/assets/firms/upcomers.png",
+    "verified": true,
+    "payoutAssurance": true,
+    "listingType": "best",
+    "showBestGlobal": true,
+    "bestRegions": {
+      "pakistan": false,
+      "australia": false,
+      "nigeria": false,
+      "us": false,
+      "china": false,
+      "india": false,
+      "south_africa": false,
+      "uk": false
+    },
+    "bestCategories": {
+      "fast_payout": false,
+      "trusted": false,
+      "beginner": true,
+      "highest_rated": false,
+      "futures": false,
+      "hft": false,
+      "cheapest": true,
+      "instant_funding": true
+    },
+    "ranking": 22,
+    "sortOrder": 22,
+    "score": 0,
+    "reviewCount": 0,
+    "followers": 11,
+    "markets": [
+      "Forex",
+      "Futures",
+      "Crypto"
+    ],
+    "platforms": [
+      "MetaTrader 5",
+      "cTrader",
+      "MatchTrader",
+      "TradeLocker"
+    ],
+    "detailsLink": "/prop-firms/upcomers",
+    "promoText": "90% Off + BOGO + Cashback",
+    "cardMetrics": {
+      "payoutCycle": "Model-specific",
+      "minTradingDays": "None to 6 qualifying days",
+      "newsTrading": "Allowed; timed restrictions apply",
+      "timeLimit": "Unlimited / 30 days / timed",
+      "eaAllowed": "Allowed with restrictions",
+      "startingPrice": "$15.90 timed account"
+    },
+    "keyMetrics": [
+      {
+        "label": "Max Allocation",
+        "value": "$1,500,000"
+      },
+      {
+        "label": "Scaling Ceiling",
+        "value": "$4,000,000"
+      },
+      {
+        "label": "Profit Split",
+        "value": "90% standard; 80% or 100% where offered"
+      },
+      {
+        "label": "Payout Cycle",
+        "value": "Model-specific; not publicly stated as one firm-wide cycle"
+      },
+      {
+        "label": "News Trading",
+        "value": "Generally allowed; timed-model restrictions apply"
+      },
+      {
+        "label": "Minimum Trading Days",
+        "value": "None to 6 qualifying days, by model"
+      },
+      {
+        "label": "Time Limit",
+        "value": "Unlimited, 30 days, or 1-24 hour timed sessions"
+      },
+      {
+        "label": "Starting Price",
+        "value": "$15.90 for published $5K timed 90%-split account"
+      },
+      {
+        "label": "EA Allowed",
+        "value": "Allowed subject to policy and tool restrictions"
+      }
+    ],
+    "tradingConditions": [
+      {
+        "label": "Daily Loss",
+        "value": "None to 4%, by model"
+      },
+      {
+        "label": "Maximum Loss",
+        "value": "2% to 7%, static or dynamic by model"
+      },
+      {
+        "label": "Weekend Holding",
+        "value": "Generally allowed; timed-session limits apply"
+      },
+      {
+        "label": "News Trading",
+        "value": "Generally allowed; timed-model restrictions apply"
+      },
+      {
+        "label": "Copy Trading",
+        "value": "Same-owner accounts only"
+      },
+      {
+        "label": "Grid Trading",
+        "value": "Prohibited"
+      },
+      {
+        "label": "Expert Advisors",
+        "value": "Allowed subject to policy; shared or mass-distributed tools may be restricted"
+      }
+    ],
+    "firmDetails": [
+      {
+        "label": "Company Name",
+        "value": "Upcomers"
+      },
+      {
+        "label": "Headquarters",
+        "value": "UAE"
+      },
+      {
+        "label": "Founded",
+        "value": "2023"
+      },
+      {
+        "label": "CEO",
+        "value": "Jakub Zeliska"
+      },
+      {
+        "label": "Broker",
+        "value": "Not mentioned"
+      }
+    ],
+    "evaluationPrograms": [
+      {
+        "program": "Ash",
+        "target": "2%",
+        "phase1": "2%",
+        "split": "80% to 100%"
+      },
+      {
+        "program": "Ash Turbo",
+        "target": "2%",
+        "phase1": "2%",
+        "split": "80% to 100%"
+      },
+      {
+        "program": "Thunderbolt",
+        "target": "5%",
+        "phase1": "5%",
+        "split": "80% to 100%"
+      },
+      {
+        "program": "Thunderbolt Turbo",
+        "target": "4%",
+        "phase1": "4%",
+        "split": "80% to 100%"
+      },
+      {
+        "program": "Phoenix",
+        "target": "4% / 4%",
+        "phase1": "4%",
+        "split": "80% to 100%"
+      },
+      {
+        "program": "Ignite",
+        "target": "5%",
+        "phase1": "5%",
+        "split": "80% to 100%"
+      },
+      {
+        "program": "Ignite Turbo",
+        "target": "4%",
+        "phase1": "4%",
+        "split": "80% to 100%"
+      },
+      {
+        "program": "Surge",
+        "target": "5% / 4%",
+        "phase1": "5%",
+        "split": "80% to 100%"
+      },
+      {
+        "program": "Vanguard",
+        "target": "None",
+        "phase1": "Not applicable",
+        "split": "80% to 100%"
+      },
+      {
+        "program": "Oracle",
+        "target": "None",
+        "phase1": "Not applicable",
+        "split": "80% to 100%"
+      },
+      {
+        "program": "Ember",
+        "target": "None",
+        "phase1": "Not applicable",
+        "split": "80% to 100%"
+      },
+      {
+        "program": "Supernova",
+        "target": "3%",
+        "phase1": "3%",
+        "split": "90%"
+      }
+    ],
+    "showFirmProfile": true,
+    "showHomeTable": true,
+    "showListed": true,
+    "showRules": true,
+    "showReviews": true,
+    "showOffers": true,
+    "payoutCycle": "Model-specific",
+    "programs": [
+      {
+        "program": "Ash",
+        "target": "2%",
+        "phase1": "2%",
+        "split": "80% to 100%"
+      },
+      {
+        "program": "Ash Turbo",
+        "target": "2%",
+        "phase1": "2%",
+        "split": "80% to 100%"
+      },
+      {
+        "program": "Thunderbolt",
+        "target": "5%",
+        "phase1": "5%",
+        "split": "80% to 100%"
+      },
+      {
+        "program": "Thunderbolt Turbo",
+        "target": "4%",
+        "phase1": "4%",
+        "split": "80% to 100%"
+      },
+      {
+        "program": "Phoenix",
+        "target": "4% / 4%",
+        "phase1": "4%",
+        "split": "80% to 100%"
+      },
+      {
+        "program": "Ignite",
+        "target": "5%",
+        "phase1": "5%",
+        "split": "80% to 100%"
+      },
+      {
+        "program": "Ignite Turbo",
+        "target": "4%",
+        "phase1": "4%",
+        "split": "80% to 100%"
+      },
+      {
+        "program": "Surge",
+        "target": "5% / 4%",
+        "phase1": "5%",
+        "split": "80% to 100%"
+      },
+      {
+        "program": "Vanguard",
+        "target": "None",
+        "phase1": "Not applicable",
+        "split": "80% to 100%"
+      },
+      {
+        "program": "Oracle",
+        "target": "None",
+        "phase1": "Not applicable",
+        "split": "80% to 100%"
+      },
+      {
+        "program": "Ember",
+        "target": "None",
+        "phase1": "Not applicable",
+        "split": "80% to 100%"
+      },
+      {
+        "program": "Supernova",
+        "target": "3%",
+        "phase1": "3%",
+        "split": "90%"
+      },
+      {
+        "program": "Hypernova",
+        "target": "2%",
+        "phase1": "2%",
+        "split": "90%"
+      },
+      {
+        "program": "Ultranova",
+        "target": "2%",
+        "phase1": "2%",
+        "split": "90%"
+      }
+    ],
+    "ruleSections": [
+      {
+        "key": "source-and-status",
+        "title": "Source & Program Status",
+        "rules": [
+          {
+            "title": "Current models",
+            "text": "Ash, Ash Turbo, Thunderbolt, Thunderbolt Turbo, Phoenix, Ignite, Ignite Turbo, Surge, Vanguard, Oracle, Ember, Supernova, Hypernova, and Ultranova"
+          },
+          {
+            "title": "Limited-drop models",
+            "text": "Ignite, Surge, and Ember are available only while their drops remain open"
+          },
+          {
+            "title": "Not available for new purchase",
+            "text": "Thunderbolt Legacy, Astral Legacy, Astral, Obsidian, and Eon"
+          },
+          {
+            "title": "Temporarily unavailable",
+            "text": "Breakout Control and Rebirth"
+          },
+          {
+            "title": "General pricing",
+            "text": "A complete stable no-discount price matrix was not publicly published in the audited source"
+          },
+          {
+            "title": "Timed-program 90% split pricing",
+            "text": "$5K: $37.75 (payout cap $200); $10K: $64.75 (payout cap $350); $25K: $119.75 (payout cap $600); $50K: $169.75 (payout cap $900); $100K: $299.75 (payout cap $1,600); $150K: Not mentioned (payout cap Not mentioned); $200K: $579.75 (payout cap $3,000)"
+          }
+        ]
+      },
+      {
+        "key": "payouts-and-profit-split",
+        "title": "Payouts & Profit Split",
+        "rules": [
+          {
+            "title": "Minimum profit before payout",
+            "text": "At least 1% of the initial funded balance"
+          },
+          {
+            "title": "Minimum withdrawal",
+            "text": "$45 after the profit split"
+          },
+          {
+            "title": "Request conditions",
+            "text": "All positions closed, KYC and Trader Agreement completed, and all drawdown rules satisfied"
+          },
+          {
+            "title": "Standard profit split",
+            "text": "90%"
+          },
+          {
+            "title": "Checkout split options",
+            "text": "80% or 100% may be offered; the selected split changes challenge price and remains linked to the account"
+          },
+          {
+            "title": "Best Day Rule",
+            "text": "The largest single trading day may not exceed 20% of the payout basis; this is a soft payout gate rather than an account breach"
+          },
+          {
+            "title": "Challenge Phase Bonus",
+            "text": "15% after 20% cumulative funded-account growth, subject to the published conditions"
+          }
+        ]
+      },
+      {
+        "key": "scaling",
+        "title": "Scaling Plan",
+        "rules": [
+          {
+            "title": "Increase",
+            "text": "35% every four months"
+          },
+          {
+            "title": "Requirements",
+            "text": "15% cumulative growth over four consecutive months, at least two payouts, and a positive ending balance"
+          },
+          {
+            "title": "Maximum scaled balance",
+            "text": "$4,000,000"
+          },
+          {
+            "title": "Eligible models",
+            "text": "Ash, Thunderbolt, Phoenix, Ignite, Surge, Ember, Vanguard, and Oracle"
+          }
+        ]
+      },
+      {
+        "key": "platforms-and-trading",
+        "title": "Platforms & Trading Policies",
+        "rules": [
+          {
+            "title": "Platforms",
+            "text": "TradeLocker, MetaTrader 5, Match Trader, and cTrader"
+          },
+          {
+            "title": "Bybit",
+            "text": "No new accounts; existing legacy accounts only"
+          },
+          {
+            "title": "US restrictions",
+            "text": "Match Trader and cTrader are unavailable to US citizens and residents"
+          },
+          {
+            "title": "Copy trading",
+            "text": "Allowed between accounts owned by the same trader; prohibited between different owners"
+          },
+          {
+            "title": "Grid trading",
+            "text": "Prohibited"
+          },
+          {
+            "title": "Tick scalping",
+            "text": "Subject to the prohibited-strategy policy"
+          },
+          {
+            "title": "Expert Advisors and bots",
+            "text": "Allowed subject to policy; shared or mass-distributed tools may be restricted"
+          },
+          {
+            "title": "News trading and weekend holding",
+            "text": "Generally allowed on standard CFD programs; timed products have product-specific restrictions"
+          }
+        ]
+      },
+      {
+        "key": "general",
+        "title": "Trading Rules",
+        "rules": [
+          {
+            "title": "Daily Loss",
+            "text": "None to 4%, by model"
+          },
+          {
+            "title": "Maximum Loss",
+            "text": "2% to 7%, static or dynamic by model"
+          },
+          {
+            "title": "Weekend Holding",
+            "text": "Generally allowed; timed-session limits apply"
+          },
+          {
+            "title": "News Trading",
+            "text": "Generally allowed; timed-model restrictions apply"
+          },
+          {
+            "title": "Copy Trading",
+            "text": "Same-owner accounts only"
+          },
+          {
+            "title": "Grid Trading",
+            "text": "Prohibited"
+          },
+          {
+            "title": "Expert Advisors",
+            "text": "Allowed subject to policy; shared or mass-distributed tools may be restricted"
+          }
+        ]
+      }
+    ],
+    "programRules": {
+      "thunderbolt": {
+        "slug": "thunderbolt",
+        "program": "Thunderbolt",
+        "title": "Thunderbolt Challenge Rules",
+        "desc": "Rules for the Thunderbolt account model.",
+        "notice": "",
+        "rules": [
+          {
+            "title": "Evaluation phases",
+            "text": "1"
+          },
+          {
+            "title": "Profit target",
+            "text": "5%"
+          },
+          {
+            "title": "Daily loss",
+            "text": "3%"
+          },
+          {
+            "title": "Maximum drawdown",
+            "text": "6% dynamic"
+          },
+          {
+            "title": "Minimum trading activity",
+            "text": "None"
+          },
+          {
+            "title": "Time limit",
+            "text": "Unlimited"
+          },
+          {
+            "title": "Maximum funding",
+            "text": "Up to $1,500,000"
+          },
+          {
+            "title": "Published account sizes",
+            "text": "$5K, $10K, $25K, $50K, $100K, $200K, $300K, $400K, $500K, $600K, $700K, $800K, $900K, $1M, $1.25M, $1.5M"
+          },
+          {
+            "title": "Profit split",
+            "text": "80% to 100%"
+          },
+          {
+            "title": "Leverage",
+            "text": "1:100"
+          },
+          {
+            "title": "Funded-account risk limits",
+            "text": "3% daily drawdown, 6% dynamic maximum drawdown, 3% maximum single-trade loss"
+          },
+          {
+            "title": "Payout conditions",
+            "text": "20% Best Day soft payout gate; at least 1% profit before a payout request"
+          },
+          {
+            "title": "News trading",
+            "text": "Generally allowed, subject to the published product rules"
+          },
+          {
+            "title": "Weekend and overnight holding",
+            "text": "Allowed, subject to product-specific rules"
+          },
+          {
+            "title": "Platforms",
+            "text": "TradeLocker, MetaTrader 5, Match Trader, and cTrader, subject to location and product availability"
+          },
+          {
+            "title": "Program note 1",
+            "text": "Challenge 1 Step"
+          }
+        ]
+      },
+      "thunderbolt-turbo": {
+        "slug": "thunderbolt-turbo",
+        "program": "Thunderbolt Turbo",
+        "title": "Thunderbolt Turbo Challenge Rules",
+        "desc": "Rules for the Thunderbolt Turbo account model.",
+        "notice": "",
+        "rules": [
+          {
+            "title": "Evaluation phases",
+            "text": "1"
+          },
+          {
+            "title": "Profit target",
+            "text": "4%"
+          },
+          {
+            "title": "Daily loss",
+            "text": "3%"
+          },
+          {
+            "title": "Maximum drawdown",
+            "text": "6% dynamic"
+          },
+          {
+            "title": "Minimum trading activity",
+            "text": "Minimum 1; maximum 7 trading days"
+          },
+          {
+            "title": "Time limit",
+            "text": "30 calendar days"
+          },
+          {
+            "title": "Maximum funding",
+            "text": "Not mentioned"
+          },
+          {
+            "title": "Published account sizes",
+            "text": "Not mentioned"
+          },
+          {
+            "title": "Profit split",
+            "text": "80% to 100%"
+          },
+          {
+            "title": "Leverage",
+            "text": "1:100"
+          },
+          {
+            "title": "Funded-account risk limits",
+            "text": "3% daily drawdown, 6% dynamic maximum drawdown, 1.5% maximum single-trade loss"
+          },
+          {
+            "title": "Payout conditions",
+            "text": "5 qualifying days of at least 0.5%, 1% payout requirement, and 20% Best Day soft payout gate"
+          },
+          {
+            "title": "News trading",
+            "text": "Generally allowed, subject to the published product rules"
+          },
+          {
+            "title": "Weekend and overnight holding",
+            "text": "Allowed, subject to product-specific rules"
+          },
+          {
+            "title": "Platforms",
+            "text": "TradeLocker, MetaTrader 5, Match Trader, and cTrader, subject to location and product availability"
+          },
+          {
+            "title": "Program note 1",
+            "text": "Turbo 1 Phase"
+          }
+        ]
+      },
+      "oracle": {
+        "slug": "oracle",
+        "program": "Oracle",
+        "title": "Oracle Challenge Rules",
+        "desc": "Rules for the Oracle account model.",
+        "notice": "",
+        "rules": [
+          {
+            "title": "Evaluation phases",
+            "text": "Not applicable"
+          },
+          {
+            "title": "Profit target",
+            "text": "None"
+          },
+          {
+            "title": "Daily loss",
+            "text": "4%"
+          },
+          {
+            "title": "Maximum drawdown",
+            "text": "5% dynamic"
+          },
+          {
+            "title": "Minimum trading activity",
+            "text": "5 qualifying days of at least 0.5% realised profit"
+          },
+          {
+            "title": "Time limit",
+            "text": "Not mentioned"
+          },
+          {
+            "title": "Maximum funding",
+            "text": "Up to $1,500,000"
+          },
+          {
+            "title": "Published account sizes",
+            "text": "$5K, $10K, $25K, $50K, $100K, $150K, $200K, $250K, $300K, $350K, $400K, $450K, $500K, $600K, $700K, $800K, $900K, $1M, $1.5M"
+          },
+          {
+            "title": "Profit split",
+            "text": "80% to 100%"
+          },
+          {
+            "title": "Leverage",
+            "text": "1:100"
+          },
+          {
+            "title": "Funded-account risk limits",
+            "text": "4% daily drawdown, 5% dynamic maximum drawdown, 2% maximum single-trade loss"
+          },
+          {
+            "title": "Payout conditions",
+            "text": "5 qualifying days of at least 0.5% realised profit, 20% Best Day soft payout gate, and 1% payout requirement"
+          },
+          {
+            "title": "News trading",
+            "text": "Generally allowed, subject to the published product rules"
+          },
+          {
+            "title": "Weekend and overnight holding",
+            "text": "Allowed, subject to product-specific rules"
+          },
+          {
+            "title": "Platforms",
+            "text": "TradeLocker, MetaTrader 5, Match Trader, and cTrader, subject to location and product availability"
+          },
+          {
+            "title": "Program note 1",
+            "text": "Instant Funding"
+          }
+        ]
+      },
+      "vanguard": {
+        "slug": "vanguard",
+        "program": "Vanguard",
+        "title": "Vanguard Challenge Rules",
+        "desc": "Rules for the Vanguard account model.",
+        "notice": "",
+        "rules": [
+          {
+            "title": "Evaluation phases",
+            "text": "Not applicable"
+          },
+          {
+            "title": "Profit target",
+            "text": "None"
+          },
+          {
+            "title": "Daily loss",
+            "text": "4%"
+          },
+          {
+            "title": "Maximum drawdown",
+            "text": "7% dynamic"
+          },
+          {
+            "title": "Minimum trading activity",
+            "text": "6 qualifying days of at least 0.5%"
+          },
+          {
+            "title": "Time limit",
+            "text": "Not mentioned"
+          },
+          {
+            "title": "Maximum funding",
+            "text": "Up to $1,500,000"
+          },
+          {
+            "title": "Published account sizes",
+            "text": "$2K, $3K, $4K, $5K, $10K, $25K, $50K, $100K, $150K, $200K, $250K, $300K, $500K, $600K, $700K, $800K, $900K, $1M, $1.5M"
+          },
+          {
+            "title": "Profit split",
+            "text": "80% to 100%"
+          },
+          {
+            "title": "Leverage",
+            "text": "1:100"
+          },
+          {
+            "title": "Funded-account risk limits",
+            "text": "4% daily drawdown, 7% dynamic maximum drawdown, 2% maximum single-trade loss"
+          },
+          {
+            "title": "Payout conditions",
+            "text": "6 qualifying days of at least 0.5%, 20% Best Day soft payout gate, and 1% payout requirement"
+          },
+          {
+            "title": "News trading",
+            "text": "Generally allowed, subject to the published product rules"
+          },
+          {
+            "title": "Weekend and overnight holding",
+            "text": "Allowed, subject to product-specific rules"
+          },
+          {
+            "title": "Platforms",
+            "text": "TradeLocker, MetaTrader 5, Match Trader, and cTrader, subject to location and product availability"
+          },
+          {
+            "title": "Program note 1",
+            "text": "Instant Funding"
+          }
+        ]
+      },
+      "hypernova": {
+        "slug": "hypernova",
+        "program": "Hypernova",
+        "title": "Hypernova Challenge Rules",
+        "desc": "Rules for the Hypernova account model.",
+        "notice": "",
+        "rules": [
+          {
+            "title": "Evaluation phases",
+            "text": "1"
+          },
+          {
+            "title": "Profit target",
+            "text": "2%"
+          },
+          {
+            "title": "Daily loss",
+            "text": "2%"
+          },
+          {
+            "title": "Maximum drawdown",
+            "text": "3% nonstop dynamic"
+          },
+          {
+            "title": "Minimum trading activity",
+            "text": "Minimum 7 trades"
+          },
+          {
+            "title": "Time limit",
+            "text": "4-hour session"
+          },
+          {
+            "title": "Maximum funding",
+            "text": "Up to $200,000"
+          },
+          {
+            "title": "Published account sizes",
+            "text": "$5K, $10K, $25K, $50K, $100K, $150K, $200K"
+          },
+          {
+            "title": "Profit split",
+            "text": "90%"
+          },
+          {
+            "title": "Leverage",
+            "text": "1:100"
+          },
+          {
+            "title": "Funded-account risk limits",
+            "text": "2% daily drawdown, 3% nonstop dynamic maximum drawdown, 1% maximum single-trade loss"
+          },
+          {
+            "title": "Payout conditions",
+            "text": "15% Best Trade consistency rule; payout cap up to $3,000"
+          },
+          {
+            "title": "News trading",
+            "text": "Timed-model news-straddling restrictions apply"
+          },
+          {
+            "title": "Weekend and overnight holding",
+            "text": "Not applicable beyond the timed session"
+          },
+          {
+            "title": "Platforms",
+            "text": "TradeLocker, MetaTrader 5, Match Trader, and cTrader, subject to location and product availability"
+          },
+          {
+            "title": "Program note 1",
+            "text": "4-hour Instant Funding"
+          }
+        ]
+      },
+      "surge": {
+        "slug": "surge",
+        "program": "Surge",
+        "title": "Surge Challenge Rules",
+        "desc": "Rules for the Surge account model.",
+        "notice": "",
+        "rules": [
+          {
+            "title": "Evaluation phases",
+            "text": "2"
+          },
+          {
+            "title": "Profit target",
+            "text": "5% / 4%"
+          },
+          {
+            "title": "Daily loss",
+            "text": "4%"
+          },
+          {
+            "title": "Maximum drawdown",
+            "text": "7% static"
+          },
+          {
+            "title": "Minimum trading activity",
+            "text": "None in challenge; 5 qualifying funded days before first payout"
+          },
+          {
+            "title": "Time limit",
+            "text": "Unlimited"
+          },
+          {
+            "title": "Maximum funding",
+            "text": "Up to $1,500,000"
+          },
+          {
+            "title": "Published account sizes",
+            "text": "$5K, $10K, $25K, $50K, $100K, $200K, $300K, $400K, $500K, $600K, $700K, $800K, $900K, $1M, $1.25M, $1.5M"
+          },
+          {
+            "title": "Profit split",
+            "text": "80% to 100%"
+          },
+          {
+            "title": "Leverage",
+            "text": "1:100"
+          },
+          {
+            "title": "Funded-account risk limits",
+            "text": "4% daily drawdown, 7% static maximum drawdown, 1.5% maximum single-trade loss"
+          },
+          {
+            "title": "Payout conditions",
+            "text": "5 qualifying days before the first payout, 20% Best Day soft payout gate, and at least 1% profit before a payout request"
+          },
+          {
+            "title": "News trading",
+            "text": "Generally allowed, subject to the published product rules"
+          },
+          {
+            "title": "Weekend and overnight holding",
+            "text": "Allowed, subject to product-specific rules"
+          },
+          {
+            "title": "Platforms",
+            "text": "TradeLocker, MetaTrader 5, Match Trader, and cTrader, subject to location and product availability"
+          },
+          {
+            "title": "Program note 1",
+            "text": "Limited Drop 2 Step"
+          }
+        ]
+      },
+      "supernova": {
+        "slug": "supernova",
+        "program": "Supernova",
+        "title": "Supernova Challenge Rules",
+        "desc": "Rules for the Supernova account model.",
+        "notice": "",
+        "rules": [
+          {
+            "title": "Evaluation phases",
+            "text": "1"
+          },
+          {
+            "title": "Profit target",
+            "text": "3%"
+          },
+          {
+            "title": "Daily loss",
+            "text": "2%"
+          },
+          {
+            "title": "Maximum drawdown",
+            "text": "3% nonstop dynamic"
+          },
+          {
+            "title": "Minimum trading activity",
+            "text": "Minimum 7 trades"
+          },
+          {
+            "title": "Time limit",
+            "text": "24-hour session"
+          },
+          {
+            "title": "Maximum funding",
+            "text": "Up to $200,000"
+          },
+          {
+            "title": "Published account sizes",
+            "text": "$5K, $10K, $25K, $50K, $100K, $150K, $200K"
+          },
+          {
+            "title": "Profit split",
+            "text": "90%"
+          },
+          {
+            "title": "Leverage",
+            "text": "1:100"
+          },
+          {
+            "title": "Funded-account risk limits",
+            "text": "2% daily drawdown, 3% nonstop dynamic maximum drawdown, 1% maximum single-trade loss"
+          },
+          {
+            "title": "Payout conditions",
+            "text": "15% Best Trade consistency rule; payout cap up to $3,000"
+          },
+          {
+            "title": "News trading",
+            "text": "Timed-model news-straddling restrictions apply"
+          },
+          {
+            "title": "Weekend and overnight holding",
+            "text": "Positions may remain open within the 24-hour session"
+          },
+          {
+            "title": "Platforms",
+            "text": "TradeLocker, MetaTrader 5, Match Trader, and cTrader, subject to location and product availability"
+          },
+          {
+            "title": "Program note 1",
+            "text": "24-hour Instant Funding"
+          }
+        ]
+      },
+      "ignite-turbo": {
+        "slug": "ignite-turbo",
+        "program": "Ignite Turbo",
+        "title": "Ignite Turbo Challenge Rules",
+        "desc": "Rules for the Ignite Turbo account model.",
+        "notice": "",
+        "rules": [
+          {
+            "title": "Evaluation phases",
+            "text": "1"
+          },
+          {
+            "title": "Profit target",
+            "text": "4%"
+          },
+          {
+            "title": "Daily loss",
+            "text": "4%"
+          },
+          {
+            "title": "Maximum drawdown",
+            "text": "6% static"
+          },
+          {
+            "title": "Minimum trading activity",
+            "text": "Minimum 1; maximum 7 trading days"
+          },
+          {
+            "title": "Time limit",
+            "text": "30 calendar days"
+          },
+          {
+            "title": "Maximum funding",
+            "text": "Not mentioned"
+          },
+          {
+            "title": "Published account sizes",
+            "text": "Not mentioned"
+          },
+          {
+            "title": "Profit split",
+            "text": "80% to 100%"
+          },
+          {
+            "title": "Leverage",
+            "text": "1:100"
+          },
+          {
+            "title": "Funded-account risk limits",
+            "text": "4% daily drawdown, 6% static maximum drawdown, 1.5% maximum single-trade loss"
+          },
+          {
+            "title": "Payout conditions",
+            "text": "5 qualifying days of at least 0.5% before first payout, 1% payout requirement, and 20% Best Day soft payout gate"
+          },
+          {
+            "title": "News trading",
+            "text": "Generally allowed, subject to the published product rules"
+          },
+          {
+            "title": "Weekend and overnight holding",
+            "text": "Allowed, subject to product-specific rules"
+          },
+          {
+            "title": "Platforms",
+            "text": "TradeLocker, MetaTrader 5, Match Trader, and cTrader, subject to location and product availability"
+          },
+          {
+            "title": "Program note 1",
+            "text": "Turbo 1 Phase"
+          }
+        ]
+      },
+      "ultranova": {
+        "slug": "ultranova",
+        "program": "Ultranova",
+        "title": "Ultranova Challenge Rules",
+        "desc": "Rules for the Ultranova account model.",
+        "notice": "",
+        "rules": [
+          {
+            "title": "Evaluation phases",
+            "text": "1"
+          },
+          {
+            "title": "Profit target",
+            "text": "2%"
+          },
+          {
+            "title": "Daily loss",
+            "text": "None"
+          },
+          {
+            "title": "Maximum drawdown",
+            "text": "2% nonstop dynamic"
+          },
+          {
+            "title": "Minimum trading activity",
+            "text": "Minimum 5 trades"
+          },
+          {
+            "title": "Time limit",
+            "text": "1-hour session"
+          },
+          {
+            "title": "Maximum funding",
+            "text": "Up to $200,000"
+          },
+          {
+            "title": "Published account sizes",
+            "text": "$5K, $10K, $25K, $50K, $100K, $150K, $200K"
+          },
+          {
+            "title": "Profit split",
+            "text": "90%"
+          },
+          {
+            "title": "Leverage",
+            "text": "1:100"
+          },
+          {
+            "title": "Funded-account risk limits",
+            "text": "No daily drawdown; 2% nonstop dynamic maximum drawdown; 0.5% maximum single-trade loss"
+          },
+          {
+            "title": "Payout conditions",
+            "text": "20% Best Trade consistency rule; payout cap up to $3,000"
+          },
+          {
+            "title": "News trading",
+            "text": "Timed-model news-straddling restrictions apply"
+          },
+          {
+            "title": "Weekend and overnight holding",
+            "text": "Not applicable beyond the timed session"
+          },
+          {
+            "title": "Platforms",
+            "text": "TradeLocker, MetaTrader 5, Match Trader, and cTrader, subject to location and product availability"
+          },
+          {
+            "title": "Program note 1",
+            "text": "1-hour Instant Funding"
+          }
+        ]
+      },
+      "ash": {
+        "slug": "ash",
+        "program": "Ash",
+        "title": "Ash Challenge Rules",
+        "desc": "Rules for the Ash account model.",
+        "notice": "",
+        "rules": [
+          {
+            "title": "Evaluation phases",
+            "text": "1"
+          },
+          {
+            "title": "Profit target",
+            "text": "2%"
+          },
+          {
+            "title": "Daily loss",
+            "text": "3%"
+          },
+          {
+            "title": "Maximum drawdown",
+            "text": "6% dynamic"
+          },
+          {
+            "title": "Minimum trading activity",
+            "text": "None"
+          },
+          {
+            "title": "Time limit",
+            "text": "Unlimited"
+          },
+          {
+            "title": "Maximum funding",
+            "text": "Up to $1,000,000"
+          },
+          {
+            "title": "Published account sizes",
+            "text": "$5K, $10K, $25K, $50K, $100K, $200K, $300K, $400K, $500K, $600K, $700K, $800K, $900K, $1M"
+          },
+          {
+            "title": "Profit split",
+            "text": "80% to 100%"
+          },
+          {
+            "title": "Leverage",
+            "text": "1:100"
+          },
+          {
+            "title": "Funded-account risk limits",
+            "text": "3% daily drawdown, 6% dynamic maximum drawdown, 3% maximum single-trade loss"
+          },
+          {
+            "title": "Payout conditions",
+            "text": "20% Best Day soft payout gate; at least 1% profit before a payout request"
+          },
+          {
+            "title": "News trading",
+            "text": "Generally allowed, subject to the published product rules"
+          },
+          {
+            "title": "Weekend and overnight holding",
+            "text": "Allowed, subject to product-specific rules"
+          },
+          {
+            "title": "Platforms",
+            "text": "TradeLocker, MetaTrader 5, Match Trader, and cTrader, subject to location and product availability"
+          },
+          {
+            "title": "Program note 1",
+            "text": "Challenge Half Step"
+          }
+        ]
+      },
+      "ignite": {
+        "slug": "ignite",
+        "program": "Ignite",
+        "title": "Ignite Challenge Rules",
+        "desc": "Rules for the Ignite account model.",
+        "notice": "",
+        "rules": [
+          {
+            "title": "Evaluation phases",
+            "text": "1"
+          },
+          {
+            "title": "Profit target",
+            "text": "5%"
+          },
+          {
+            "title": "Daily loss",
+            "text": "4%"
+          },
+          {
+            "title": "Maximum drawdown",
+            "text": "6% static"
+          },
+          {
+            "title": "Minimum trading activity",
+            "text": "None in challenge; 5 qualifying funded days before first payout"
+          },
+          {
+            "title": "Time limit",
+            "text": "Unlimited"
+          },
+          {
+            "title": "Maximum funding",
+            "text": "Up to $1,500,000"
+          },
+          {
+            "title": "Published account sizes",
+            "text": "$5K, $10K, $25K, $50K, $100K, $200K, $300K, $400K, $500K, $600K, $700K, $800K, $900K, $1M, $1.25M, $1.5M"
+          },
+          {
+            "title": "Profit split",
+            "text": "80% to 100%"
+          },
+          {
+            "title": "Leverage",
+            "text": "1:100"
+          },
+          {
+            "title": "Funded-account risk limits",
+            "text": "4% daily drawdown, 6% static maximum drawdown, 1.5% maximum single-trade loss"
+          },
+          {
+            "title": "Payout conditions",
+            "text": "5 qualifying days before the first payout, 20% Best Day soft payout gate, and at least 1% profit before a payout request"
+          },
+          {
+            "title": "News trading",
+            "text": "Generally allowed, subject to the published product rules"
+          },
+          {
+            "title": "Weekend and overnight holding",
+            "text": "Allowed, subject to product-specific rules"
+          },
+          {
+            "title": "Platforms",
+            "text": "TradeLocker, MetaTrader 5, Match Trader, and cTrader, subject to location and product availability"
+          },
+          {
+            "title": "Program note 1",
+            "text": "Limited Drop 1 Step"
+          }
+        ]
+      },
+      "ash-turbo": {
+        "slug": "ash-turbo",
+        "program": "Ash Turbo",
+        "title": "Ash Turbo Challenge Rules",
+        "desc": "Rules for the Ash Turbo account model.",
+        "notice": "",
+        "rules": [
+          {
+            "title": "Evaluation phases",
+            "text": "1"
+          },
+          {
+            "title": "Profit target",
+            "text": "2%"
+          },
+          {
+            "title": "Daily loss",
+            "text": "3%"
+          },
+          {
+            "title": "Maximum drawdown",
+            "text": "6% dynamic"
+          },
+          {
+            "title": "Minimum trading activity",
+            "text": "Minimum 1; maximum 7 trading days"
+          },
+          {
+            "title": "Time limit",
+            "text": "30 calendar days"
+          },
+          {
+            "title": "Maximum funding",
+            "text": "Not mentioned"
+          },
+          {
+            "title": "Published account sizes",
+            "text": "Not mentioned"
+          },
+          {
+            "title": "Profit split",
+            "text": "80% to 100%"
+          },
+          {
+            "title": "Leverage",
+            "text": "1:100"
+          },
+          {
+            "title": "Funded-account risk limits",
+            "text": "3% daily drawdown, 6% dynamic maximum drawdown, 1.5% maximum single-trade loss"
+          },
+          {
+            "title": "Payout conditions",
+            "text": "5 qualifying days of at least 0.5%, 1% payout requirement, and 20% Best Day soft payout gate"
+          },
+          {
+            "title": "News trading",
+            "text": "Generally allowed, subject to the published product rules"
+          },
+          {
+            "title": "Weekend and overnight holding",
+            "text": "Allowed, subject to product-specific rules"
+          },
+          {
+            "title": "Platforms",
+            "text": "TradeLocker, MetaTrader 5, Match Trader, and cTrader, subject to location and product availability"
+          },
+          {
+            "title": "Program note 1",
+            "text": "Turbo Half Step"
+          }
+        ]
+      },
+      "phoenix": {
+        "slug": "phoenix",
+        "program": "Phoenix",
+        "title": "Phoenix Challenge Rules",
+        "desc": "Rules for the Phoenix account model.",
+        "notice": "",
+        "rules": [
+          {
+            "title": "Evaluation phases",
+            "text": "2"
+          },
+          {
+            "title": "Profit target",
+            "text": "4% / 4%"
+          },
+          {
+            "title": "Daily loss",
+            "text": "4%"
+          },
+          {
+            "title": "Maximum drawdown",
+            "text": "6% static"
+          },
+          {
+            "title": "Minimum trading activity",
+            "text": "None"
+          },
+          {
+            "title": "Time limit",
+            "text": "Unlimited"
+          },
+          {
+            "title": "Maximum funding",
+            "text": "Up to $1,500,000"
+          },
+          {
+            "title": "Published account sizes",
+            "text": "$10K, $25K, $50K, $100K, $200K, $300K, $400K, $500K, $600K, $700K, $800K, $900K, $1M, $1.25M, $1.5M"
+          },
+          {
+            "title": "Profit split",
+            "text": "80% to 100%"
+          },
+          {
+            "title": "Leverage",
+            "text": "1:100"
+          },
+          {
+            "title": "Funded-account risk limits",
+            "text": "4% daily drawdown, 6% static maximum drawdown, 3% maximum single-trade loss"
+          },
+          {
+            "title": "Payout conditions",
+            "text": "20% Best Day soft payout gate; at least 1% profit before a payout request"
+          },
+          {
+            "title": "News trading",
+            "text": "Generally allowed, subject to the published product rules"
+          },
+          {
+            "title": "Weekend and overnight holding",
+            "text": "Allowed, subject to product-specific rules"
+          },
+          {
+            "title": "Platforms",
+            "text": "TradeLocker, MetaTrader 5, Match Trader, and cTrader, subject to location and product availability"
+          },
+          {
+            "title": "Program note 1",
+            "text": "Challenge 2 Step"
+          }
+        ]
+      },
+      "ember": {
+        "slug": "ember",
+        "program": "Ember",
+        "title": "Ember Challenge Rules",
+        "desc": "Rules for the Ember account model.",
+        "notice": "",
+        "rules": [
+          {
+            "title": "Evaluation phases",
+            "text": "Not applicable"
+          },
+          {
+            "title": "Profit target",
+            "text": "None"
+          },
+          {
+            "title": "Daily loss",
+            "text": "None"
+          },
+          {
+            "title": "Maximum drawdown",
+            "text": "4% dynamic"
+          },
+          {
+            "title": "Minimum trading activity",
+            "text": "5 qualifying days of at least 0.5%"
+          },
+          {
+            "title": "Time limit",
+            "text": "Not mentioned"
+          },
+          {
+            "title": "Maximum funding",
+            "text": "Up to $1,500,000"
+          },
+          {
+            "title": "Published account sizes",
+            "text": "$2K, $3K, $4K, $5K, $10K, $25K, $50K, $100K, $150K, $200K, $250K, $300K, $350K, $400K, $450K, $500K, $600K, $700K, $800K, $900K, $1M, $1.5M"
+          },
+          {
+            "title": "Profit split",
+            "text": "80% to 100%"
+          },
+          {
+            "title": "Leverage",
+            "text": "1:100"
+          },
+          {
+            "title": "Funded-account risk limits",
+            "text": "No daily drawdown; 4% dynamic maximum drawdown; 1.5% maximum single-trade loss"
+          },
+          {
+            "title": "Payout conditions",
+            "text": "5 qualifying days of at least 0.5%, 20% Best Day soft payout gate, and 1% payout requirement"
+          },
+          {
+            "title": "News trading",
+            "text": "Generally allowed, subject to the published product rules"
+          },
+          {
+            "title": "Weekend and overnight holding",
+            "text": "Allowed, subject to product-specific rules"
+          },
+          {
+            "title": "Platforms",
+            "text": "TradeLocker, MetaTrader 5, Match Trader, and cTrader, subject to location and product availability"
+          },
+          {
+            "title": "Program note 1",
+            "text": "Limited Drop Instant Funding"
+          }
+        ]
+      }
+    },
+    "updatedAt": "2026-09-27T07:54:52.209Z"
+  },
+  "offer": {
+    "slug": "upcomers",
+    "name": "Upcomers",
+    "discount": "",
+    "code": "RMP",
+    "description": "Check the current Upcomers promotion and final checkout terms.",
+    "link": "https://app.upcomers.com/en/checkout?code=rmp",
+    "rating": 0,
+    "reviews": 0,
+    "updatedAt": "2026-09-27T07:54:54.538Z"
+  },
+  "reviews": [
+    {
+      "id": "7UTlcLEMN4QKYs54k2pQ",
+      "reviewer": "Adam J.",
+      "title": "Trading conditions",
+      "body": "Really happy with my experience so far. The trading conditions are good, the rules are clear, and the platform is easy to use. Everything has been running smoothly, and I appreciate how helpful the support team is whenever I have questions.",
+      "rating": 5,
+      "program": "1-Step Challenge",
+      "accountSize": "$10,000",
+      "payoutCount": 100,
+      "fundingPeriod": "2026-10-09",
+      "pros": "",
+      "cons": "",
+      "proofUrl": "https://res.cloudinary.com/do04yawk7/image/upload/v1792076163/rmp/reviews/ti1mafx44o4zx32exxtp.jpg",
+      "datePublished": "2026-10-15T14:56:06.116Z"
+    }
+  ]
+}

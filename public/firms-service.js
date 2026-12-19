@@ -195,10 +195,10 @@ function normalizeCardMetrics(row = {}) {
 }
 
 function isVisibleNow(row = {}) {
-  if (row.active === false) return false;
+  if (row.active === false || row.delisted === true) return false;
 
   const state = String(row.publishState || row.status || "published").toLowerCase();
-  if (state === "draft") return false;
+  if (state === "draft" || state === "delisted") return false;
 
   const until = parseIsoOrNull(row.unpublishUntil);
   if (state === "unpublished") {
