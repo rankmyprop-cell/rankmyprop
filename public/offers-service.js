@@ -118,13 +118,21 @@ function norm(item = {}, firmMap = new Map(), statsMap = new Map()) {
     headingAccent: String(item.headingAccent || item.titleAccent || "").trim(),
     paragraph: String(item.paragraph || item.pageParagraph || "").trim(),
     lastUpdatedLabel: String(item.lastUpdatedLabel || item.lastUpdated || "").trim(),
+    expiresAt: String(item.expiresAt || "").trim(),
     updatedAt: item.updatedAt || item.createdAt || ""
   };
 }
 
+function isOfferExpired(row = {}) {
+  const raw = String(row.expiresAt || "").trim();
+  if (!raw) return false;
+  const ts = Date.parse(raw.length === 10 ? `${raw}T23:59:59.999Z` : raw);
+  return Number.isFinite(ts) && Date.now() > ts;
+}
+
 function withFallback(rows) {
   return rows
-    .filter((row) => row.active !== false && row.showOffers !== false && row.name)
+    .filter((row) => row.active !== false && row.showOffers !== false && row.name && !isOfferExpired(row))
     .sort((a, b) => rankingValue(a) - rankingValue(b));
 }
 

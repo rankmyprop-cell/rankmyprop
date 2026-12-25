@@ -1,19 +1,25 @@
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import { doc, getDoc, getFirestore } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
+import { getAllOffers } from "./offers-service.js";
 
 const defaults = {
   enabled: true,
+  mode: "rotating_deals",
+  rotationSeconds: 3.5,
   prefix: "Create an account and get",
   highlight: "additional 5% OFF + 50 points",
   suffix: "on your next account purchase.",
   linkText: "Login",
   linkUrl: "/login",
-  confettiEnabled: true,
+  confettiEnabled: false,
   dismissible: true,
 };
 
 let announcementResizeObserver = null;
+let rotationTimer = null;
+let activeDeals = [];
+let dealIndex = 0;
 
 function syncStickyOffsets(bar = document.getElementById("rmpTopAnnouncement")) {
   const announcementHeight = bar && !bar.hidden ? Math.ceil(bar.getBoundingClientRect().height) : 0;
@@ -37,6 +43,75 @@ function ensureStyle() {
   document.head.appendChild(link);
 }
 
+function formatDealDiscount(val = "") {
+  const clean = String(val || "").trim();
+  if (!clean) return "Special Offer";
+  if (/^\d+(?:\.\d+)?$/.test(clean)) return `${clean}% OFF`;
+  if (/^\d+(?:\.\d+)?%$/.test(clean)) return `${clean} OFF`;
+  return clean;
+}
+
+function dealMarkup(deal, totalDeals) {
+  const moreCount = Math.max(0, totalDeals - 1);
+  const logoSrc = String(deal.logo || deal.logoUrl || "").trim();
+  const logoHtml = logoSrc ? `<img class="rmp-promo-logo" src="${escapeHtml(logoSrc)}" alt="${escapeHtml(deal.name)} logo" onerror="this.style.display='none'">` : "";
+  const href = deal.page && deal.page.startsWith("/") ? deal.page : `/offers/${encodeURIComponent(deal.slug || deal.firmId || "all")}`;
+  return `
+    <span class="rmp-promo-rotator" id="rmpPromoRotator">
+      <a class="rmp-promo-firm-link" href="${escapeHtml(href)}">
+        ${logoHtml}
+        <span>${escapeHtml(deal.name)}</span>
+      </a>
+      <span class="rmp-promo-discount">&middot; ${escapeHtml(formatDealDiscount(deal.discount))}</span>
+      <span class="rmp-promo-sep" aria-hidden="true">|</span>
+      <button type="button" class="rmp-promo-code-btn" data-copy-code="${escapeHtml(deal.code || "RMP")}" title="Click to copy discount code">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#9e95ff" stroke-width="2.2" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+        <span>Code ${escapeHtml(deal.code || "RMP")}</span>
+      </button>
+      ${moreCount > 0 ? `<span class="rmp-promo-sep is-more-sep" aria-hidden="true">|</span><span class="rmp-promo-more">+ ${moreCount} more exclusive deals</span>` : ""}
+      <a class="rmp-promo-cta" href="/offers">See all deals &rarr;</a>
+    </span>
+  `;
+}
+
+function bindCodeCopy(bar) {
+  const btn = bar.querySelector(".rmp-promo-code-btn");
+  if (!btn) return;
+  btn.addEventListener("click", async () => {
+    const code = btn.dataset.copyCode || "RMP";
+    try { await navigator.clipboard.writeText(code); } catch (_) {}
+    btn.classList.add("is-copied");
+    const span = btn.querySelector("span");
+    const orig = span ? span.textContent : `Code ${code}`;
+    if (span) span.textContent = `Copied ${code}!`;
+    setTimeout(() => {
+      btn.classList.remove("is-copied");
+      if (span) span.textContent = orig;
+    }, 1400);
+  });
+}
+
+function startRotation(bar, settings) {
+  if (rotationTimer) { clearInterval(rotationTimer); rotationTimer = null; }
+  if (activeDeals.length <= 1) return;
+  const intervalMs = Math.max(2000, Math.min(10000, (Number(settings.rotationSeconds) || 3.5) * 1000));
+  let paused = false;
+  bar.onmouseenter = () => { paused = true; };
+  bar.onmouseleave = () => { paused = false; };
+  rotationTimer = setInterval(() => {
+    if (paused || bar.hidden || !document.body.contains(bar)) return;
+    const rotator = document.getElementById("rmpPromoRotator");
+    if (!rotator) return;
+    rotator.classList.add("is-switching");
+    setTimeout(() => {
+      dealIndex = (dealIndex + 1) % activeDeals.length;
+      rotator.outerHTML = dealMarkup(activeDeals[dealIndex], activeDeals.length);
+      bindCodeCopy(bar);
+      syncStickyOffsets(bar);
+    }, 220);
+  }, intervalMs);
+}
+
 function render(settings) {
   const data = { ...defaults, ...settings };
   let bar = document.getElementById("rmpTopAnnouncement");
@@ -44,19 +119,24 @@ function render(settings) {
     bar = document.createElement("aside");
     bar.id = "rmpTopAnnouncement";
     bar.className = "rmp-top-announcement";
-    bar.setAttribute("aria-label", "Website announcement");
+    bar.setAttribute("aria-label", "Promotional offers bar");
   }
   bar.hidden = !data.enabled;
   bar.classList.remove("is-closing");
-  bar.innerHTML = `
-    <span>${escapeHtml(data.prefix)} <strong>${escapeHtml(data.highlight)}</strong> ${escapeHtml(data.suffix)}
-      ${data.linkText && data.linkUrl ? `<a class="rmp-announcement-link" href="${escapeHtml(data.linkUrl)}">${escapeHtml(data.linkText)}</a>` : ""}
-    </span>
-    <button class="rmp-announcement-close" type="button" aria-label="Close announcement">×</button>
-  `;
+  const useRotating = data.mode !== "custom" && activeDeals.length > 0;
+  bar.innerHTML = useRotating
+    ? `${dealMarkup(activeDeals[dealIndex % activeDeals.length], activeDeals.length)}<button class="rmp-announcement-close" type="button" aria-label="Close announcement">×</button>`
+    : `
+      <span>${escapeHtml(data.prefix)} <strong>${escapeHtml(data.highlight)}</strong> ${escapeHtml(data.suffix)}
+        ${data.linkText && data.linkUrl ? `<a class="rmp-announcement-link" href="${escapeHtml(data.linkUrl)}">${escapeHtml(data.linkText)}</a>` : ""}
+      </span>
+      <button class="rmp-announcement-close" type="button" aria-label="Close announcement">×</button>
+    `;
   const header = document.querySelector(".rmp-shared-home-header");
   if (header?.parentNode) header.parentNode.insertBefore(bar, header);
   else document.body.prepend(bar);
+  bindCodeCopy(bar);
+  if (useRotating) startRotation(bar, data);
   if ("ResizeObserver" in window) {
     announcementResizeObserver?.disconnect();
     announcementResizeObserver = new ResizeObserver(() => syncStickyOffsets(bar));
@@ -111,18 +191,30 @@ function launchConfetti() {
 }
 
 async function loadSettings() {
+  let remoteSettings = {};
   try {
     const app = getApps()[0] || initializeApp(firebaseConfig);
-    const snapshot = await getDoc(doc(getFirestore(app), "siteSettings", "announcementBar"));
-    if (snapshot.exists()) render(snapshot.data());
+    const [snapshot, offers] = await Promise.all([
+      getDoc(doc(getFirestore(app), "siteSettings", "announcementBar")),
+      getAllOffers().catch(() => [])
+    ]);
+    if (snapshot.exists()) remoteSettings = snapshot.data() || {};
+    if (Array.isArray(offers) && offers.length) {
+      activeDeals = offers.filter((o) => o && o.name && o.active !== false);
+    }
   } catch (_) {
-    // The exported promotion remains visible if remote settings are unavailable.
+    try {
+      const offers = await getAllOffers();
+      if (Array.isArray(offers) && offers.length) activeDeals = offers.filter((o) => o && o.name && o.active !== false);
+    } catch {}
   }
+  render(remoteSettings);
 }
 
 function install() {
+  if (window.__rmpAnnouncementInstalled) return;
+  window.__rmpAnnouncementInstalled = true;
   ensureStyle();
-  render(defaults);
   loadSettings();
 }
 

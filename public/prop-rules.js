@@ -242,6 +242,7 @@ function firmCard(firm) {
         <a class="read-rules" href="/firm-rules?firm=${encodedSlug}">Explore all models <span>→</span></a>
         ${firm.showReviews !== false ? `<a href="/prop-firms/${encodedSlug}/reviews">Reviews</a>` : ""}
         ${firm.showFirmProfile !== false ? `<a href="/prop-firms/${encodedSlug}">Firm profile</a>` : ""}
+        ${firm.showOffers !== false ? `<a href="/offers/${encodedSlug}">Deals</a>` : ""}
       </footer>
     </article>`;
 }

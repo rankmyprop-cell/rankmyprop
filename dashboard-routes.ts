@@ -48,6 +48,7 @@ export const DASHBOARD_ROUTES = [
 ] as const
 
 export const PUBLIC_STATIC_ROUTES = [
+  'announcements',
   'best-indian-prop-firms',
   'best-cfd-prop-firms',
   'best-crypto-prop-firms',

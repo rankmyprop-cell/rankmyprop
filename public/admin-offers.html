@@ -90,6 +90,7 @@
           <div class="field full"><label>Description <small style="color:#9a97aa">(max 240 chars)</small></label><textarea name="description" maxlength="240" placeholder="Apply code RMP at checkout for instant savings." required></textarea></div>
 
           <div class="field"><label>Dedicated Page</label><input name="page" placeholder="fundednextdiscount" /></div>
+          <div class="field"><label>Expiration Date <small style="color:#9a97aa">(optional)</small></label><input name="expiresAt" type="date" /></div>
           <div class="field" style="align-self:end"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="active" checked /> Active</label></div>
           <div class="field" style="align-self:end"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="exclusive" /> Exclusive</label></div>
           <div class="field"><label>SEO Title <small style="color:#9a97aa">(max 70 chars)</small></label><input name="seoTitle" maxlength="70" placeholder="FundedNext Discount Code | Rank My Prop" /></div>
@@ -270,7 +271,8 @@
         seoKeywords: String(data.seoKeywords || "").trim(),
         heading: String(data.heading || "").trim(),
         paragraph: String(data.paragraph || "").trim(),
-        lastUpdatedLabel: String(data.lastUpdatedLabel || "").trim()
+        lastUpdatedLabel: String(data.lastUpdatedLabel || "").trim(),
+        expiresAt: String(data.expiresAt || "").trim()
       };
     }
 

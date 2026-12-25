@@ -77,7 +77,7 @@
 
   function apply(record, source) {
     if (!valid(record)) return;
-    var isMarketFiltered = ctx.pathname === "/listedprop" && Boolean(new URLSearchParams(ctx.search).get("market"));
+    var isMarketFiltered = window.location.pathname === "/listedprop" && Boolean(new URLSearchParams(window.location.search).get("market"));
     if (!isMarketFiltered) {
       if (clean(record.seoTitle) && document.title !== record.seoTitle) document.title = record.seoTitle;
       setMeta('meta[name="description"]', "content", record.seoDescription);

@@ -1,6 +1,7 @@
 import "/global-footer.js";
 import "/site-heading-theme.js";
 import "/funding-offers-banner.js";
+import "/announcement-bar.js";
 import "/push-notifications.js";
 import "/whatsapp-support.js";
 

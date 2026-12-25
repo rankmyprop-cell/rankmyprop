@@ -1,4 +1,4 @@
-﻿import { getFirmsByType } from "./firms-service.js";
+import { getFirmsByType } from "./firms-service.js";
 
 function esc(text = "") {
   return String(text)
@@ -350,6 +350,7 @@ function layout(firm) {
             </div>
           </div>
           <div class="button-row">
+            <a class="chip-btn" href="/offers">See All Deals</a>
             <a class="chip-btn" href="${esc(firm.buyLink || "#")}" target="_blank" rel="noopener">Leave a Review</a>
             <a class="chip-btn primary" href="${esc(toUrl(firm.website))}" target="_blank" rel="noopener">Visit Website</a>
           </div>

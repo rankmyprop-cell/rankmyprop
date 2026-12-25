@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
@@ -62,13 +62,15 @@
         </div>
         <form id="topBarForm" class="form-grid">
           <div class="field"><label>Status</label><select name="enabled"><option value="true">Live</option><option value="false">Hidden</option></select></div>
-          <div class="field"><label>Confetti</label><select name="confettiEnabled"><option value="true">Once per visitor per day</option><option value="false">Disabled</option></select></div>
-          <div class="field full"><label>Opening text</label><input name="prefix" placeholder="Create an account and get" required /></div>
-          <div class="field full"><label>Highlighted text</label><input name="highlight" placeholder="additional 5% OFF + 50 points" required /></div>
-          <div class="field full"><label>Closing text</label><input name="suffix" placeholder="on your next account purchase." required /></div>
-          <div class="field"><label>Link label</label><input name="linkText" placeholder="Login" /></div>
-          <div class="field"><label>Link URL</label><input name="linkUrl" placeholder="/login" /></div>
-          <div class="field"><label>Close button</label><select name="dismissible"><option value="false">Keep visible</option><option value="true">Allow dismissal</option></select></div>
+          <div class="field"><label>Bar Mode</label><select name="mode"><option value="rotating_deals">Rotating Prop Firm Deals (Live)</option><option value="custom">Custom Text Message</option></select></div>
+          <div class="field"><label>Rotation Speed (sec)</label><input name="rotationSeconds" type="number" step="0.5" min="2" max="10" value="3.5" /></div>
+          <div class="field"><label>Confetti</label><select name="confettiEnabled"><option value="false">Disabled</option><option value="true">Once per visitor per day</option></select></div>
+          <div class="field full"><label>Opening text (Custom Mode)</label><input name="prefix" placeholder="Create an account and get" /></div>
+          <div class="field full"><label>Highlighted text (Custom Mode)</label><input name="highlight" placeholder="additional 5% OFF + 50 points" /></div>
+          <div class="field full"><label>Closing text (Custom Mode)</label><input name="suffix" placeholder="on your next account purchase." /></div>
+          <div class="field"><label>Link label (Custom Mode)</label><input name="linkText" placeholder="Login" /></div>
+          <div class="field"><label>Link URL (Custom Mode)</label><input name="linkUrl" placeholder="/login" /></div>
+          <div class="field"><label>Close button</label><select name="dismissible"><option value="true">Allow dismissal</option><option value="false">Keep visible</option></select></div>
           <div class="full top-actions"><button class="btn-primary" type="submit">Save Top Bar</button></div>
         </form>
       </section>
@@ -86,8 +88,12 @@
       <section class="panel">
         <form id="form" class="form-grid">
           <input type="hidden" name="docId" />
-          <div class="field"><label>Tag</label><input name="tag" placeholder="Giveaway" required /></div>
-          <div class="field"><label>Date Label</label><input name="dateLabel" placeholder="This Friday" required /></div>
+          <div class="field"><label>Category</label><select name="category"><option value="Rule Change">Rule Change</option><option value="New Firm">New Firm</option><option value="Discount">Discount</option><option value="Payout Update">Payout Update</option><option value="Platform Update">Platform Update</option><option value="Company Update">Company Update</option><option value="Notice">Notice</option></select></div>
+          <div class="field"><label>Status</label><select name="status"><option value="published">Published</option><option value="draft">Draft</option></select></div>
+          <div class="field"><label>Tag</label><input name="tag" placeholder="Rule Change / Promo" required /></div>
+          <div class="field"><label>Date Label</label><input name="dateLabel" placeholder="Dec 22, 2026" required /></div>
+          <div class="field"><label>Related Prop Firm (optional)</label><input name="firmName" placeholder="e.g. FundedNext" /></div>
+          <div class="field"><label>Featured Image URL (optional)</label><input name="imageUrl" type="url" placeholder="https://..." /></div>
           <div class="field full"><label>Title</label><input name="title" required /></div>
           <div class="field full"><label>Body</label><textarea name="body" required></textarea></div>
           <div class="full top-actions">
@@ -98,11 +104,11 @@
       </section>
 
       <section class="panel">
-        <div class="panel-head"><h3>Published Announcements</h3></div>
+        <div class="panel-head"><h3>Published &amp; Draft Announcements</h3></div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Title</th><th>Tag</th><th>Date Label</th><th>Action</th></tr></thead>
-            <tbody id="tbody"><tr><td colspan="4" class="empty">No announcements.</td></tr></tbody>
+            <thead><tr><th>Title</th><th>Category / Tag</th><th>Firm</th><th>Status</th><th>Date Label</th><th>Action</th></tr></thead>
+            <tbody id="tbody"><tr><td colspan="6" class="empty">No announcements.</td></tr></tbody>
           </table>
         </div>
       </section>
@@ -131,13 +137,15 @@
 
     const topBarDefaults = {
       enabled: true,
+      mode: "rotating_deals",
+      rotationSeconds: 3.5,
       prefix: "Create an account and get",
       highlight: "additional 5% OFF + 50 points",
       suffix: "on your next account purchase.",
       linkText: "Login",
       linkUrl: "/login",
-      confettiEnabled: true,
-      dismissible: false,
+      confettiEnabled: false,
+      dismissible: true,
     };
 
     function fillTopBarForm(value = {}) {
@@ -177,32 +185,50 @@
       snap.forEach((d) => rows.push({ id: d.id, ...d.data() }));
       const data = sortByCreatedDesc(rows);
 
-      tbody.innerHTML = data.length ? data.map((r) => `
+      tbody.innerHTML = data.length ? data.map((r) => {
+        const isDraft = String(r.status || "published").toLowerCase() === "draft";
+        return `
         <tr>
           <td>${r.title || "-"}</td>
-          <td>${r.tag || "-"}</td>
+          <td>${r.category || r.tag || "-"}</td>
+          <td>${r.firmName || "-"}</td>
+          <td><span class="chip" style="color:${isDraft ? "#fbbf24" : "#4ade80"}">${isDraft ? "Draft" : "Published"}</span></td>
           <td>${r.dateLabel || "-"}</td>
           <td>
             <div class="top-actions">
               <button class="btn" data-edit="${r.id}">Edit</button>
+              <button class="btn" data-toggle-status="${r.id}" data-next-status="${isDraft ? "published" : "draft"}">${isDraft ? "Publish" : "Unpublish"}</button>
               <button class="btn-danger" data-del="${r.id}">Delete</button>
             </div>
           </td>
-        </tr>
-      `).join("") : '<tr><td colspan="4" class="empty">No announcements.</td></tr>';
+        </tr>`;
+      }).join("") : '<tr><td colspan="6" class="empty">No announcements.</td></tr>';
 
       tbody.querySelectorAll("[data-edit]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const row = data.find((x) => x.id === btn.dataset.edit);
           if (!row) return;
           form.elements.namedItem("docId").value = row.id;
+          form.elements.namedItem("category").value = row.category || "Notice";
+          form.elements.namedItem("status").value = row.status || "published";
           form.elements.namedItem("tag").value = row.tag || "";
           form.elements.namedItem("dateLabel").value = row.dateLabel || "";
+          form.elements.namedItem("firmName").value = row.firmName || "";
+          form.elements.namedItem("imageUrl").value = row.imageUrl || "";
           form.elements.namedItem("title").value = row.title || "";
           form.elements.namedItem("body").value = row.body || "";
           submitBtn.textContent = "Update Announcement";
           cancelBtn.style.display = "inline-flex";
           form.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      });
+
+      tbody.querySelectorAll("[data-toggle-status]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const nextStatus = btn.dataset.nextStatus;
+          await setDoc(doc(db, "announcements", btn.dataset.toggleStatus), { status: nextStatus, updatedAt: serverTimestamp() }, { merge: true });
+          showNotice(notice, `Announcement ${nextStatus === "published" ? "published" : "unpublished"}.`);
+          await loadList();
         });
       });
 

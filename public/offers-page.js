@@ -127,48 +127,64 @@ function offerCard(offer) {
   const logo = String(offer.logoUrl || offer.logo || "").trim();
   const href = destination(offer);
   const external = /^https?:\/\//i.test(href);
-  const badge = offer.exclusive ? "Exclusive rate" : "Active promotion";
+  const expiryLabel = offer.expiresAt ? `Expires ${offer.expiresAt}` : "Check at checkout";
+  const categoryLabel = String(offer.category || "Forex").trim();
+  const capCategory = categoryLabel.charAt(0).toUpperCase() + categoryLabel.slice(1);
   const description = String(offer.description || `Current ${name} promotional pricing for eligible challenge accounts.`).trim();
   const detailsHref = dedicatedOfferUrl(offer);
   const priority = isPriorityOffer(offer);
+  const discountHeading = formatDiscount(offer.discount).toUpperCase().includes("OFF")
+    ? formatDiscount(offer.discount)
+    : `${formatDiscount(offer.discount)} OFF`;
   const ratingMarkup = rating > 0
-    ? `<span class="stars" aria-label="${rating.toFixed(1)} out of 5">${starText(rating)}</span><strong>${rating.toFixed(1)}</strong><span>${reviews ? `${reviews.toLocaleString()} reviews` : "Rank My Prop rating"}</span>`
-    : `<span class="stars" aria-hidden="true">☆☆☆☆☆</span><span>New listing</span>`;
+    ? `<span class="offer-rating-score">${rating.toFixed(1)}</span><span class="stars" aria-label="${rating.toFixed(1)} out of 5">${starText(rating)}</span><span class="offer-rating-sep">|</span><span>${reviews ? `${reviews.toLocaleString()} reviews` : "Verified rating"}</span>`
+    : `<span class="stars" aria-hidden="true">☆☆☆☆☆</span><span class="offer-rating-sep">|</span><span>New listing</span>`;
 
   return `
     <article class="offer-card${offer.exclusive ? " is-exclusive" : ""}${priority ? " is-priority" : ""}" data-name="${escapeHtml(name)}">
-      <div class="offer-card-top">
-        <div class="offer-identity">
-          <a class="offer-logo" href="${escapeHtml(detailsHref)}" aria-label="View ${escapeHtml(name)} discount page">
-            ${logo ? `<img src="${escapeHtml(logo)}" alt="${escapeHtml(name)} logo" loading="lazy" decoding="async" onerror="this.hidden=true;this.nextElementSibling.hidden=false">` : ""}
-            <span${logo ? " hidden" : ""}>${escapeHtml(initials(name))}</span>
-          </a>
-          <div>
-            <small><i></i>${escapeHtml(badge)}</small>
-            <h3 title="${escapeHtml(name)}"><a class="offer-title-link" href="${escapeHtml(detailsHref)}">${escapeHtml(name)}</a></h3>
-          </div>
-        </div>
-        <div class="offer-discount"><strong>${escapeHtml(formatDiscount(offer.discount))}</strong><span>saving</span></div>
-      </div>
-      <div class="offer-card-body">
-        <div class="offer-rating">${ratingMarkup}</div>
-        <p>${escapeHtml(description)}</p>
-        <div class="offer-code-row">
-          <span>Promo code</span>
-          <code>${escapeHtml(code)}</code>
-          <button class="copy-offer-code" type="button" data-code="${escapeHtml(code)}" aria-label="Copy promo code ${escapeHtml(code)}">
-            <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="6.5" y="6.5" width="9" height="9" rx="1.5"></rect><path d="M4 13.5H3.5A1.5 1.5 0 0 1 2 12V3.5A1.5 1.5 0 0 1 3.5 2H12a1.5 1.5 0 0 1 1.5 1.5V4"></path></svg>
-            Copy
-          </button>
-        </div>
-      </div>
-      <footer class="offer-card-footer">
-        <span>Check eligibility and final price on the firm site.</span>
-        <a class="unlock-offer" href="${escapeHtml(href)}"${external ? ' target="_blank" rel="noopener sponsored"' : ""}>
-          View offer
-          <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 9h10M10 5l4 4-4 4"></path></svg>
+      <div class="offer-card-banner">
+        <span class="offer-banner-pill">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4.5" width="14" height="12.5" rx="2"/><path d="M3 8.5h14M7 2.5v3M13 2.5v3"/></svg>
+          ${escapeHtml(expiryLabel)}
+        </span>
+        <div class="offer-banner-discount">${escapeHtml(discountHeading)}</div>
+        <a class="offer-logo offer-logo-float" href="${escapeHtml(detailsHref)}" aria-label="View ${escapeHtml(name)} discount page">
+          ${logo ? `<img src="${escapeHtml(logo)}" alt="${escapeHtml(name)} logo" loading="lazy" decoding="async" onerror="this.hidden=true;this.nextElementSibling.hidden=false">` : ""}
+          <span${logo ? " hidden" : ""}>${escapeHtml(initials(name))}</span>
         </a>
-      </footer>
+      </div>
+
+      <div class="offer-card-body">
+        <h3 title="${escapeHtml(name)}"><a class="offer-title-link" href="${escapeHtml(detailsHref)}">${escapeHtml(name)}</a></h3>
+        <div class="offer-rating-pill">${ratingMarkup}</div>
+
+        <div class="offer-applies-label">Applies to</div>
+        <p class="offer-applies-text">${escapeHtml(description)}</p>
+
+        <div class="offer-meta-chips">
+          <span class="offer-meta-chip">${escapeHtml(capCategory)}</span>
+          ${offer.exclusive ? `<span class="offer-meta-chip is-exclusive-chip">Exclusive</span>` : ""}
+        </div>
+
+        <a class="offer-details-link" href="${escapeHtml(detailsHref)}">View full firm &amp; offer details</a>
+
+        <button
+          class="offer-claim-btn copy-offer-code"
+          type="button"
+          data-code="${escapeHtml(code)}"
+          data-href="${escapeHtml(href)}"
+          data-external="${external ? "1" : "0"}"
+          aria-label="Copy promo code ${escapeHtml(code)} and claim offer"
+        >
+          <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="6.5" y="6.5" width="9" height="9" rx="1.5"></rect><path d="M4 13.5H3.5A1.5 1.5 0 0 1 2 12V3.5A1.5 1.5 0 0 1 3.5 2H12a1.5 1.5 0 0 1 1.5 1.5V4"></path></svg>
+          <span>Copy</span>
+          <code class="offer-claim-code">${escapeHtml(code)}</code>
+          <span>&amp; claim offer</span>
+          <span class="offer-claim-arrow" aria-hidden="true">&rarr;</span>
+        </button>
+
+        <p class="offer-claim-footnote">We copy the code for you. Paste it at the firm's checkout.</p>
+      </div>
     </article>`;
 }
 
@@ -204,7 +220,15 @@ function bindRenderedCards() {
     }, { once: true });
   });
   grid.querySelectorAll(".copy-offer-code").forEach((button) => {
-    button.addEventListener("click", () => copyCode(button.dataset.code || "RMP", button));
+    button.addEventListener("click", () => {
+      const code = button.dataset.code || "RMP";
+      const href = button.dataset.href || "";
+      const isExternal = button.dataset.external === "1";
+      copyCode(code, button);
+      if (href && href !== "#") {
+        window.open(href, isExternal ? "_blank" : "_self", isExternal ? "noopener,noreferrer" : "");
+      }
+    });
   });
 }
 
@@ -286,9 +310,14 @@ async function copyCode(code, button) {
     field.remove();
   }
   const original = button.innerHTML;
-  button.textContent = "Copied";
-  showToast(`${code} copied — confirm it at checkout`);
-  window.setTimeout(() => { button.innerHTML = original; }, 1500);
+  const codeNode = button.querySelector(".offer-claim-code");
+  if (codeNode) {
+    codeNode.textContent = "Copied!";
+  } else {
+    button.textContent = "Copied";
+  }
+  showToast(`${code} copied — paste it at checkout`);
+  window.setTimeout(() => { button.innerHTML = original; }, 1600);
 }
 
 function updateStructuredData(offers) {

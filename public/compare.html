@@ -75,6 +75,15 @@
           </div>
         </div>
       </header>
+      <div class="compare-slot-cards" id="compareSlotCards" aria-label="Selected prop firms"></div>
+      <div class="compare-section-pills" id="compareSectionFilter" role="tablist" aria-label="Filter comparison sections">
+        <button type="button" class="compare-section-pill is-active" data-section="all">All Checks</button>
+        <button type="button" class="compare-section-pill" data-section="Funding Setup">Funding Setup</button>
+        <button type="button" class="compare-section-pill" data-section="Rule Pressure">Rule Pressure</button>
+        <button type="button" class="compare-section-pill" data-section="Payout & Money Flow">Payout &amp; Money Flow</button>
+        <button type="button" class="compare-section-pill" data-section="Trust Signals">Trust Signals</button>
+        <button type="button" class="compare-section-pill" data-section="Firm Snapshot">Firm Snapshot</button>
+      </div>
       <div class="compare-table-shell">
         <div class="compare-scroll" tabindex="0" aria-label="Scrollable prop firm comparison table">
           <table class="compare-table">
@@ -90,6 +99,14 @@
       <div class="compare-profile-actions" id="compareProfileActions" aria-label="Selected firm profiles"></div>
       <p class="compare-note">A dash means the published firm record does not currently include that value. Always confirm program-specific terms before checkout.</p>
       <div id="comparisonResearchSlot"></div>
+    </section>
+
+    <section class="popular-comparisons" id="popularComparisonsSection" aria-labelledby="popularComparisonsTitle">
+      <div class="popular-comparisons-head">
+        <span class="workspace-kicker">HEAD-TO-HEAD MATCHUPS</span>
+        <h2 id="popularComparisonsTitle">Popular Prop Firm Comparisons</h2>
+      </div>
+      <div class="popular-comparisons-grid" id="popularComparisonsGrid"></div>
     </section>
   </main>
 

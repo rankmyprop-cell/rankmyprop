@@ -3,11 +3,13 @@ import { listCloudflareCollection } from './cloudflareData'
 
 type VideoRow = {
   id: string
+  videoId?: string
   title: string
   description: string
   youtubeUrl: string
   thumbUrl: string
   authorName: string
+  publishedAt?: string
   pageKeys: string[]
   sortOrder: number
   active: boolean
@@ -39,7 +41,6 @@ const CHANNEL_FALLBACK: VideoRow = {
 
 const HOME_SHORTS: VideoRow[] = [
   'https://youtube.com/shorts/bGxkR-0tZDQ?si=_oG9mZk6YaVA99wU',
-  'https://youtube.com/shorts/bGxkR-0tZDQ?si=V9xfS9TS7rZg7vDD',
   'https://youtube.com/shorts/kRxzAmJBxBs?si=cdPb7wvGkizqKSmt',
 ].map((youtubeUrl, index) => ({
   id: `home-short-${index + 1}`,
@@ -109,23 +110,34 @@ async function hydrateVideo(row: VideoRow): Promise<VideoRow> {
   }
 }
 
+function formatVideoDate(raw?: string) {
+  const value = text(raw)
+  if (!value) return ''
+  const ts = Date.parse(value)
+  if (!Number.isFinite(ts)) return ''
+  return new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+}
+
 async function loadLatestChannelVideos(): Promise<VideoRow[]> {
-  const response = await fetch('/api/youtube-latest?format=cards-v2', { cache: 'no-store' })
+  const response = await fetch('/api/youtube-latest?limit=3&format=cards-v2', { cache: 'no-store' })
   if (!response.ok) throw new Error('Latest YouTube videos unavailable')
   const payload = await response.json() as LatestVideosResponse
   return (Array.isArray(payload.videos) ? payload.videos : [])
     .map((video, index) => ({
       id: text(video.id) || `youtube-latest-${index}`,
+      videoId: text(video.videoId) || youtubeId(text(video.youtubeUrl)),
       title: text(video.title),
       description: text(video.description),
       youtubeUrl: text(video.youtubeUrl),
       thumbUrl: text(video.thumbUrl),
       authorName: text(video.authorName) || 'Rank My Prop',
+      publishedAt: text(video.publishedAt),
       pageKeys: ['home'],
       sortOrder: index,
       active: true,
     }))
     .filter((video) => video.youtubeUrl && video.title)
+    .sort((a, b) => Date.parse(b.publishedAt || '') - Date.parse(a.publishedAt || ''))
     .slice(0, 3)
 }
 
@@ -140,32 +152,39 @@ function PlayIcon() {
 export default function VideoShowcase({ pageKey = 'home' }: { pageKey?: string }) {
   const [videos, setVideos] = useState<VideoRow[]>([])
   const [loading, setLoading] = useState(true)
+  const [activeVideo, setActiveVideo] = useState<VideoRow | null>(null)
 
   useEffect(() => {
     let active = true
 
     async function loadVideos() {
       try {
-        const rows: VideoRow[] = []
+        const latest = await loadLatestChannelVideos().catch((error: unknown) => {
+          console.warn('Latest YouTube videos could not be loaded; checking CMS/fallback.', error)
+          return [] as VideoRow[]
+        })
 
-        try {
-          const cmsRows = await listCloudflareCollection<Record<string, unknown> & { id: string }>('propNewsVideos', 100)
-          cmsRows.forEach((data) => {
-            const pages = pageKeysFrom(data)
-            rows.push({
-              id: data.id,
-              title: text(data.title),
-              description: text(data.description ?? data.excerpt),
-              youtubeUrl: text(data.youtubeUrl ?? data.videoUrl ?? data.url),
-              thumbUrl: text(data.thumbUrl ?? data.thumbnailUrl),
-              authorName: text(data.authorName),
-              pageKeys: pages.length ? pages : ['home'],
-              sortOrder: Number(data.sortOrder ?? data.order) || 0,
-              active: data.active !== false,
+        let rows: VideoRow[] = []
+        if (!latest.length) {
+          try {
+            const cmsRows = await listCloudflareCollection<Record<string, unknown> & { id: string }>('propNewsVideos', 100)
+            cmsRows.forEach((data) => {
+              const pages = pageKeysFrom(data)
+              rows.push({
+                id: data.id,
+                title: text(data.title),
+                description: text(data.description ?? data.excerpt),
+                youtubeUrl: text(data.youtubeUrl ?? data.videoUrl ?? data.url),
+                thumbUrl: text(data.thumbUrl ?? data.thumbnailUrl),
+                authorName: text(data.authorName),
+                pageKeys: pages.length ? pages : ['home'],
+                sortOrder: Number(data.sortOrder ?? data.order) || 0,
+                active: data.active !== false,
+              })
             })
-          })
-        } catch (error) {
-          console.warn('CMS videos could not be loaded; using the YouTube feed.', error)
+          } catch (error) {
+            console.warn('CMS videos could not be loaded; using fallback.', error)
+          }
         }
 
         const target = normalizePageKey(pageKey)
@@ -176,11 +195,7 @@ export default function VideoShowcase({ pageKey = 'home' }: { pageKey?: string }
           .slice(0, 3)
 
         const curated = target === 'home' ? HOME_SHORTS : []
-        const latest = visible.length || curated.length ? [] : await loadLatestChannelVideos().catch((error: unknown) => {
-          console.warn('Latest YouTube videos could not be loaded; showing the channel link.', error)
-          return []
-        })
-        const sourceRows = curated.length ? curated : visible.length ? visible : latest.length ? latest : [CHANNEL_FALLBACK]
+        const sourceRows = latest.length ? latest : visible.length ? visible : curated.length ? curated : [CHANNEL_FALLBACK]
         const hydrated = await Promise.all(sourceRows.map(hydrateVideo))
         if (active) setVideos(hydrated)
       } catch (error) {
@@ -192,11 +207,15 @@ export default function VideoShowcase({ pageKey = 'home' }: { pageKey?: string }
     }
 
     void loadVideos()
+    const refreshTimer = window.setInterval(() => { void loadVideos() }, 15 * 60 * 1000)
 
     return () => {
       active = false
+      window.clearInterval(refreshTimer)
     }
   }, [pageKey])
+
+  const activeEmbedId = activeVideo ? (activeVideo.videoId || youtubeId(activeVideo.youtubeUrl)) : ''
 
   return (
     <section className={`video-showcase ${loading ? 'is-loading' : ''}`} aria-labelledby="video-showcase-title">
@@ -216,31 +235,71 @@ export default function VideoShowcase({ pageKey = 'home' }: { pageKey?: string }
           <div className={`video-showcase-grid video-count-${videos.length}`}>
             {videos.map((video, index) => {
               const isShort = video.id.startsWith('home-short-')
+              const vidId = video.videoId || youtubeId(video.youtubeUrl)
+              const pubDate = formatVideoDate(video.publishedAt)
               return (
-                <a
+                <article
                   className={`video-card ${index === 0 ? 'is-featured' : ''}${isShort ? ' is-short' : ''}`}
-                  href={video.youtubeUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
                   key={video.id}
                 >
-                  <div className="video-card-media">
-                    {video.thumbUrl ? <img src={video.thumbUrl} alt="" loading="lazy" /> : <span className="video-card-placeholder" />}
+                  <button
+                    type="button"
+                    className="video-card-media video-card-trigger"
+                    onClick={() => {
+                      if (vidId) setActiveVideo(video)
+                      else window.open(video.youtubeUrl, '_blank', 'noopener,noreferrer')
+                    }}
+                    aria-label={`Play ${video.title}`}
+                  >
+                    {video.thumbUrl ? <img src={video.thumbUrl} alt={video.title} loading="lazy" /> : <span className="video-card-placeholder" />}
                     <span className="video-play"><PlayIcon /></span>
-                    {index === 0 && <span className="video-featured-label">{video.id === CHANNEL_FALLBACK.id ? 'YouTube channel' : isShort ? 'Featured short' : 'Featured breakdown'}</span>}
-                  </div>
+                    {index === 0 && <span className="video-featured-label">{video.id === CHANNEL_FALLBACK.id ? 'YouTube channel' : 'Latest upload'}</span>}
+                  </button>
                   <div className="video-card-copy">
-                    <span>{isShort ? 'YouTube Shorts' : 'YouTube'} <i>•</i> Rank My Prop</span>
+                    <span>YouTube <i>•</i> {pubDate || video.authorName || 'Rank My Prop'}</span>
                     <h3>{video.title}</h3>
                     <p>{video.description}</p>
-                    <strong>{video.id === CHANNEL_FALLBACK.id ? 'Visit channel' : isShort ? 'Watch short' : 'Watch video'}</strong>
+                    <div className="video-card-actions">
+                      <button
+                        type="button"
+                        className="video-watch-btn"
+                        onClick={() => {
+                          if (vidId) setActiveVideo(video)
+                          else window.open(video.youtubeUrl, '_blank', 'noopener,noreferrer')
+                        }}
+                      >
+                        Play video
+                      </button>
+                      <a href={video.youtubeUrl} target="_blank" rel="noopener noreferrer" className="video-ext-link">
+                        YouTube ↗
+                      </a>
+                    </div>
                   </div>
-                </a>
+                </article>
               )
             })}
           </div>
         )}
       </div>
+
+      {activeVideo && activeEmbedId && (
+        <div className="video-modal-backdrop" role="dialog" aria-modal="true" aria-label={activeVideo.title} onClick={() => setActiveVideo(null)}>
+          <div className="video-modal-shell" onClick={(e) => e.stopPropagation()}>
+            <div className="video-modal-head">
+              <strong>{activeVideo.title}</strong>
+              <button type="button" className="video-modal-close" onClick={() => setActiveVideo(null)} aria-label="Close video player">×</button>
+            </div>
+            <div className="video-modal-frame">
+              <iframe
+                src={`https://www.youtube.com/embed/${encodeURIComponent(activeEmbedId)}?autoplay=1&rel=0`}
+                title={activeVideo.title}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   )
 }

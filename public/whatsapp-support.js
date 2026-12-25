@@ -35,18 +35,23 @@ async function mountWhatsAppWidget() {
   css.href = "/whatsapp-support.css";
   document.head.appendChild(css);
 
-  const waDigits = sanitizePhone(config.whatsappNumber || "");
-  const callTel = formatTel(config.callNumber || config.whatsappNumber || "");
-  const message = String(config.defaultMessage || "Hi RankMyProp team, I need help with a prop firm.").trim();
+  const DEFAULT_SUPPORT_WHATSAPP = "919241566272";
+  const envNumber = String(window.__RMP_RUNTIME_ENV?.VITE_WHATSAPP_SUPPORT_NUMBER || window.__RMP_RUNTIME_ENV?.WHATSAPP_SUPPORT_NUMBER || "").trim();
+  const waDigits = sanitizePhone(config.whatsappNumber || envNumber || DEFAULT_SUPPORT_WHATSAPP);
+  const callTel = formatTel(config.callNumber || config.whatsappNumber || envNumber || `+${DEFAULT_SUPPORT_WHATSAPP}`);
+  const message = String(config.defaultMessage || "Hello RankMyProp Support Team, I need assistance regarding your platform.").trim();
   const title = String(config.title || "Need Quick Help?").trim();
   const subtitle = String(config.subtitle || "Chat with RankMyProp support on WhatsApp or call our support desk.").trim();
 
-  const actionsHtml = waDigits || callTel
+  const actionsHtml = waDigits
     ? `<div class="rmp-wa-actions">
-        ${waDigits ? `<a class="rmp-wa-action rmp-wa-chat" href="https://wa.me/${waDigits}?text=${encodeURIComponent(message)}" target="_blank" rel="noopener noreferrer">WhatsApp Chat</a>` : ""}
+        <a class="rmp-wa-action rmp-wa-chat" href="https://wa.me/${waDigits}?text=${encodeURIComponent(message)}" target="_blank" rel="noopener noreferrer">Open Support Desk (WhatsApp)</a>
         ${callTel ? `<a class="rmp-wa-action rmp-wa-call" href="tel:${callTel}">Call Support</a>` : ""}
       </div>`
-    : `<div class="rmp-wa-unconfigured">Support number has not been configured yet. <a href="/support-desk" style="color:#6df0a8;text-decoration:underline;">Open Support Desk</a></div>`;
+    : `<div class="rmp-wa-actions">
+        <a class="rmp-wa-action rmp-wa-call" href="/support-desk">Open Support Desk</a>
+        <div class="rmp-wa-unconfigured">WhatsApp number not configured yet. Set it in Admin Panel &rarr; Website Popup or <code>WHATSAPP_SUPPORT_NUMBER</code>.</div>
+      </div>`;
 
   const root = document.createElement("div");
   root.id = "rmpWaRoot";

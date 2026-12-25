@@ -1,11 +1,16 @@
 import { getFirmsByType, slugify } from "./firms-service.js";
+import { getAllOffers } from "./offers-service.js";
 
 const SLOT_COUNT = 4;
 const state = {
   firms: [],
+  offersBySlug: new Map(),
   selected: Array(SLOT_COUNT).fill(""),
+  selectedProgram: Array(SLOT_COUNT).fill(0),
+  pickerSlot: null,
   activeSlots: 2,
   defaults: [],
+  activeSection: "all",
 };
 
 const tableHead = document.getElementById("compareTableHead");
@@ -23,13 +28,20 @@ const compareLead = document.getElementById("compareLead");
 const compareHero = document.querySelector(".compare-hero");
 const profileActions = document.getElementById("compareProfileActions");
 
+function selectedProgramFor(firm = {}, slotIdx = 0) {
+  const programs = Array.isArray(firm?.evaluationPrograms) ? firm.evaluationPrograms : [];
+  if (!programs.length) return {};
+  const idx = Math.max(0, Math.min(programs.length - 1, Number(state.selectedProgram[slotIdx]) || 0));
+  return programs[idx] || programs[0] || {};
+}
+
 const sections = [
   {
     title: "Funding Setup",
     rows: [
-      { label: "Challenge Cost", hint: "lowest visible entry", value: (firm) => firstValue(firm, [["cardMetrics", "startingPrice"], ["evaluationPrograms", 0, "price"]], pair(firm.keyMetrics, ["starting price", "price", "challenge fee", "fee"])) },
-      { label: "Account Range", hint: "available capital sizes", value: (firm) => firstValue(firm, [["evaluationPrograms", 0, "accountSize"], ["evaluationPrograms", 0, "allocation"]], pair(firm.keyMetrics, ["account size", "allocation", "max allocation"])) },
-      { label: "Profit Share", hint: "trader payout split", value: (firm) => firstValue(firm, [["evaluationPrograms", 0, "profitSplit"]], pair(firm.keyMetrics, ["profit split"]), pair(firm.tradingConditions, ["profit split"])) },
+      { label: "Challenge Cost", hint: "selected program entry", value: (firm, idx) => { const p = selectedProgramFor(firm, idx); return clean(p.price || p.startingPrice || p.challengeFee) || firstValue(firm, [["cardMetrics", "startingPrice"], ["evaluationPrograms", 0, "price"]], pair(firm.keyMetrics, ["starting price", "price", "challenge fee", "fee"])); } },
+      { label: "Account Range", hint: "available capital sizes", value: (firm, idx) => { const p = selectedProgramFor(firm, idx); return clean(p.accountSize || p.allocation) || firstValue(firm, [["evaluationPrograms", 0, "accountSize"], ["evaluationPrograms", 0, "allocation"]], pair(firm.keyMetrics, ["account size", "allocation", "max allocation"])); } },
+      { label: "Profit Share", hint: "trader payout split", value: (firm, idx) => { const p = selectedProgramFor(firm, idx); return clean(p.profitSplit || p.split) || firstValue(firm, [["evaluationPrograms", 0, "profitSplit"]], pair(firm.keyMetrics, ["profit split"]), pair(firm.tradingConditions, ["profit split"])); } },
       { label: "Growth Ceiling", hint: "maximum capital potential", value: (firm) => firstValue(firm, [["maxFundingLimit"]], pair(firm.keyMetrics, ["max funding", "max allocation", "allocation"]), pair(firm.stats, ["max funding", "allocation"])) },
       { label: "Program Types", hint: "evaluation models", value: programTypes },
       { label: "Market Coverage", hint: "tradable markets", value: (firm) => listValue(firm.markets || firm.tags) },
@@ -38,9 +50,9 @@ const sections = [
   {
     title: "Rule Pressure",
     rows: [
-      { label: "Daily Loss Guard", hint: "daily risk limit", value: (firm) => firstValue(firm, [["dailyDrawdown"]], pair(firm.tradingConditions, ["daily drawdown", "daily loss"]), pair(firm.keyMetrics, ["daily drawdown"])) },
-      { label: "Overall Loss Guard", hint: "maximum account loss", value: (firm) => firstValue(firm, [["maxDrawdown"]], pair(firm.tradingConditions, ["max drawdown", "overall drawdown", "maximum drawdown"]), pair(firm.keyMetrics, ["max drawdown"])) },
-      { label: "Profit Goal", hint: "target required to pass", value: (firm) => firstValue(firm, [["evaluationPrograms", 0, "profitTarget"]], pair(firm.tradingConditions, ["profit target", "target"])) },
+      { label: "Daily Loss Guard", hint: "daily risk limit", value: (firm, idx) => { const p = selectedProgramFor(firm, idx); return clean(p.dailyLoss) || firstValue(firm, [["dailyDrawdown"]], pair(firm.tradingConditions, ["daily drawdown", "daily loss"]), pair(firm.keyMetrics, ["daily drawdown"])); } },
+      { label: "Overall Loss Guard", hint: "maximum account loss", value: (firm, idx) => { const p = selectedProgramFor(firm, idx); return clean(p.maxDrawdown) || firstValue(firm, [["maxDrawdown"]], pair(firm.tradingConditions, ["max drawdown", "overall drawdown", "maximum drawdown"]), pair(firm.keyMetrics, ["max drawdown"])); } },
+      { label: "Profit Goal", hint: "target required to pass", value: (firm, idx) => { const p = selectedProgramFor(firm, idx); return clean(p.profitTarget || p.target || p.phase1) || firstValue(firm, [["evaluationPrograms", 0, "profitTarget"]], pair(firm.tradingConditions, ["profit target", "target"])); } },
       { label: "Minimum Trading Time", hint: "days before review", value: (firm) => firstValue(firm, [["cardMetrics", "minTradingDays"]], pair(firm.tradingConditions, ["minimum trading", "min trading"])) },
       { label: "News Trading", hint: "event rule stance", value: (firm) => firstValue(firm, [["cardMetrics", "newsTrading"]], pair(firm.tradingConditions, ["news trading", "news"])) },
       { label: "EA / Automation", hint: "bot policy", value: (firm) => firstValue(firm, [["cardMetrics", "eaAllowed"]], pair(firm.tradingConditions, ["ea", "bot", "automation"])) },
@@ -93,7 +105,10 @@ function escapeHtml(value = "") {
 }
 
 function clean(value = "") {
-  return String(value ?? "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+  if (value && typeof value === "object") return "";
+  const str = String(value ?? "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+  if (!str || str === "{}" || str === "[]" || str === "[object Object]") return "";
+  return str;
 }
 
 function getPath(object, path = []) {
@@ -249,8 +264,15 @@ function renderPickerList(query = "") {
     : `<p class="picker-empty">No available firm matched that search.</p>`;
   pickerList.querySelectorAll("[data-firm-choice]").forEach((button) => {
     button.addEventListener("click", () => {
-      state.selected[state.activeSlots] = button.dataset.firmChoice;
-      state.activeSlots += 1;
+      if (state.pickerSlot !== null && Number.isInteger(state.pickerSlot)) {
+        state.selected[state.pickerSlot] = button.dataset.firmChoice;
+        state.selectedProgram[state.pickerSlot] = 0;
+        state.pickerSlot = null;
+      } else {
+        state.selected[state.activeSlots] = button.dataset.firmChoice;
+        state.selectedProgram[state.activeSlots] = 0;
+        state.activeSlots += 1;
+      }
       pickerDialog.close();
       render();
       updateUrl();
@@ -259,13 +281,42 @@ function renderPickerList(query = "") {
   bindLogoFallbacks(pickerList);
 }
 
+function parseMetricNumber(val = "") {
+  const s = String(val || "").replace(/,/g, "");
+  const m = s.match(/(\d+(?:\.\d+)?)/);
+  if (!m) return null;
+  let num = Number(m[1]);
+  if (/k\b/i.test(s)) num *= 1000;
+  if (/m\b/i.test(s)) num *= 1000000;
+  return Number.isFinite(num) ? num : null;
+}
+
+function bestValueDirection(label = "") {
+  if (label === "Challenge Cost") return "min";
+  if (["Profit Share", "Growth Ceiling", "Rank My Prop Rating", "Trader Review Count"].includes(label)) return "max";
+  return "";
+}
+
+function offerForFirm(firm = {}) {
+  const keys = [firm.slug, firm.id, firm.name].map((v) => slugify(v)).filter(Boolean);
+  for (const k of keys) {
+    if (state.offersBySlug.has(k)) return state.offersBySlug.get(k);
+  }
+  return null;
+}
+
 function renderTableHead() {
   const firms = selectedFirms();
   colgroup.innerHTML = `<col class="metric-width">${firms.map(() => `<col class="firm-width">`).join("")}`;
   tableHead.innerHTML = `
     <tr>
       <th class="metric-column"><div class="metric-head"><small>Comparison table</small><strong>What to compare</strong></div></th>
-      ${firms.map((firm, index) => `
+      ${firms.map((firm, index) => {
+        const offer = firm ? offerForFirm(firm) : null;
+        const dealHtml = offer
+          ? `<button type="button" class="compare-deal-pill" data-copy-deal="${escapeHtml(offer.code || "RMP")}" title="Click to copy code">${escapeHtml(offer.discount || "Offer")} · Code ${escapeHtml(offer.code || "RMP")}</button>`
+          : "";
+        return `
         <th>
           <div class="firm-column-head">
             <div class="firm-column-top">
@@ -273,16 +324,25 @@ function renderTableHead() {
               ${index >= 2 ? `<button type="button" data-remove-slot="${index}" aria-label="Remove ${escapeHtml(firm.name)}">Remove</button>` : ""}
             </div>
             <div class="firm-table-head">${firmLogo(firm, "firm-head-logo")}<div><strong>${escapeHtml(firm.name)}</strong><span>${escapeHtml(firmMeta(firm) || `Firm ${index + 1}`)}</span></div></div>
+            ${dealHtml}
             <label class="table-firm-select">
               <span class="sr-only">Change firm ${index + 1}</span>
               <select data-table-slot="${index}" data-slot="${index}">${optionsMarkup(firm.slug || firm.id)}</select>
               <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m6 8 4 4 4-4"></path></svg>
             </label>
           </div>
-        </th>`).join("")}
+        </th>`;
+      }).join("")}
     </tr>`;
   bindLogoFallbacks(tableHead);
   bindTableHeadControls();
+  tableHead.querySelectorAll("[data-copy-deal]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const code = btn.dataset.copyDeal || "RMP";
+      try { await navigator.clipboard.writeText(code); } catch (_) {}
+      showToast(`Code ${code} copied!`);
+    });
+  });
 }
 
 function renderTableBody() {
@@ -292,18 +352,36 @@ function renderTableBody() {
     return;
   }
 
-  tableBody.innerHTML = sections.map((section) => {
+  const visibleSections = state.activeSection === "all"
+    ? sections
+    : sections.filter((s) => s.title === state.activeSection);
+
+  tableBody.innerHTML = visibleSections.map((section) => {
     const rows = section.rows.map((row) => {
-      const cells = firms.map((firm) => {
+      const rawValues = firms.map((firm, idx) => (firm ? clean(row.value(firm, idx)) : ""));
+      const dir = bestValueDirection(row.label);
+      let bestVal = null;
+      if (dir && rawValues.filter(Boolean).length >= 2) {
+        const nums = rawValues.map(parseMetricNumber).filter((n) => n !== null);
+        if (nums.length >= 2) {
+          const minN = Math.min(...nums);
+          const maxN = Math.max(...nums);
+          if (minN !== maxN) bestVal = dir === "min" ? minN : maxN;
+        }
+      }
+      const cells = firms.map((firm, idx) => {
         if (!firm) return `<td class="comparison-value"><span class="muted">—</span></td>`;
-        const raw = clean(row.value(firm));
+        const raw = rawValues[idx];
         const value = raw || "—";
+        const num = raw ? parseMetricNumber(raw) : null;
+        const isBest = bestVal !== null && num === bestVal;
         const forcedTone = typeof row.tone === "function" ? row.tone(firm) : "";
         const tone = raw ? toneClass(raw, forcedTone) : "muted";
         const valueMarkup = row.decorate && raw
           ? `<span class="rating-pill">${escapeHtml(value)}</span>`
           : `<span class="${tone}">${escapeHtml(value)}</span>`;
-        return `<td class="comparison-value">${valueMarkup}</td>`;
+        const bestTag = isBest ? `<span class="best-badge">Best</span>` : "";
+        return `<td class="comparison-value${isBest ? " is-best-value" : ""}">${valueMarkup}${bestTag}</td>`;
       }).join("");
       return `<tr><th class="metric-column metric-label">${escapeHtml(row.label)}<small>${escapeHtml(row.hint)}</small></th>${cells}</tr>`;
     }).join("");
@@ -327,6 +405,102 @@ function renderProfileActions() {
   profileActions.hidden = firms.length === 0;
 }
 
+function renderSlotCards() {
+  const host = document.getElementById("compareSlotCards");
+  if (!host) return;
+  const firms = selectedFirms();
+  host.style.setProperty("--slot-cols", String(Math.max(2, firms.length)));
+  host.innerHTML = firms.map((firm, index) => {
+    if (!firm) {
+      return `
+        <div class="compare-slot-card is-empty">
+          <button type="button" class="slot-change-btn" data-open-picker-slot="${index}">+ Select Prop Firm</button>
+        </div>`;
+    }
+    const offer = offerForFirm(firm);
+    const programs = Array.isArray(firm.evaluationPrograms) ? firm.evaluationPrograms : [];
+    const activeProgIdx = Math.max(0, Math.min(Math.max(0, programs.length - 1), Number(state.selectedProgram[index]) || 0));
+    const progOptions = programs.length
+      ? programs.map((p, i) => `<option value="${i}"${i === activeProgIdx ? " selected" : ""}>${escapeHtml(clean(p?.program || p?.name || p?.type || p?.title) || `Model ${i + 1}`)}</option>`).join("")
+      : `<option value="0">Standard Account</option>`;
+    return `
+      <article class="compare-slot-card">
+        <div class="slot-card-top">
+          <span class="slot-badge">Firm ${index + 1}</span>
+          ${index >= 2 ? `<button type="button" class="slot-remove-btn" data-slot-remove="${index}">Remove</button>` : `<button type="button" class="slot-change-link" data-open-picker-slot="${index}">Change</button>`}
+        </div>
+        <div class="slot-card-brand">
+          ${firmLogo(firm, "firm-head-logo")}
+          <div>
+            <h3>${escapeHtml(firm.name)}</h3>
+            <span>${escapeHtml(firmMeta(firm) || "Prop Firm")}</span>
+          </div>
+        </div>
+        ${offer ? `<button type="button" class="compare-deal-pill" data-slot-copy="${escapeHtml(offer.code || "RMP")}">${escapeHtml(offer.discount || "Offer")} · Code ${escapeHtml(offer.code || "RMP")}</button>` : `<a class="slot-deals-link" href="/offers">View active offers →</a>`}
+        <label class="slot-program-label">
+          <span>Account Model</span>
+          <select class="slot-program-select" data-slot-program="${index}">${progOptions}</select>
+        </label>
+      </article>`;
+  }).join("");
+
+  bindLogoFallbacks(host);
+  host.querySelectorAll("[data-open-picker-slot]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.pickerSlot = Number(btn.dataset.openPickerSlot || 0);
+      pickerSearch.value = "";
+      renderPickerList();
+      pickerDialog.showModal();
+      window.requestAnimationFrame(() => pickerSearch.focus());
+    });
+  });
+  host.querySelectorAll("[data-slot-remove]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.dataset.slotRemove);
+      state.selected.splice(idx, 1);
+      state.selected.push("");
+      state.selectedProgram.splice(idx, 1);
+      state.selectedProgram.push(0);
+      state.activeSlots = Math.max(2, state.activeSlots - 1);
+      render();
+      updateUrl();
+    });
+  });
+  host.querySelectorAll("[data-slot-program]").forEach((sel) => {
+    sel.addEventListener("change", () => {
+      const idx = Number(sel.dataset.slotProgram);
+      state.selectedProgram[idx] = Number(sel.value || 0);
+      renderTableBody();
+    });
+  });
+  host.querySelectorAll("[data-slot-copy]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const code = btn.dataset.slotCopy || "RMP";
+      try { await navigator.clipboard.writeText(code); } catch (_) {}
+      showToast(`Code ${code} copied!`);
+    });
+  });
+}
+
+function renderPopularComparisons() {
+  const grid = document.getElementById("popularComparisonsGrid");
+  if (!grid || state.firms.length < 2) return;
+  const top = state.firms.slice(0, 6);
+  const pairs = [];
+  for (let i = 0; i < top.length - 1 && pairs.length < 6; i += 1) {
+    pairs.push([top[i], top[i + 1]]);
+  }
+  if (top.length >= 4 && pairs.length < 6) pairs.push([top[0], top[2]], [top[1], top[3]]);
+  grid.innerHTML = pairs.slice(0, 6).map(([a, b]) => {
+    const slugs = [a.slug, b.slug].sort();
+    return `
+      <a class="popular-comp-card" href="/compare/${encodeURIComponent(slugs[0])}-vs-${encodeURIComponent(slugs[1])}">
+        <span class="popular-comp-firms">${escapeHtml(a.name)} <em>vs</em> ${escapeHtml(b.name)}</span>
+        <span class="popular-comp-cta">Compare →</span>
+      </a>`;
+  }).join("");
+}
+
 function render() {
   const visibleFirms = selectedFirms().length;
   compareTable.style.setProperty("--visible-firms", String(Math.max(visibleFirms, 1)));
@@ -334,9 +508,11 @@ function render() {
   activeFirmCount.textContent = String(visibleFirms);
   addFirmButton.hidden = state.activeSlots === SLOT_COUNT;
   addFirmButton.lastChild.textContent = state.activeSlots === 2 ? " Add third firm" : " Add fourth firm";
+  renderSlotCards();
   renderTableHead();
   renderTableBody();
   renderProfileActions();
+  renderPopularComparisons();
 }
 
 function validUrlSelection() {
@@ -488,6 +664,7 @@ document.getElementById("clearComparison").addEventListener("click", () => {
 
 addFirmButton.addEventListener("click", () => {
   if (state.activeSlots >= SLOT_COUNT) return;
+  state.pickerSlot = null;
   pickerSearch.value = "";
   renderPickerList();
   pickerDialog.showModal();
@@ -521,10 +698,26 @@ document.getElementById("shareComparison").addEventListener("click", async () =>
 
 async function init() {
   try {
-    const firms = await getFirmsByType("listed");
+    const [firms, offers] = await Promise.all([
+      getFirmsByType("listed"),
+      getAllOffers().catch(() => [])
+    ]);
+    state.offersBySlug = new Map();
+    (Array.isArray(offers) ? offers : []).forEach((offer) => {
+      [offer.slug, offer.firmId, offer.name].map((v) => slugify(v)).filter(Boolean).forEach((k) => {
+        if (!state.offersBySlug.has(k)) state.offersBySlug.set(k, offer);
+      });
+    });
     state.firms = firms
       .filter((firm) => firm?.name)
       .map((firm) => ({ ...firm, slug: String(firm.slug || firm.id || slugify(firm.name)) }));
+    document.getElementById("compareSectionFilter")?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-section]");
+      if (!btn) return;
+      state.activeSection = btn.dataset.section || "all";
+      document.querySelectorAll(".compare-section-pill").forEach((p) => p.classList.toggle("is-active", p === btn));
+      renderTableBody();
+    });
     const requested = validUrlSelection();
     const defaultSelection = state.firms.slice(0, 2).map((firm) => String(firm.slug || firm.id));
     state.defaults = defaultSelection;
