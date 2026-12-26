@@ -1082,7 +1082,7 @@ async function main() {
   }
 
   addContentDirectories(indexableContentPosts)
-  addComparisonDirectory(comparisons.filter((comparison) => comparison.indexable))
+  // Comparison directory omitted intentionally to keep Compare page clean below the comparison tool.
   addStaticResourceDirectory()
 
   for (let index = 1; index <= 30; index += 1) {

@@ -29,17 +29,28 @@
   transition: opacity .26s ease, transform .26s ease;
 }
 
-.rmp-promo-rotator.is-switching {
-  opacity: 0;
-  transform: translateY(-4px);
+.rmp-promo-rotator.is-entering {
+  animation: rmp-promo-enter .32s cubic-bezier(.22,1,.36,1) both;
 }
 
-.rmp-promo-firm-link {
+@keyframes rmp-promo-enter {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.rmp-promo-rotator.is-switching {
+  opacity: 0;
+  transform: translateY(-5px);
+}
+
+.rmp-top-announcement .rmp-promo-firm-link,
+.rmp-top-announcement .rmp-promo-firm-link:hover,
+.rmp-top-announcement .rmp-promo-firm-link:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   color: #ffffff;
-  text-decoration: none;
+  text-decoration: none !important;
   font-weight: 700;
 }
 

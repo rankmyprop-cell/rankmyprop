@@ -52,7 +52,9 @@ function dashboardRoutes(): Plugin {
     }
     const detailMatch = url.pathname.match(/^\/(?:prop-firms|firms)\/([^/]+)(?:\/(overview|challenges|rules|reviews|spreads|announcements))?\/?$/)
     if (detailMatch) {
-      url.searchParams.set('slug', detailMatch[1])
+      const rawSlug = detailMatch[1].toLowerCase()
+      const normalizedSlug = rawSlug === 'blueguardian' ? 'blue-guardian' : rawSlug === 'fundednext-firm' ? 'fundednext' : detailMatch[1]
+      url.searchParams.set('slug', normalizedSlug)
       if (detailMatch[2] === 'reviews') {
         req.url = `/firm-reviews.html?${url.searchParams.toString()}`
       } else {

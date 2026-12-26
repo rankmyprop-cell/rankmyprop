@@ -178,16 +178,23 @@ function offerCard(offer = {}) {
   const name = compact(offer.name) || 'Prop firm'
   const slug = slugify(offer.slug || offer.firmId || name)
   const logo = compact(offer.logoUrl || offer.logo)
+  const logoSrc = logo ? (/^(?:https?:\/\/|data:|\/)/i.test(logo) ? logo : `/${logo.replace(/^\.\//, '')}`) : ''
   const code = compact(offer.code) || 'RMP'
   const discount = compact(offer.discount) || 'Offer'
+  const discountHeading = /^\d+(?:\.\d+)?$/.test(discount)
+    ? `${discount}% OFF`
+    : (discount.toUpperCase().includes('OFF') ? discount : `${discount} OFF`)
   const rating = Math.max(0, Math.min(5, Number(offer.rating) || 0))
   const reviews = Math.max(0, Math.round(Number(offer.reviews) || 0))
   const href = compact(offer.affiliateLink || offer.link || offer.buyLink || offer.website) || '#'
+  const detailsHref = slug ? `/offers/${encodeURIComponent(slug)}` : '/offers'
   const initials = name.split(/\s+/).map((word) => word[0]).join('').slice(0, 3).toUpperCase()
+  const ratingHtml = rating > 0
+    ? `<span class="offer-rating-score">${rating.toFixed(1)}</span><span class="stars" aria-label="${rating.toFixed(1)} out of 5">${stars(rating)}</span><span class="offer-rating-sep">|</span><span>${reviews ? `${reviews.toLocaleString('en-US')} reviews` : 'Verified rating'}</span>`
+    : `<span class="stars" aria-hidden="true">☆☆☆☆☆</span><span class="offer-rating-sep">|</span><span>New listing</span>`
   return `<article class="offer-card rmp-server-offer-card" data-name="${escapeHtml(name)}">
-    <div class="offer-card-top"><div class="offer-identity"><a class="offer-logo" href="/offers/${encodeURIComponent(slug)}" aria-label="View ${escapeHtml(name)} discount page">${logo ? `<img src="${escapeHtml(/^(?:https?:\/\/|data:|\/)/i.test(logo) ? logo : `/${logo.replace(/^\.\//, '')}`)}" alt="${escapeHtml(name)} logo" loading="lazy" decoding="async">` : `<span>${escapeHtml(initials)}</span>`}</a><div><small><i></i>Active promotion</small><h3><a class="offer-title-link" href="/offers/${encodeURIComponent(slug)}">${escapeHtml(name)}</a></h3></div></div><div class="offer-discount"><strong>${escapeHtml(/^\d+(?:\.\d+)?$/.test(discount) ? `${discount}%` : discount)}</strong><span>saving</span></div></div>
-    <div class="offer-card-body"><div class="offer-rating"><span class="stars" aria-label="${rating.toFixed(1)} out of 5">${stars(rating)}</span>${rating ? `<strong>${rating.toFixed(1)}</strong><span>${reviews ? `${reviews} reviews` : 'Rank My Prop rating'}</span>` : '<span>New listing</span>'}</div><p>${escapeHtml(compact(offer.description) || `Current ${name} promotional pricing for eligible challenge accounts.`)}</p><div class="offer-code-row"><span>Promo code</span><code>${escapeHtml(code)}</code><button class="copy-offer-code" type="button" data-code="${escapeHtml(code)}">Copy</button></div></div>
-    <footer class="offer-card-footer"><span>Check eligibility and final price on the firm site.</span><a class="unlock-offer" href="${escapeHtml(href)}">View offer</a></footer>
+    <div class="offer-card-banner"><span class="offer-banner-pill">${escapeHtml(offer.expiresAt ? `Expires ${offer.expiresAt}` : 'Check at checkout')}</span><div class="offer-banner-discount">${escapeHtml(discountHeading)}</div><a class="offer-logo offer-logo-float" href="${escapeHtml(detailsHref)}" aria-label="View ${escapeHtml(name)} discount page">${logoSrc ? `<img src="${escapeHtml(logoSrc)}" alt="${escapeHtml(name)} logo" loading="lazy" decoding="async">` : `<span>${escapeHtml(initials)}</span>`}</a></div>
+    <div class="offer-card-body"><h3><a class="offer-title-link" href="${escapeHtml(detailsHref)}">${escapeHtml(name)}</a></h3><div class="offer-rating-pill">${ratingHtml}</div><div class="offer-applies-label">Applies to</div><p class="offer-applies-text">${escapeHtml(compact(offer.description) || `Current ${name} promotional pricing for eligible challenge accounts.`)}</p><a class="offer-details-link" href="${escapeHtml(detailsHref)}">View full firm &amp; offer details</a><div class="offer-actions-row"><button class="offer-code-copy-btn copy-offer-code" type="button" data-code="${escapeHtml(code)}"><code class="offer-claim-code">${escapeHtml(code)}</code></button><a class="offer-claim-btn" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer"><span>Claim Offer</span><span class="offer-claim-arrow" aria-hidden="true">&rarr;</span></a></div><p class="offer-claim-footnote">Click code to copy, then click Claim Offer to apply at checkout.</p></div>
   </article>`
 }
 

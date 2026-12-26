@@ -860,26 +860,75 @@ a { color: inherit; }
   text-decoration: underline;
 }
 
-.offer-claim-btn {
-  display: flex;
+.offer-actions-row {
+  display: grid;
+  grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+  gap: 8px;
+  width: 100%;
+}
+
+.offer-code-copy-btn {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px dashed rgba(158, 149, 255, .48);
+  border-radius: 999px;
+  background: rgba(122, 116, 255, .14);
+  color: #f3f1ff !important;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .16s ease, border-color .16s ease, transform .16s ease;
+}
+
+.offer-code-copy-btn:hover {
+  background: rgba(122, 116, 255, .26);
+  border-color: rgba(182, 174, 255, .8);
+  transform: translateY(-1px);
+}
+
+.offer-code-copy-btn.is-copied {
+  border-color: rgba(74, 222, 128, .7);
+  background: rgba(16, 185, 129, .2);
+  color: #86efac !important;
+}
+
+.offer-code-copy-btn svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  flex-shrink: 0;
+}
+
+.offer-claim-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   width: 100%;
   min-height: 44px;
   padding: 8px 14px;
-  border: 0;
+  border: 1px solid rgba(255, 255, 255, .14);
   border-radius: 999px;
   background: #f4f5f9;
-  color: #0e1018;
+  color: #0e1018 !important;
   font-size: 13.5px;
   font-weight: 700;
+  text-decoration: none !important;
   cursor: pointer;
-  transition: transform .16s ease, background .16s ease;
+  transition: transform .16s ease, background .16s ease, color .16s ease, box-shadow .16s ease;
 }
 
-.offer-claim-btn:hover {
-  background: #ffffff;
+.offer-claim-btn:hover,
+.offer-claim-btn:focus-visible {
+  background: #ffffff !important;
+  color: #0e1018 !important;
+  box-shadow: 0 8px 20px rgba(255, 255, 255, .14);
   transform: translateY(-1px);
 }
 
@@ -893,14 +942,14 @@ a { color: inherit; }
 }
 
 .offer-claim-code {
-  padding: 2px 8px;
-  border: 1px dashed rgba(14, 16, 24, .35);
-  border-radius: 6px;
-  background: rgba(14, 16, 24, .06);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
   font-family: inherit;
   font-size: 12.5px;
   font-weight: 800;
-  letter-spacing: .03em;
+  letter-spacing: .04em;
 }
 
 .offer-claim-footnote {

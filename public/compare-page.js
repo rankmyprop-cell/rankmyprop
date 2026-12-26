@@ -640,8 +640,17 @@ function updatePageContext(pathname) {
 function updateUrl() {
   const url = new URL(window.location.href);
   const selected = state.selected.slice(0, state.activeSlots).filter(Boolean);
-  url.pathname = selected.length >= 2 ? `/compare/${selected.join("-vs-")}` : "/compare";
-  url.searchParams.delete("firms");
+  if (selected.length === 2) {
+    const canonicalPair = [...selected].sort((a, b) => a.localeCompare(b));
+    url.pathname = `/compare/${canonicalPair.join("-vs-")}`;
+    url.searchParams.delete("firms");
+  } else if (selected.length >= 3) {
+    url.pathname = "/compare";
+    url.searchParams.set("firms", selected.join(","));
+  } else {
+    url.pathname = "/compare";
+    url.searchParams.delete("firms");
+  }
   url.searchParams.delete("comparison");
   window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
   updatePageContext(url.pathname);

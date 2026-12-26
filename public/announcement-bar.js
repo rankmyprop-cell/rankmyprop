@@ -51,16 +51,49 @@ function formatDealDiscount(val = "") {
   return clean;
 }
 
+function formatBrandName(raw = "") {
+  const clean = String(raw || "").trim();
+  if (!clean) return "Featured Prop Firm";
+  const overrides = {
+    fxify: "FXIFY",
+    ftmo: "FTMO",
+    e8: "E8 Markets",
+    "e8 markets": "E8 Markets",
+    "qt funded": "QT Funded",
+    "fx2 funding": "Fx2 Funding",
+    aquafunded: "AquaFunded",
+    "aqua funded": "AquaFunded",
+    "finotive funding": "Finotive Funding",
+    "finotify funding": "Finotive Funding",
+    "blue guardian": "Blue Guardian",
+    "my funded props": "My Funded Props",
+    myfundedprops: "My Funded Props",
+    "fundednext": "FundedNext",
+    "funded next": "FundedNext",
+    "alpha capital": "Alpha Capital",
+    "trade bridges": "Trade Bridges",
+    "futureselite": "FuturesElite",
+  };
+  const lowered = clean.toLowerCase().replace(/[-_]+/g, " ").replace(/\s+/g, " ").trim();
+  if (overrides[lowered]) return overrides[lowered];
+  if (clean === clean.toUpperCase() && clean.length > 4) {
+    return lowered.replace(/\b\w/g, (c) => c.toUpperCase());
+  }
+  return clean;
+}
+
 function dealMarkup(deal, totalDeals) {
   const moreCount = Math.max(0, totalDeals - 1);
   const logoSrc = String(deal.logo || deal.logoUrl || "").trim();
-  const logoHtml = logoSrc ? `<img class="rmp-promo-logo" src="${escapeHtml(logoSrc)}" alt="${escapeHtml(deal.name)} logo" onerror="this.style.display='none'">` : "";
-  const href = deal.page && deal.page.startsWith("/") ? deal.page : `/offers/${encodeURIComponent(deal.slug || deal.firmId || "all")}`;
+  const displayName = formatBrandName(deal.name);
+  const logoHtml = logoSrc ? `<img class="rmp-promo-logo" src="${escapeHtml(logoSrc)}" alt="${escapeHtml(displayName)} logo" onerror="this.style.display='none'">` : "";
+  const slug = String(deal.slug || deal.firmId || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  const href = deal.page && deal.page.startsWith("/") ? deal.page : (slug ? `/offers/${encodeURIComponent(slug)}` : "/offers");
   return `
-    <span class="rmp-promo-rotator" id="rmpPromoRotator">
+    <span class="rmp-promo-rotator is-entering" id="rmpPromoRotator">
       <a class="rmp-promo-firm-link" href="${escapeHtml(href)}">
         ${logoHtml}
-        <span>${escapeHtml(deal.name)}</span>
+        <span>${escapeHtml(displayName)}</span>
       </a>
       <span class="rmp-promo-discount">&middot; ${escapeHtml(formatDealDiscount(deal.discount))}</span>
       <span class="rmp-promo-sep" aria-hidden="true">|</span>
@@ -69,7 +102,7 @@ function dealMarkup(deal, totalDeals) {
         <span>Code ${escapeHtml(deal.code || "RMP")}</span>
       </button>
       ${moreCount > 0 ? `<span class="rmp-promo-sep is-more-sep" aria-hidden="true">|</span><span class="rmp-promo-more">+ ${moreCount} more exclusive deals</span>` : ""}
-      <a class="rmp-promo-cta" href="/offers">See all deals &rarr;</a>
+      <a class="rmp-promo-cta" href="${escapeHtml(href)}">See all deals &rarr;</a>
     </span>
   `;
 }

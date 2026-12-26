@@ -72,6 +72,8 @@ const REDIRECTS = new Map([
   ["/prop-firms/finotivefunding", "/prop-firms/finotive-funding"],
   ["/prop-firms/aquafunded", "/prop-firms/aqua-funded"],
   ["/prop-firms/fx2funding", "/prop-firms/fx2-funding"],
+  ["/prop-firms/blueguardian", "/prop-firms/blue-guardian"],
+  ["/blueguardiandetail", "/prop-firms/blue-guardian"],
   ["/traderscaledetail", "/prop-firms/trader-scale"],
   ["/blueberrydetail", "/prop-firms/blueberry-funded"],
   ["/blueberryfundeddetail", "/prop-firms/blueberry-funded"],
@@ -243,6 +245,10 @@ export default {
       rulesUrl.searchParams.set("firm", decodeURIComponent(rulesMatch[1]));
       if (rulesMatch[2]) rulesUrl.searchParams.set("program", decodeURIComponent(rulesMatch[2]));
       return withCampaignPopup(await env.ASSETS.fetch(new Request(rulesUrl, request)), incoming.pathname);
+    }
+    if (/^\/compare\/[^/]+\/?$/.test(incoming.pathname)) {
+      const compareUrl = new URL("/compare", incoming);
+      return withCampaignPopup(await env.ASSETS.fetch(new Request(compareUrl, request)), incoming.pathname);
     }
 
     return assetResponse;

@@ -102,20 +102,20 @@ function normalizeFallback(offer, index) {
 function skeletonCard() {
   return `
     <article class="offer-card offer-card-skeleton" aria-hidden="true">
-      <div class="offer-card-top">
-        <div class="offer-identity">
-          <span class="skeleton-block" style="width:58px;height:58px"></span>
-          <div><span class="skeleton-block" style="width:70px;height:8px;margin-bottom:10px"></span><span class="skeleton-block" style="width:150px;height:18px"></span></div>
-        </div>
-        <span class="skeleton-block" style="width:65px;height:30px"></span>
+      <div class="offer-card-banner" style="background:rgba(122,116,255,.12)">
+        <span class="skeleton-block" style="width:110px;height:22px;border-radius:999px"></span>
+        <span class="skeleton-block" style="width:140px;height:36px;margin-top:16px"></span>
       </div>
       <div class="offer-card-body">
-        <span class="skeleton-block" style="width:130px;height:10px;margin-bottom:18px"></span>
-        <span class="skeleton-block" style="height:10px;margin-bottom:8px"></span>
-        <span class="skeleton-block" style="width:82%;height:10px;margin-bottom:24px"></span>
-        <span class="skeleton-block" style="height:54px"></span>
+        <span class="skeleton-block" style="width:140px;height:20px;margin-bottom:10px"></span>
+        <span class="skeleton-block" style="width:160px;height:24px;border-radius:999px;margin-bottom:16px"></span>
+        <span class="skeleton-block" style="width:100%;height:12px;margin-bottom:8px"></span>
+        <span class="skeleton-block" style="width:76%;height:12px;margin-bottom:20px"></span>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto">
+          <span class="skeleton-block" style="height:44px;border-radius:999px"></span>
+          <span class="skeleton-block" style="height:44px;border-radius:999px"></span>
+        </div>
       </div>
-      <div class="offer-card-footer"><span class="skeleton-block" style="width:90px;height:9px"></span><span class="skeleton-block" style="width:112px;height:39px"></span></div>
     </article>`;
 }
 
@@ -168,22 +168,28 @@ function offerCard(offer) {
 
         <a class="offer-details-link" href="${escapeHtml(detailsHref)}">View full firm &amp; offer details</a>
 
-        <button
-          class="offer-claim-btn copy-offer-code"
-          type="button"
-          data-code="${escapeHtml(code)}"
-          data-href="${escapeHtml(href)}"
-          data-external="${external ? "1" : "0"}"
-          aria-label="Copy promo code ${escapeHtml(code)} and claim offer"
-        >
-          <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="6.5" y="6.5" width="9" height="9" rx="1.5"></rect><path d="M4 13.5H3.5A1.5 1.5 0 0 1 2 12V3.5A1.5 1.5 0 0 1 3.5 2H12a1.5 1.5 0 0 1 1.5 1.5V4"></path></svg>
-          <span>Copy</span>
-          <code class="offer-claim-code">${escapeHtml(code)}</code>
-          <span>&amp; claim offer</span>
-          <span class="offer-claim-arrow" aria-hidden="true">&rarr;</span>
-        </button>
+        <div class="offer-actions-row">
+          <button
+            class="offer-code-copy-btn copy-offer-code"
+            type="button"
+            data-code="${escapeHtml(code)}"
+            aria-label="Copy promo code ${escapeHtml(code)}"
+          >
+            <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="6.5" y="6.5" width="9" height="9" rx="1.5"></rect><path d="M4 13.5H3.5A1.5 1.5 0 0 1 2 12V3.5A1.5 1.5 0 0 1 3.5 2H12a1.5 1.5 0 0 1 1.5 1.5V4"></path></svg>
+            <code class="offer-claim-code">${escapeHtml(code)}</code>
+          </button>
+          <a
+            class="offer-claim-btn"
+            href="${escapeHtml(href)}"
+            ${external ? 'target="_blank" rel="noopener noreferrer"' : ""}
+            aria-label="Claim ${escapeHtml(name)} offer"
+          >
+            <span>Claim Offer</span>
+            <span class="offer-claim-arrow" aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
 
-        <p class="offer-claim-footnote">We copy the code for you. Paste it at the firm's checkout.</p>
+        <p class="offer-claim-footnote">Click code to copy, then click Claim Offer to apply at checkout.</p>
       </div>
     </article>`;
 }
@@ -222,12 +228,7 @@ function bindRenderedCards() {
   grid.querySelectorAll(".copy-offer-code").forEach((button) => {
     button.addEventListener("click", () => {
       const code = button.dataset.code || "RMP";
-      const href = button.dataset.href || "";
-      const isExternal = button.dataset.external === "1";
       copyCode(code, button);
-      if (href && href !== "#") {
-        window.open(href, isExternal ? "_blank" : "_self", isExternal ? "noopener,noreferrer" : "");
-      }
     });
   });
 }
@@ -311,13 +312,17 @@ async function copyCode(code, button) {
   }
   const original = button.innerHTML;
   const codeNode = button.querySelector(".offer-claim-code");
+  button.classList.add("is-copied");
   if (codeNode) {
     codeNode.textContent = "Copied!";
   } else {
-    button.textContent = "Copied";
+    button.textContent = "Copied!";
   }
   showToast(`${code} copied — paste it at checkout`);
-  window.setTimeout(() => { button.innerHTML = original; }, 1600);
+  window.setTimeout(() => {
+    button.classList.remove("is-copied");
+    button.innerHTML = original;
+  }, 1600);
 }
 
 function updateStructuredData(offers) {

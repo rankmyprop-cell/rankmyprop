@@ -64,7 +64,7 @@ function statPayload(row = {}) {
   };
 }
 
-function norm(item = {}, firmMap = new Map(), statsMap = new Map()) {
+function norm(item = {}, firmMap = new Map(), statsMap = new Map(), reviewStatsMap = new Map()) {
   const firmId = toKey(item.firmId || item.slug || item.id);
   const isUnlistedFirm = item.isUnlistedFirm === true || !String(item.firmId || "").trim();
   const firm = isUnlistedFirm ? null : (firmMap.get(firmId) || firmMap.get(toKey(item.name || item.firmName || "")));
@@ -77,6 +77,11 @@ function norm(item = {}, firmMap = new Map(), statsMap = new Map()) {
   const routeSlug = slugify(firm?.slug || item.slug || rawName || item.firmId || item.id || "");
   const fallbackLogo = String(name).split(/\s+/).map((x) => x[0]).join("").slice(0, 3).toUpperCase() || "RMP";
   const logo = logoUrl || (imgLike(rawLogo) ? rawLogo : rawLogo || fallbackLogo);
+  const computed = reviewStatsMap.get(firmId) || reviewStatsMap.get(toKey(firm?.slug || "")) || reviewStatsMap.get(toKey(firm?.name || item.name || ""));
+  const rawRating = Number(stats?.rating ?? firm?.score ?? firm?.rating ?? 0);
+  const rawReviews = Number(stats?.reviews ?? firm?.reviewCount ?? 0);
+  const finalReviews = rawReviews > 0 ? rawReviews : (computed?.reviews || 0);
+  const finalRating = rawRating > 0 ? rawRating : (computed?.rating || 0);
   return {
     id: item.id || firmId || "",
     firmId,
@@ -86,17 +91,8 @@ function norm(item = {}, firmMap = new Map(), statsMap = new Map()) {
     logo,
     logoUrl,
     discount: String(item.discount || "").trim(),
-    rating: Number(
-      stats?.rating ??
-      firm?.score ??
-      firm?.rating ??
-      0
-    ),
-    reviews: Number(
-      stats?.reviews ??
-      firm?.reviewCount ??
-      0
-    ),
+    rating: finalRating,
+    reviews: finalReviews,
     category: String(item.category || "forex").toLowerCase(),
     description: String(item.description || "").trim(),
     link: normalizeVisitUrl(item.visitUrl || item.visitURL || item.visit_url || item.link || item.affiliateLink || item.buyLink || firm?.buyLink || firm?.website || item.website || ""),
@@ -138,13 +134,31 @@ function withFallback(rows) {
 
 export async function getAllOffers() {
   try {
-    const [offerRows, firmRows, statRows] = await Promise.all([
+    const [offerRows, firmRows, statRows, reviewRows] = await Promise.all([
       listDocuments("offers", 500),
       listDocuments("firms", 500),
-      listDocuments("firmRatingStats", 500)
+      listDocuments("firmRatingStats", 500),
+      listDocuments("reviews", 2500).catch(() => [])
     ]);
     const firmMap = new Map();
     const statsMap = new Map();
+    const reviewStatsMap = new Map();
+    const reviewBuckets = new Map();
+    (Array.isArray(reviewRows) ? reviewRows : []).forEach((rev) => {
+      if (String(rev.status || "Approved").toLowerCase() !== "approved") return;
+      const r = Number(rev.rating ?? rev.overallRating ?? rev.score ?? 0);
+      if (!Number.isFinite(r) || r <= 0) return;
+      const keys = new Set([toKey(rev.firmId), toKey(rev.firmSlug), toKey(rev.firmName), toKey(rev.firm)].filter(Boolean));
+      keys.forEach((k) => {
+        const b = reviewBuckets.get(k) || { sum: 0, count: 0 };
+        b.sum += Math.max(1, Math.min(5, r));
+        b.count += 1;
+        reviewBuckets.set(k, b);
+      });
+    });
+    reviewBuckets.forEach((b, k) => {
+      if (b.count > 0) reviewStatsMap.set(k, { rating: Math.round((b.sum / b.count) * 10) / 10, reviews: b.count });
+    });
     firmRows.forEach((row) => {
       const idKey = toKey(row.id);
       if (idKey) firmMap.set(idKey, row);
@@ -169,7 +183,7 @@ export async function getAllOffers() {
       if (linkedFirm && (linkedFirm.active === false || linkedFirm.delisted === true || String(linkedFirm.publishState || "").toLowerCase() === "delisted")) {
         return;
       }
-      fromDb.push(norm(row, firmMap, statsMap));
+      fromDb.push(norm(row, firmMap, statsMap, reviewStatsMap));
     });
     return withFallback(fromDb);
   } catch (err) {
