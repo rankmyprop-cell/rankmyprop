@@ -34,7 +34,12 @@ import "/whatsapp-support.js";
   }
 
   function eager(el) {
-    return !!(el?.matches?.(EAGER_SEL) || el?.closest?.("nav,.hero,.home-hero-bg,.post-cover-wrap,.featured-media,.sb-logo,.profile-btn,.header-section") || /Rank My Prop/i.test(el?.alt || ""));
+    if (el?.matches?.(EAGER_SEL) || el?.closest?.("nav,.hero,.home-hero-bg,.post-cover-wrap,.featured-media,.sb-logo,.profile-btn,.header-section") || /Rank My Prop/i.test(el?.alt || "")) return true;
+    try {
+      const rect = el?.getBoundingClientRect?.();
+      if (rect && rect.height >= 0 && rect.top < (window.innerHeight || 900) * 1.1) return true;
+    } catch {}
+    return false;
   }
 
   function patchSrcset(srcset = "") {
@@ -81,8 +86,7 @@ import "/whatsapp-support.js";
     const style = document.createElement("style");
     style.id = "rmpGlobalMotionStyles";
     style.textContent = `
-      html{scroll-behavior:smooth;scroll-padding-top:88px}
-      body.rmp-motion-page{animation:rmp-page-in .42s cubic-bezier(.22,.7,.2,1) both}
+      html{scroll-behavior:smooth;scroll-padding-top:var(--rmp-sticky-header-height,128px)}
       .rmp-motion-item{opacity:0;transform:translate3d(0,18px,0) scale(.992);filter:blur(3px);transition:opacity .62s cubic-bezier(.22,.7,.2,1),transform .62s cubic-bezier(.22,.7,.2,1),filter .62s ease;transition-delay:var(--rmp-motion-delay,0ms);will-change:opacity,transform}
       .rmp-motion-item[data-rmp-motion="left"]{transform:translate3d(-22px,0,0)}
       .rmp-motion-item[data-rmp-motion="right"]{transform:translate3d(22px,0,0)}
@@ -140,6 +144,10 @@ import "/whatsapp-support.js";
     nodes.forEach((element, index) => {
       if (element.classList.contains("rmp-motion-item") || element.classList.contains("rmp-reveal")) return;
       if (element.hidden || element.closest("[hidden],dialog,.modal-overlay,.review-modal,.login-modal")) return;
+      try {
+        const rect = element.getBoundingClientRect();
+        if (rect.top < (window.innerHeight || 900) * 0.95) return;
+      } catch {}
       element.classList.add("rmp-motion-item");
       element.style.setProperty("--rmp-motion-delay", `${Math.min((index % 6) * 55, 275)}ms`);
       if (motionObserver) motionObserver.observe(element);

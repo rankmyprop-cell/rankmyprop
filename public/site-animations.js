@@ -881,6 +881,9 @@
 
     targets.forEach(function (el, idx) {
       if (el.classList.contains("rmp-reveal") || el.classList.contains("rmp-motion-item")) return;
+      try {
+        if (el.getBoundingClientRect().top < (window.innerHeight || 900) * 0.95) return;
+      } catch (_) {}
       el.classList.add("rmp-reveal");
       el.style.transitionDelay = Math.min(idx * 35, 420) + "ms";
     });
