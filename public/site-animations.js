@@ -662,102 +662,22 @@
 
 
   function quickLinkConfig() {
-    var path = String(location.pathname || "/").toLowerCase();
+    var path = String(location.pathname || "/").toLowerCase().replace(/\/+$/, "") || "/";
     if (/admin|dashboard|login|signup|profile|404|checkout/.test(path)) return null;
-    var core = [
-      { label: "Compare Prop Firms", href: "/compare" },
-      { label: "Best Prop Firms", href: "/bestprop" },
-      { label: "Prop Firm Discounts", href: "/offers" },
-      { label: "Prop Firm Rules", href: "/prop-firm-rules" },
-      { label: "Payout Proofs", href: "/payout-proofs" }
+    var links = [
+      { label: "Compare Firms", href: "/compare", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>' },
+      { label: "Best Prop Firms", href: "/bestprop", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>' },
+      { label: "Prop Firm Rules", href: "/prop-firm-rules", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>' },
+      { label: "Trader Reviews", href: "/reviews", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>' },
+      { label: "Active Offers", href: "/offers", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>' },
+      { label: "Calculators", href: "/calculators", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="8.01" y2="10"/><line x1="12" y1="10" x2="12.01" y2="10"/><line x1="16" y1="10" x2="16.01" y2="10"/><line x1="8" y1="14" x2="8.01" y2="14"/><line x1="12" y1="14" x2="12.01" y2="14"/><line x1="16" y1="14" x2="16.01" y2="14"/><line x1="8" y1="18" x2="12" y2="18"/><line x1="16" y1="18" x2="16.01" y2="18"/></svg>' }
     ];
-    var parts = path.split("/").filter(Boolean);
-    var firmSlug = parts[0] === "prop-firms" ? parts[1] : "";
-    var ruleSlug = parts[0] === "prop-firm-rules" ? parts[1] : "";
-    var offerSlug = parts[0] === "offers" ? parts[1] : "";
-    var legacyDetailSlugs = {
-      aquafundeddetail: "aqua-funded", blueguardiandetail: "blue-guardian",
-      blueberrydetail: "blueberry-funded", blueberryfundeddetail: "blueberry-funded",
-      directfundingtraderdetail: "direct-funding-trader", finotivefundingdetail: "finotive-funding",
-      fundednextdetail: "fundednext", funderprodetail: "funderpro", fx2fundingdetail: "fx2-funding",
-      fxifydetail: "fxify", goatfundedtraderdetail: "goat-funded-trader",
-      instantfundingdetail: "instant-funding", qtfundeddetail: "qt-funded",
-      swayfundeddetail: "sway-funded", theproptradedetail: "the-prop-trade",
-      toponetraderdetail: "top-one-trader", traderscaledetail: "trader-scale", wefunddetail: "we-fund"
+    return {
+      eyebrow: "Research Shortcuts",
+      title: "Quick Links for Prop Firm Research",
+      links: links,
+      currentPath: path
     };
-    var legacyDetailKey = String(parts[parts.length - 1] || "").replace(/\.html$/, "");
-    if (!firmSlug && legacyDetailSlugs[legacyDetailKey]) firmSlug = legacyDetailSlugs[legacyDetailKey];
-
-    if (path === "/listedprop" || path === "/listedprop.html") {
-      return { eyebrow: "Directory shortcuts", title: "Continue Your Firm Research", text: "Move from the full directory to rankings, reviews, rules, offers, and direct comparisons.", links: [core[1], { label: "Prop Firm Reviews", href: "/reviews" }, core[3], core[2], core[0]] };
-    }
-    if (path === "/bestprop" || path === "/bestprop.html" || /^\/best-[^/]+(?:\.html)?\/?$/.test(path) || /highest-rated|most-trusted|cheapest|beginner-friendly|fast-payout/.test(path)) {
-      return { eyebrow: "Ranking shortcuts", title: "Explore More Prop Firm Rankings", text: "Compare the ranking with the full directory, trader reviews, payout evidence, and active offers.", links: [{ label: "All Listed Firms", href: "/listedprop" }, core[0], { label: "Prop Firm Reviews", href: "/reviews" }, core[4], core[2]] };
-    }
-    if (path.indexOf("/prop-firms/") === 0 || path.indexOf("firm-detail") !== -1 || firmSlug) {
-      var firmLinks = firmSlug ? [
-        { label: "Firm Overview", href: "/prop-firms/" + firmSlug },
-        { label: "Trader Reviews", href: "/prop-firms/" + firmSlug + "/reviews" },
-        { label: "Trading Rules", href: "/prop-firm-rules/" + firmSlug },
-        { label: "Current Offer", href: "/offers/" + firmSlug },
-        core[0]
-      ] : core;
-      return { eyebrow: "Firm research links", title: "Quick Links For Firm Research", text: "Jump to the most useful Rank My Prop sections before choosing a firm.", links: firmLinks };
-    }
-    if (path === "/compare" || path.indexOf("/compare/") === 0 || path.indexOf("compare-prop-firms") !== -1) {
-      return { eyebrow: "Compare shortcuts", title: "Quick Links For Comparing Firms", text: "Use these pages to verify payouts, rules, offers, and rankings after comparing firms.", links: [core[2], core[3], core[4], { label: "Prop Firm Reviews", href: "/reviews" }, core[1]] };
-    }
-    if (path.indexOf("discount") !== -1 || path.indexOf("offer") !== -1) {
-      var offerLinks = offerSlug ? [
-        { label: "Firm Overview", href: "/prop-firms/" + offerSlug },
-        { label: "Trader Reviews", href: "/prop-firms/" + offerSlug + "/reviews" },
-        { label: "Trading Rules", href: "/prop-firm-rules/" + offerSlug },
-        core[0],
-        core[1]
-      ] : [core[0], core[3], core[4], { label: "Prop Firm Reviews", href: "/reviews" }, core[1]];
-      return { eyebrow: "Offer research", title: "Quick Links For Discount Research", text: "Check rules, reviews, payouts, and comparisons before using any prop firm offer.", links: offerLinks };
-    }
-    if (path.indexOf("rule") !== -1) {
-      var ruleLinks = ruleSlug ? [
-        { label: "Firm Overview", href: "/prop-firms/" + ruleSlug },
-        { label: "Trader Reviews", href: "/prop-firms/" + ruleSlug + "/reviews" },
-        { label: "Current Offer", href: "/offers/" + ruleSlug },
-        { label: "Rule Explainer", href: "/ruletranslator" },
-        core[0]
-      ] : [core[0], core[4], { label: "Rule Explainer", href: "/ruletranslator" }, { label: "Prop Firm Reviews", href: "/reviews" }, core[1]];
-      return { eyebrow: "Rule research", title: "Quick Links For Prop Firm Rules", text: "Compare rules with payouts, reviews, and discount pages before selecting a challenge.", links: ruleLinks };
-    }
-    if (path === "/reviews" || path.indexOf("/reviews/") === 0 || path.indexOf("firm-reviews") !== -1) {
-      return { eyebrow: "Review research", title: "Quick Links For Checking Reviews", text: "Connect trader feedback with firm profiles, payout proof, rules, rankings, and comparisons.", links: [{ label: "All Listed Firms", href: "/listedprop" }, core[4], core[3], core[1], core[0]] };
-    }
-    if (/calculator|lotsize|drawdown|risk-to-reward|profit-split|consistency|lossrecovery|tradejournal|ruletranslator/.test(path)) {
-      return { eyebrow: "Trader tools", title: "Quick Links For Trading Tools", text: "Move between calculators and research pages while planning funded account risk.", links: [
-        { label: "Lot Size Calculator", href: "/lotsizecalculator" },
-        { label: "Drawdown Calculator", href: "/drawdown-calculator" },
-        { label: "Risk-to-Reward Calculator", href: "/risk-to-reward-calculator" },
-        { label: "Consistency Rule Calculator", href: "/consistency-rule-calculator" },
-        core[0]
-      ] };
-    }
-    if (/blog|trading-guides|funding-strategies|trading-psychology|beginner-tutorials|prop-news/.test(path)) {
-      return { eyebrow: "Learning paths", title: "Quick Links For Prop Trading Guides", text: "Connect education content with firm comparisons, rules, discounts, and payout research.", links: [
-        { label: "Trading Guides", href: "/trading-guides" },
-        { label: "Funding Strategies", href: "/funding-strategies" },
-        { label: "Beginner Tutorials", href: "/beginner-tutorials" },
-        core[0],
-        core[1]
-      ] };
-    }
-    if (path.indexOf("payout") !== -1) {
-      return { eyebrow: "Payout research", title: "Quick Links For Payout Checks", text: "Verify payout proof alongside rules, reviews, and compare pages.", links: [core[0], core[3], { label: "Prop Firm Reviews", href: "/reviews" }, core[2], core[1]] };
-    }
-    if (/giveaway|bonus|referral/.test(path)) {
-      return { eyebrow: "Community shortcuts", title: "Explore More Trader Resources", text: "Continue from community rewards to offers, firm research, education, and practical tools.", links: [core[2], core[1], { label: "Trading Guides", href: "/trading-guides" }, { label: "Calculator Hub", href: "/calculators" }, { label: "Prop News", href: "/prop-news" }] };
-    }
-    if (/about|contact|faq|privacy|terms|disclaimer|cookies|legal/.test(path)) {
-      return { eyebrow: "Explore Rank My Prop", title: "Continue Your Research", text: "Access the main research, comparison, education, and support areas of Rank My Prop.", links: [core[1], core[0], { label: "Trading Guides", href: "/trading-guides" }, { label: "Calculator Hub", href: "/calculators" }, { label: "Contact Support", href: "/contact" }] };
-    }
-    return { eyebrow: "Rank My Prop shortcuts", title: "Quick Links For Prop Firm Research", text: "Explore the highest-value pages for comparing prop firms, rules, offers, and payouts.", links: core };
   }
 
   function renderQuickLinks() {
@@ -775,17 +695,19 @@
     wrap.id = "rmpQuickLinksSection";
     wrap.className = "rmp-quick-links-shell";
     wrap.innerHTML = [
-      '<div class="rmp-quick-links-card">',
+      '<nav class="rmp-quick-links-card" aria-label="Quick links for prop firm research">',
       '<div class="rmp-quick-links-head">',
-      '<span class="rmp-quick-links-pill">' + esc(cfg.eyebrow || "Quick links") + '</span>',
-      '<h2>' + esc(cfg.title || "Quick Links") + '</h2>',
-      '<p>' + esc(cfg.text || "Explore related Rank My Prop pages.") + '</p>',
+      '<span class="rmp-quick-links-pill">' + esc(cfg.eyebrow) + '</span>',
+      '<h2>' + esc(cfg.title) + '</h2>',
       '</div>',
       '<div class="rmp-quick-links-grid">' + cfg.links.map(function (link) {
-        var linkNumber = String(cfg.links.indexOf(link) + 1).padStart(2, "0");
-        return '<a href="' + esc(link.href) + '"><b>' + linkNumber + '</b><span>' + esc(link.label) + '</span><strong aria-hidden="true">&#8599;</strong></a>';
+        var isCurrent = cfg.currentPath === link.href;
+        return '<a href="' + esc(link.href) + '"' + (isCurrent ? ' aria-current="page" class="is-current"' : '') + '>' +
+          '<span class="rmp-ql-ico">' + link.icon + '</span>' +
+          '<span class="rmp-ql-label">' + esc(link.label) + '</span>' +
+        '</a>';
       }).join("") + '</div>',
-      '</div>'
+      '</nav>'
     ].join("");
     var faq = document.getElementById("rmpFaqSection");
     footer.parentNode.insertBefore(wrap, faq || footer);
@@ -802,22 +724,20 @@
       ".rmp-reveal{opacity:0;transform:translateY(20px);filter:blur(5px);transition:opacity .56s ease,transform .56s ease,filter .56s ease}",
       ".rmp-reveal.rmp-visible{opacity:1;transform:none;filter:none}",
       ".faq-section.rmp-before-quick-links{padding-bottom:28px}",
-      ".rmp-quick-links-shell{position:relative;width:100%;padding:0 24px 48px;background:#05040b}",
-      ".rmp-quick-links-card{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(250px,.72fr) minmax(0,1.45fr);gap:34px;max-width:1100px;margin:0 auto;overflow:hidden;border:1px solid rgba(127,99,255,.3);border-radius:24px;background:linear-gradient(135deg,rgba(22,17,40,.98),rgba(9,8,17,.99));box-shadow:0 22px 48px rgba(0,0,0,.36);padding:30px}",
-      ".rmp-quick-links-card:after{position:absolute;z-index:-1;right:-90px;bottom:-120px;width:300px;height:300px;border-radius:50%;background:rgba(111,72,255,.15);filter:blur(24px);content:''}",
-      ".rmp-quick-links-head{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:10px;margin:0}",
-      ".rmp-quick-links-pill{display:inline-flex;padding:7px 12px;border-radius:8px;background:rgba(127,99,255,.16);color:#bdb2ff;font:700 10px/1 'Plus Jakarta Sans',sans-serif;letter-spacing:.14em;text-transform:uppercase}",
-      ".rmp-quick-links-head h2{margin:0;color:#f5f3ff;font:700 clamp(24px,2.4vw,32px)/1.12 'Plus Jakarta Sans',sans-serif;letter-spacing:-.035em}",
-      ".rmp-quick-links-head p{margin:0;color:#9da3be;font:400 13px/1.65 'Plus Jakarta Sans',sans-serif;max-width:340px}",
-      ".rmp-quick-links-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}",
-      ".rmp-quick-links-grid a{display:grid;grid-template-columns:30px minmax(0,1fr) 32px;align-items:center;gap:10px;min-height:64px;padding:10px 12px;border:1px solid rgba(255,255,255,.08);border-radius:14px;background:rgba(255,255,255,.035);color:#f2f0ff;text-decoration:none;font:700 13px/1.3 'Plus Jakarta Sans',sans-serif;transition:background .18s ease,border-color .18s ease,transform .18s ease}",
-      ".rmp-quick-links-grid a:last-child:nth-child(odd){grid-column:1/-1}",
-      ".rmp-quick-links-grid a:hover{background:rgba(127,99,255,.13);border-color:rgba(127,99,255,.5);transform:translateY(-1px)}",
-      ".rmp-quick-links-grid b{color:#77718d;font:700 10px/1 'Plus Jakarta Sans',sans-serif;letter-spacing:.08em}",
-      ".rmp-quick-links-grid strong{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:rgba(127,99,255,.16);color:#a995ff;font-size:15px;line-height:1;transition:background .18s ease,color .18s ease}",
-      ".rmp-quick-links-grid a:hover strong{background:#7555eb;color:#fff}",
-      "@media(max-width:900px){.faq-section.rmp-before-quick-links{padding-bottom:22px}.rmp-quick-links-shell{padding:0 14px 36px}.rmp-quick-links-card{grid-template-columns:1fr;gap:22px;padding:22px}.rmp-quick-links-head p{max-width:620px}}",
-      "@media(max-width:520px){.rmp-quick-links-card{padding:18px;border-radius:18px}.rmp-quick-links-grid{grid-template-columns:1fr}.rmp-quick-links-grid a:last-child:nth-child(odd){grid-column:auto}.rmp-quick-links-head h2{font-size:23px}}",
+      ".rmp-quick-links-shell{position:relative;width:100%;padding:0 24px 40px;background:#05040b}",
+      ".rmp-quick-links-card{position:relative;isolation:isolate;display:flex;flex-direction:column;gap:18px;max-width:1280px;margin:0 auto;border:1px solid rgba(148,132,255,.22);border-radius:20px;background:linear-gradient(145deg,rgba(18,14,38,.92),rgba(8,6,18,.96));box-shadow:0 18px 44px rgba(0,0,0,.35);padding:24px 28px}",
+      ".rmp-quick-links-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}",
+      ".rmp-quick-links-pill{display:inline-flex;padding:6px 11px;border-radius:999px;background:rgba(122,116,255,.16);color:#c4baff;font:700 10px/1 'Plus Jakarta Sans',sans-serif;letter-spacing:.12em;text-transform:uppercase}",
+      ".rmp-quick-links-head h2{margin:0;color:#f5f3ff;font:700 clamp(18px,2vw,22px)/1.2 'Plus Jakarta Sans',sans-serif;letter-spacing:-.025em}",
+      ".rmp-quick-links-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}",
+      ".rmp-quick-links-grid a{display:flex;align-items:center;gap:10px;min-height:52px;padding:10px 13px;border:1px solid rgba(255,255,255,.09);border-radius:12px;background:rgba(255,255,255,.035);color:#f2f0ff;text-decoration:none;font:600 13px/1.25 'Plus Jakarta Sans',sans-serif;transition:background .16s ease,border-color .16s ease,transform .16s ease}",
+      ".rmp-quick-links-grid a:hover,.rmp-quick-links-grid a.is-current{background:rgba(122,116,255,.16);border-color:rgba(122,116,255,.55);transform:translateY(-1px)}",
+      ".rmp-quick-links-grid a:focus-visible{outline:2px solid #9e95ff;outline-offset:2px}",
+      ".rmp-ql-ico{display:grid;place-items:center;width:28px;height:28px;flex-shrink:0;border-radius:8px;background:rgba(122,116,255,.16);color:#bdb2ff}",
+      ".rmp-ql-ico svg{width:15px;height:15px}",
+      ".rmp-ql-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+      "@media(max-width:1040px){.rmp-quick-links-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}",
+      "@media(max-width:600px){.rmp-quick-links-shell{padding:0 14px 28px}.rmp-quick-links-card{padding:18px 16px;border-radius:16px}.rmp-quick-links-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.rmp-quick-links-grid a{padding:9px 10px;font-size:12px}}",
       ".rmp-faq-shell{position:relative;width:100%;max-width:none;margin:0;padding:120px 24px;background:transparent}",
       ".rmp-faq-bg{display:none}",
       ".rmp-faq-grid{position:relative;max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1.1fr 1fr;gap:42px;align-items:flex-start;padding:0;border:none;border-radius:0;overflow:visible;background:transparent}",
