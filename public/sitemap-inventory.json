@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-25T16:16:11.274Z",
+  "generatedAt": "2026-12-28T10:32:22.503Z",
   "origin": "https://www.rankmyprop.in",
-  "totalUrls": 300,
+  "totalUrls": 299,
   "activeFirms": 28,
   "profileFirms": 22,
   "reviewFirms": 8,
   "ruleFirms": 27,
   "comparisonFirms": 14,
-  "activeOffers": 16,
+  "activeOffers": 15,
   "publishedArticles": 4,
   "cmsArticles": 3,
   "imagePages": 8,
@@ -22,7 +22,7 @@
     "sitemap-reviews.xml": 8,
     "sitemap-rules.xml": 27,
     "sitemaps/challenge-rules.xml": 90,
-    "sitemap-offers.xml": 16,
+    "sitemap-offers.xml": 15,
     "sitemap-compare.xml": 91,
     "sitemap-images.xml": 8
   }
