@@ -493,6 +493,10 @@
   }
 
   function ensureSeoBlock() {
+    var existingH1 = document.querySelector("h1:not(#rmpSeoHeading)");
+    if (existingH1 && String(existingH1.textContent || "").trim()) {
+      return { wrap: existingH1.parentElement, headingEl: existingH1, paragraphEl: null, updatedEl: null };
+    }
     var wrap = document.getElementById("rmpSeoHeroWrap");
     if (wrap) {
       return {

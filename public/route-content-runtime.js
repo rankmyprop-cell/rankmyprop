@@ -111,8 +111,13 @@
     var h1 = document.querySelector("[data-rmp-route-heading], main h1, h1");
     if (document.documentElement.dataset.rmpDynamicRouteContent === "true" || h1?.classList?.contains("post-title")) return;
     var isStaticFormattedH1 = Boolean(h1 && (h1.dataset.rmpStaticHeading === "1" || h1.querySelector("span, em")));
+    var currentH1Text = clean(h1 ? h1.textContent : "");
     var headingChangedFromDefault = clean(record.heading) && clean(record.heading) !== initialBootstrapHeading;
-    if (h1 && clean(record.heading) && (!isStaticFormattedH1 || headingChangedFromDefault) && clean(h1.textContent) !== clean(record.heading)) {
+    if (source === "initial" && currentH1Text) {
+      lastAppliedSignature = sig;
+      return;
+    }
+    if (h1 && clean(record.heading) && (!isStaticFormattedH1 || headingChangedFromDefault) && currentH1Text !== clean(record.heading)) {
       setStyledHeading(h1, record.heading);
     }
     var hero = document.querySelector("[data-rmp-route-hero], .home-hero-bg p, section.hero p, .hero p, main h1 + p");

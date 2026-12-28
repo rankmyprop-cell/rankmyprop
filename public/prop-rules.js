@@ -5,7 +5,11 @@ const $ = (selector) => document.querySelector(selector);
 const escapeHtml = (value = "") => String(value).replace(/[&<>"']/g, (char) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;",
 }[char]));
-const clean = (value) => String(value ?? "").trim();
+const clean = (value) => {
+  const str = String(value ?? "").trim();
+  if (/^publish\s+the\s+/i.test(str)) return "";
+  return str;
+};
 const published = (value) => clean(value) || "Not published";
 const safeLink = (value = "") => {
   const href = clean(value);

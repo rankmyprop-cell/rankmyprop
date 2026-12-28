@@ -826,6 +826,7 @@
 
   function bootContentCmsRuntime() {
     if (window.self !== window.top) return;
+    if (window.__RMP_SSR_BOOTSTRAP && window.__RMP_SSR_BOOTSTRAP.__stableSsrHero) return;
     if (!path || /^(index|home-page|admin-|dashboard|login|onboarding|my-profile|edit-profile)/.test(path)) return;
     if (window.__rmpContentCmsRuntimeScriptBooted) return;
     window.__rmpContentCmsRuntimeScriptBooted = true;
