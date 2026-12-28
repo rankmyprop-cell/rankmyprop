@@ -287,7 +287,7 @@ function App() {
 
   return (
     <div className="site">
-      <header className="site-header">
+      <header className="site-header rmp-shared-home-header">
         <div ref={headerRef} className="header-shell" onMouseLeave={() => !mobileOpen && setActiveDropdown(null)}>
           <a className="brand" href="/" aria-label="RankMyProp home">
             <img src="/assets/rankmyprop-header-logo.png" alt="" />

@@ -14,7 +14,12 @@
 }
 
 html,
-body,
+body {
+  min-height: 100%;
+  margin: 0;
+  overflow-x: clip !important;
+  scroll-padding-top: var(--rmp-sticky-header-height, 128px);
+}
 #root {
   min-height: 100%;
   margin: 0;
@@ -54,8 +59,8 @@ a:focus-visible {
 
 .site-header {
   position: sticky;
-  top: 0;
-  z-index: 100;
+  top: var(--rmp-announcement-height, 0px);
+  z-index: 10050;
   padding: 10px 24px 4px;
   font-family: 'DM Sans', sans-serif;
   pointer-events: none;
