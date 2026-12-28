@@ -52,7 +52,12 @@ html.rmp-ann-dismissed body:has(.rmp-shared-home-header):not(:has(#rmpTopAnnounc
 }
 
 html,
-body,
+body {
+  min-height: 100%;
+  margin: 0;
+  overflow-x: clip !important;
+  scroll-padding-top: var(--rmp-sticky-header-height, 128px);
+}
 #root {
   min-height: 100%;
   margin: 0;
