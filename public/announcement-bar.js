@@ -226,7 +226,25 @@ function launchConfetti() {
   setTimeout(() => layer.remove(), 4300);
 }
 
+const ANN_CACHE_KEY = "rmp:announcement-snapshot:v1";
+const ANN_TTL_MS = 15 * 60 * 1000;
+
+function readCachedAnnouncement() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(ANN_CACHE_KEY) || "null");
+    if (raw && Array.isArray(raw.deals)) return raw;
+  } catch (_) {}
+  return null;
+}
+
 async function loadSettings() {
+  const cached = readCachedAnnouncement();
+  if (cached) {
+    if (cached.deals.length) activeDeals = cached.deals;
+    render(cached.settings || {});
+    if (Date.now() - (Number(cached.time) || 0) < ANN_TTL_MS) return;
+  }
+
   let remoteSettings = {};
   try {
     const app = getApps()[0] || initializeApp(firebaseConfig);
@@ -238,13 +256,16 @@ async function loadSettings() {
     if (Array.isArray(offers) && offers.length) {
       activeDeals = offers.filter((o) => o && o.name && o.active !== false);
     }
+    try {
+      localStorage.setItem(ANN_CACHE_KEY, JSON.stringify({ time: Date.now(), settings: remoteSettings, deals: activeDeals }));
+    } catch (_) {}
   } catch (_) {
     try {
       const offers = await getAllOffers();
       if (Array.isArray(offers) && offers.length) activeDeals = offers.filter((o) => o && o.name && o.active !== false);
     } catch {}
   }
-  render(remoteSettings);
+  if (!cached) render(remoteSettings);
 }
 
 function isNonPublicShellPage() {

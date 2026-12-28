@@ -1,9 +1,25 @@
 import { CLOUDFLARE_API_URL } from "./cloudflare-config.js";
 
 const cache = new Map();
+const inflight = new Map();
 const isLocal = typeof window !== "undefined" && (location.hostname === "localhost" || location.hostname === "127.0.0.1");
-const CACHE_TTL_MS = isLocal ? 60 * 1000 : 5 * 60 * 1000; // 60s on localhost, 5m in prod
-const STALE_TTL_MS = 15 * 60 * 1000; // serve stale immediately while revalidating in background
+const CACHE_TTL_MS = isLocal ? 5 * 60 * 1000 : 15 * 60 * 1000; // 5m on localhost, 15m in prod
+const STALE_TTL_MS = 24 * 60 * 60 * 1000; // serve cached snapshot immediately for up to 24h while revalidating in idle background
+const STORAGE_PREFIX = "rmp_swr_v1_";
+
+if (typeof document !== "undefined" && !document.querySelector('link[data-rmp-cf-preconnect]')) {
+  const link = document.createElement("link");
+  link.rel = "preconnect";
+  link.href = CLOUDFLARE_API_URL;
+  link.crossOrigin = "anonymous";
+  link.dataset.rmpCfPreconnect = "1";
+  document.head?.appendChild(link);
+}
+
+function scheduleIdle(fn) {
+  if (typeof requestIdleCallback === "function") requestIdleCallback(() => fn(), { timeout: 2500 });
+  else setTimeout(fn, 1200);
+}
 
 export function invalidateCloudflareCache(collection = "") {
   const prefix = collection ? `${collection}:` : "";
@@ -11,15 +27,16 @@ export function invalidateCloudflareCache(collection = "") {
     if (!prefix || k.startsWith(prefix)) cache.delete(k);
   }
   try {
-    if (typeof sessionStorage !== "undefined") {
-      for (let i = sessionStorage.length - 1; i >= 0; i -= 1) {
-        const k = sessionStorage.key(i);
+    [typeof localStorage !== "undefined" ? localStorage : null, typeof sessionStorage !== "undefined" ? sessionStorage : null].forEach((store) => {
+      if (!store) return;
+      for (let i = store.length - 1; i >= 0; i -= 1) {
+        const k = store.key(i);
         if (!k) continue;
-        if (k === "rmp:home-rankings-cache:v1" || (k.startsWith("rmp_cache_") && (!prefix || k.startsWith(`rmp_cache_${prefix}`)))) {
-          sessionStorage.removeItem(k);
+        if (k === "rmp:home-rankings-cache:v1" || k.startsWith("rmp_cache_") || k.startsWith(STORAGE_PREFIX)) {
+          if (!prefix || k.includes(prefix) || k === "rmp:home-rankings-cache:v1") store.removeItem(k);
         }
       }
-    }
+    });
     if (typeof localStorage !== "undefined" && collection) {
       localStorage.setItem(`rmp_cache_invalidated_at:${collection}`, String(Date.now()));
     }
@@ -38,12 +55,11 @@ export async function listDocuments(collection, maxRows = 500, params = {}) {
   let cached = cache.get(cacheKey);
   if (!cached) {
     try {
-      if (typeof sessionStorage !== "undefined") {
-        const stored = sessionStorage.getItem(`rmp_cache_${cacheKey}`);
-        if (stored) {
-          cached = JSON.parse(stored);
-          if (cached) cache.set(cacheKey, cached);
-        }
+      const store = typeof localStorage !== "undefined" ? localStorage : (typeof sessionStorage !== "undefined" ? sessionStorage : null);
+      const stored = store?.getItem(`${STORAGE_PREFIX}${cacheKey}`);
+      if (stored) {
+        cached = JSON.parse(stored);
+        if (cached) cache.set(cacheKey, cached);
       }
     } catch (_) {}
   }
@@ -52,47 +68,51 @@ export async function listDocuments(collection, maxRows = 500, params = {}) {
     return cached.data;
   }
 
-  const fetchFresh = async () => {
-    const rows = [];
-    let cursor = "";
-    do {
-      const url = new URL(`${CLOUDFLARE_API_URL}/v1/collections/${encodeURIComponent(collection)}`);
-      url.searchParams.set("limit", String(Math.min(100, Math.max(1, maxRows - rows.length))));
-      if (cursor) url.searchParams.set("cursor", cursor);
-      Object.entries(params).forEach(([key, value]) => { if (value != null && value !== "") url.searchParams.set(key, String(value)); });
+  const fetchFresh = () => {
+    if (inflight.has(cacheKey)) return inflight.get(cacheKey);
+    const req = (async () => {
+      const rows = [];
+      let cursor = "";
+      do {
+        const url = new URL(`${CLOUDFLARE_API_URL}/v1/collections/${encodeURIComponent(collection)}`);
+        url.searchParams.set("limit", String(Math.min(100, Math.max(1, maxRows - rows.length))));
+        if (cursor) url.searchParams.set("cursor", cursor);
+        Object.entries(params).forEach(([key, value]) => { if (value != null && value !== "") url.searchParams.set(key, String(value)); });
 
-      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-      const timeout = controller ? setTimeout(() => controller.abort(), 10000) : null;
+        const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const timeout = controller ? setTimeout(() => controller.abort(), 10000) : null;
+        try {
+          const response = await fetch(url, {
+            headers: { accept: "application/json" },
+            signal: controller?.signal
+          });
+          if (timeout) clearTimeout(timeout);
+          if (!response.ok) throw new Error(`Cloudflare ${collection} request failed (${response.status})`);
+          const payload = await response.json();
+          rows.push(...(Array.isArray(payload.data) ? payload.data : []));
+          cursor = String(payload.nextCursor || "");
+        } catch (err) {
+          if (timeout) clearTimeout(timeout);
+          throw err;
+        }
+      } while (cursor && rows.length < maxRows);
+
+      const finalRows = rows.slice(0, maxRows);
+      const cacheItem = { time: Date.now(), data: finalRows };
+      cache.set(cacheKey, cacheItem);
       try {
-        const response = await fetch(url, {
-          cache: "no-store",
-          headers: { accept: "application/json" },
-          signal: controller?.signal
-        });
-        if (timeout) clearTimeout(timeout);
-        if (!response.ok) throw new Error(`Cloudflare ${collection} request failed (${response.status})`);
-        const payload = await response.json();
-        rows.push(...(Array.isArray(payload.data) ? payload.data : []));
-        cursor = String(payload.nextCursor || "");
-      } catch (err) {
-        if (timeout) clearTimeout(timeout);
-        throw err;
-      }
-    } while (cursor && rows.length < maxRows);
-
-    const finalRows = rows.slice(0, maxRows);
-    const cacheItem = { time: Date.now(), data: finalRows };
-    cache.set(cacheKey, cacheItem);
-    try {
-      if (typeof sessionStorage !== "undefined") {
-        sessionStorage.setItem(`rmp_cache_${cacheKey}`, JSON.stringify(cacheItem));
-      }
-    } catch (_) {}
-    return finalRows;
+        if (typeof localStorage !== "undefined") {
+          localStorage.setItem(`${STORAGE_PREFIX}${cacheKey}`, JSON.stringify(cacheItem));
+        }
+      } catch (_) {}
+      return finalRows;
+    })().finally(() => inflight.delete(cacheKey));
+    inflight.set(cacheKey, req);
+    return req;
   };
 
   if (cached && cached.time >= invalidatedAt && (now - cached.time < STALE_TTL_MS)) {
-    fetchFresh().catch(() => {});
+    scheduleIdle(() => { fetchFresh().catch(() => {}); });
     return cached.data;
   }
 

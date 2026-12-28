@@ -155,7 +155,17 @@
   } else if (bootstrapMatchesRoute) {
     apply(bootstrap, "initial");
   }
-  if (!directCodeRoute) refresh();
+  if (!directCodeRoute) {
+    var lastRefreshed = 0;
+    try { lastRefreshed = Number(localStorage.getItem("rmp:route-refreshed-at:" + routeId) || 0) || 0; } catch (_) {}
+    if (Date.now() - lastRefreshed > 10 * 60 * 1000) {
+      setTimeout(function () {
+        refresh().then(function () {
+          try { localStorage.setItem("rmp:route-refreshed-at:" + routeId, String(Date.now())); } catch (_) {}
+        });
+      }, 800);
+    }
+  }
   window.addEventListener("rankmyprop-public-cache-updated", function (event) {
     var affected = event?.detail?.ids || event?.detail?.id || [];
     var ids = Array.isArray(affected) ? affected : [affected];
