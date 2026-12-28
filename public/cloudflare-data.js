@@ -62,7 +62,7 @@ export async function listDocuments(collection, maxRows = 500, params = {}) {
       Object.entries(params).forEach(([key, value]) => { if (value != null && value !== "") url.searchParams.set(key, String(value)); });
 
       const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-      const timeout = controller ? setTimeout(() => controller.abort(), 4000) : null;
+      const timeout = controller ? setTimeout(() => controller.abort(), 10000) : null;
       try {
         const response = await fetch(url, {
           cache: "no-store",

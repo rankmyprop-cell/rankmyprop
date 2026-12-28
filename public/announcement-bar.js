@@ -155,6 +155,8 @@ function render(settings) {
     bar.setAttribute("aria-label", "Promotional offers bar");
   }
   bar.hidden = !data.enabled;
+  if (bar.hidden) document.documentElement.classList.add("rmp-ann-dismissed");
+  else document.documentElement.classList.remove("rmp-ann-dismissed");
   bar.classList.remove("is-closing");
   const useRotating = data.mode !== "custom" && activeDeals.length > 0;
   bar.innerHTML = useRotating
@@ -191,6 +193,7 @@ function render(settings) {
   });
   if (sessionStorage.getItem("rmp-announcement-dismissed") === "1") {
     bar.hidden = true;
+    document.documentElement.classList.add("rmp-ann-dismissed");
     syncStickyOffsets(bar);
   }
   window.dispatchEvent(new CustomEvent("rmp:announcement-ready"));

@@ -1,7 +1,19 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap');
-
 .rmp-shared-home-header .nav-group:not(.is-open) > .dropdown-panel {
   display: none;
+}
+
+/* Reserve exact vertical space for the top announcement bar and shared header before JS mounts them to prevent CLS */
+body:not(.embedded-review-popup):not(.admin-page):not(.rmp-admin-shell):not(:has(.rmp-shared-home-header)) {
+  padding-top: 122px;
+}
+html.rmp-ann-dismissed body:not(.embedded-review-popup):not(.admin-page):not(.rmp-admin-shell):not(:has(.rmp-shared-home-header)) {
+  padding-top: 80px;
+}
+body:not(.embedded-review-popup):not(.admin-page):not(.rmp-admin-shell):has(.rmp-shared-home-header):not(:has(#rmpTopAnnouncement)):not(:has(.rmp-ann-dismissed)) {
+  padding-top: 42px;
+}
+html.rmp-ann-dismissed body:has(.rmp-shared-home-header):not(:has(#rmpTopAnnouncement)) {
+  padding-top: 0;
 }
 
 .rmp-shared-home-header .search-panel[hidden] {
