@@ -3,13 +3,13 @@
 }
 
 /* Reserve exact vertical space for the top announcement bar and shared header before JS mounts them to prevent CLS */
-body:not(.embedded-review-popup):not(.admin-page):not(.rmp-admin-shell):not(:has(.rmp-shared-home-header)) {
+body:not(.embedded-review-popup):not(.admin-page):not(.rmp-admin-shell):not(:has(.rmp-shared-home-header)):not(:has(.rmp-admin-sidebar, .admin-sidebar, aside.sidebar, script[src*="admin-shell.js"])) {
   padding-top: 122px;
 }
-html.rmp-ann-dismissed body:not(.embedded-review-popup):not(.admin-page):not(.rmp-admin-shell):not(:has(.rmp-shared-home-header)) {
+html.rmp-ann-dismissed body:not(.embedded-review-popup):not(.admin-page):not(.rmp-admin-shell):not(:has(.rmp-shared-home-header)):not(:has(.rmp-admin-sidebar, .admin-sidebar, aside.sidebar, script[src*="admin-shell.js"])) {
   padding-top: 80px;
 }
-body:not(.embedded-review-popup):not(.admin-page):not(.rmp-admin-shell):has(.rmp-shared-home-header):not(:has(#rmpTopAnnouncement)):not(:has(.rmp-ann-dismissed)) {
+body:not(.embedded-review-popup):not(.admin-page):not(.rmp-admin-shell):has(.rmp-shared-home-header):not(:has(#rmpTopAnnouncement)):not(:has(.rmp-ann-dismissed)):not(:has(.rmp-admin-sidebar, .admin-sidebar, aside.sidebar, script[src*="admin-shell.js"])) {
   padding-top: 42px;
 }
 html.rmp-ann-dismissed body:has(.rmp-shared-home-header):not(:has(#rmpTopAnnouncement)) {

@@ -247,7 +247,19 @@ async function loadSettings() {
   render(remoteSettings);
 }
 
+function isNonPublicShellPage() {
+  const path = String(location.pathname || "").toLowerCase();
+  if (/(?:^|\/)(?:admin[^/]*|dashboard(?:-admin)?|support-dashboard|operations-console|login|onboarding|my-profile|edit-profile|review-panel|challenges-panel|announcements-panel|rules-panel)(?:\.html)?\/?$/i.test(path)) {
+    return true;
+  }
+  if (document.body?.classList?.contains("admin-page") || document.body?.classList?.contains("rmp-admin-shell") || document.body?.hasAttribute("data-rmp-no-announcement")) {
+    return true;
+  }
+  return Boolean(document.querySelector(".rmp-admin-sidebar, .admin-sidebar, aside.sidebar, script[src*='admin-shell.js']"));
+}
+
 function install() {
+  if (isNonPublicShellPage()) return;
   if (window.__rmpAnnouncementInstalled) return;
   window.__rmpAnnouncementInstalled = true;
   ensureStyle();
