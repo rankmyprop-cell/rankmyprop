@@ -199,51 +199,64 @@ function programRuleRows(firm, program) {
 }
 
 function firmRuleCategory(firm) {
-  const text = JSON.stringify({
+  const marketsText = (firm.markets || []).join(" ").toLowerCase();
+  const programsText = programRows(firm).map((p) => programName(p)).join(" ").toLowerCase();
+  const fullText = JSON.stringify({
     rules: firm.rulesPanelData || {},
     conditions: firm.tradingConditions || [],
-    platforms: firm.platforms || [],
+    markets: firm.markets || [],
+    model: firm.ruleModel || "",
   }).toLowerCase();
   return {
-    key: Boolean(firm.dailyDrawdown || firm.maxDrawdown || programRuleRows(firm, programRows(firm)[0]).some((row) => /target|drawdown|loss/i.test(row.title))),
-    updated: Boolean(firm.rulesPanelData && Object.keys(firm.rulesPanelData?.sections || {}).length),
-    execution: /(expert advisor|\\bea\\b|copy trading|platform|metatrader|ctrader|tradelocker)/i.test(text),
+    cfd: /forex|cfd|indices|commodit/.test(`${marketsText} ${fullText}`),
+    futures: /futures/.test(`${marketsText} ${fullText}`),
+    crypto: /crypto/.test(`${marketsText} ${fullText}`),
+    instant: /instant/.test(`${programsText} ${fullText}`),
+    detailed: Boolean(firm.rulesPanelData && (Object.keys(firm.rulesPanelData?.programRules || {}).length || Object.keys(firm.rulesPanelData?.sections || {}).length)),
   };
 }
 
 function firmCard(firm) {
   const programs = programRows(firm);
-  const program = programs[0] || {};
-  const preview = programRuleRows(firm, program).slice(0, 3);
+  const first = programs[0] || {};
+  const metrics = new Map(metricsFor(firm, first).map(([label, val]) => [label.toLowerCase(), clean(val)]));
   const score = Number(firm.score || 0);
+  const reviewCount = Math.max(0, Number(firm.reviewCount || 0));
   const encodedSlug = encodeURIComponent(firm.slug);
+  const marketLabel = (firm.markets && firm.markets.length ? firm.markets[0] : "Prop Firm");
+  const splitHeadline = metrics.get("profit split") || clean(firm.payoutModel) || `${programs.length} Model${programs.length === 1 ? "" : "s"}`;
+  const starsText = score > 0 ? "★".repeat(Math.round(score)) + "☆".repeat(5 - Math.round(score)) : "☆☆☆☆☆";
+  const ratingHtml = score > 0
+    ? `<span class="stars">${starsText}</span><strong>${score.toFixed(1)}</strong><span>(${reviewCount} review${reviewCount === 1 ? "" : "s"})</span>`
+    : `<span class="stars">☆☆☆☆☆</span><span>Not published</span>`;
+  const logo = assetUrl(firm.logo);
   return `
     <article class="rule-firm-card">
-      <header class="rule-card-brand">
-        ${logoMarkup(firm)}
-        <div>
-          <h3>${escapeHtml(firm.name)}</h3>
-          <p>${score ? `${score.toFixed(1)} · ${Number(firm.reviewCount || 0).toLocaleString()} reviews` : "Independent rule profile"}</p>
+      <div class="rule-card-banner">
+        <span class="rule-banner-pill">${escapeHtml(marketLabel)} · ${programs.length} model${programs.length === 1 ? "" : "s"}</span>
+        <div class="rule-banner-headline">${escapeHtml(splitHeadline)}</div>
+        <a class="rule-logo-float" href="/prop-firm-rules/${encodedSlug}" aria-label="Explore ${escapeHtml(firm.name)} rules">
+          ${logo ? `<img src="${escapeHtml(logo)}" alt="${escapeHtml(firm.name)} logo" loading="lazy" onerror="this.parentElement.textContent='${escapeHtml(initials(firm.name))}'">` : escapeHtml(initials(firm.name))}
+        </a>
+      </div>
+      <div class="rule-card-body">
+        <h3><a href="/prop-firm-rules/${encodedSlug}">${escapeHtml(firm.name)}</a></h3>
+        <div class="rule-card-rating">${ratingHtml}</div>
+        <div class="rule-model-chips">
+          ${programs.slice(0, 3).map((p, i) => `<span class="rule-model-chip">${escapeHtml(programName(p, i))}</span>`).join("")}
+          ${programs.length > 3 ? `<span class="rule-model-chip">+${programs.length - 3} more</span>` : ""}
         </div>
-        <span>${programs.length} model${programs.length === 1 ? "" : "s"}</span>
-      </header>
-      <div class="rule-card-copy">
-        <h3>${escapeHtml(firm.name)} rules at a glance</h3>
-        <p>${escapeHtml(firm.overviewShort || `Review ${firm.name} challenge limits, execution permissions and account-specific conditions before purchasing.`)}</p>
+        <div class="rule-metrics-mini">
+          <div><span>Profit target</span><strong>${escapeHtml(published(metrics.get("profit target")))}</strong></div>
+          <div><span>Daily loss</span><strong>${escapeHtml(published(metrics.get("daily loss")))}</strong></div>
+          <div><span>Max drawdown</span><strong>${escapeHtml(published(metrics.get("max drawdown")))}</strong></div>
+          <div><span>Min days</span><strong>${escapeHtml(published(metrics.get("minimum days")))}</strong></div>
+        </div>
+        <div class="rule-card-actions">
+          <a class="rule-explore-btn" href="/prop-firm-rules/${encodedSlug}">Explore rules &rarr;</a>
+          ${firm.showFirmProfile !== false ? `<a class="rule-secondary-btn" href="/prop-firms/${encodedSlug}">Firm</a>` : ""}
+        </div>
       </div>
-      <div class="rule-program-snapshot">
-        <div class="rule-preview-program"><span>Featured model</span><strong>${escapeHtml(programName(program))}</strong></div>
-        <small>${preview.length} of ${programRuleRows(firm, program).length || preview.length} published checks</small>
-        <ul class="rule-preview-list">
-          ${(preview.length ? preview : [{ title: "Published rulebook", text: "Open the dedicated page to review the currently available firm conditions." }]).map((row) => `<li><strong>${escapeHtml(row.title)}</strong><span>${escapeHtml(row.text)}</span></li>`).join("")}
-        </ul>
-      </div>
-      <footer class="rule-preview-actions">
-        <a class="read-rules" href="/firm-rules?firm=${encodedSlug}">Explore all models <span>→</span></a>
-        ${firm.showReviews !== false ? `<a href="/prop-firms/${encodedSlug}/reviews">Reviews</a>` : ""}
-        ${firm.showFirmProfile !== false ? `<a href="/prop-firms/${encodedSlug}">Firm profile</a>` : ""}
-        ${firm.showOffers !== false ? `<a href="/offers/${encodedSlug}">Deals</a>` : ""}
-      </footer>
     </article>`;
 }
 
@@ -279,22 +292,35 @@ async function initHub() {
   const empty = $("#rulesEmpty");
   const search = $("#rulesSearch");
   const filters = $("#rulesFilters");
+  const sortSelect = $("#rulesSort");
   const total = $("#rulesTotal");
+  const modelTotal = $("#rulesModelCount");
   const pagination = $("#rulesPagination");
-  const pageSize = 10;
+  const pageSize = 12;
   let page = 1;
   let activeFilter = "all";
-  grid.innerHTML = Array.from({ length: pageSize }, firmCardSkeleton).join("");
+  let activeSort = "recommended";
+  if (!grid.querySelector(".rule-firm-card:not(.is-skeleton)")) {
+    grid.innerHTML = Array.from({ length: 6 }, firmCardSkeleton).join("");
+  }
   bindFaqList($("#hubFaqList"));
   const firms = await loadAllFirms();
+  if (modelTotal) {
+    modelTotal.textContent = String(firms.reduce((sum, f) => sum + programRows(f).length, 0));
+  }
   const render = () => {
     const query = clean(search.value).toLowerCase();
     const rows = firms.filter((firm) => {
-      const matchesSearch = `${firm.name} ${firm.country} ${(firm.markets || []).join(" ")} ${JSON.stringify(firm.rulesPanelData || {})}`.toLowerCase().includes(query);
+      const matchesSearch = !query || `${firm.name} ${firm.country} ${(firm.markets || []).join(" ")} ${JSON.stringify(firm.rulesPanelData || {})}`.toLowerCase().includes(query);
       if (!matchesSearch) return false;
       if (activeFilter === "all") return true;
       return Boolean(firmRuleCategory(firm)[activeFilter]);
     });
+    if (activeSort === "models") {
+      rows.sort((a, b) => programRows(b).length - programRows(a).length || a.name.localeCompare(b.name));
+    } else if (activeSort === "name") {
+      rows.sort((a, b) => a.name.localeCompare(b.name));
+    }
     const pages = Math.max(1, Math.ceil(rows.length / pageSize));
     page = Math.min(page, pages);
     const start = (page - 1) * pageSize;
@@ -305,7 +331,7 @@ async function initHub() {
     count.textContent = rows.length
       ? `Showing ${start + 1}–${start + visibleRows.length} of ${rows.length} firm rulebooks`
       : "No firm rulebooks available";
-    if (total) total.textContent = String(rows.length);
+    if (total) total.textContent = `${rows.length} Firms`;
     if (pagination) {
       pagination.hidden = pages <= 1 || !rows.length;
       pagination.innerHTML = pages > 1 ? `
@@ -316,6 +342,7 @@ async function initHub() {
     grid.setAttribute("aria-busy", "false");
   };
   search.addEventListener("input", () => { page = 1; render(); });
+  sortSelect?.addEventListener("change", () => { activeSort = sortSelect.value || "recommended"; page = 1; render(); });
   filters?.addEventListener("click", (event) => {
     const button = event.target.closest("[data-rule-filter]");
     if (!button) return;
@@ -398,17 +425,37 @@ function renderMetrics(firm, program) {
 function renderSections(firm, program) {
   const rows = programRuleRows(firm, program);
   const name = programName(program);
+  const sizesRaw = Array.isArray(program?.accountSizes) ? program.accountSizes
+    : (Array.isArray(program?.plans) ? program.plans
+      : (Array.isArray(program?.tiers) ? program.tiers : []));
+  const sizesHtml = sizesRaw.length ? `
+    <div class="rules-overview-table-wrap">
+      <table class="rules-overview-table">
+        <thead><tr><th>Account Size</th><th>Price</th><th>Profit Target</th><th>Daily DD</th><th>Max DD</th><th>Profit Split</th></tr></thead>
+        <tbody>
+          ${sizesRaw.map((s) => `<tr>
+            <td><strong>${escapeHtml(published(s.size || s.accountSize || s.capital || s.label))}</strong></td>
+            <td>${escapeHtml(published(s.price || s.fee || s.cost))}</td>
+            <td>${escapeHtml(published(s.profitTarget || s.target || program?.target))}</td>
+            <td>${escapeHtml(published(s.dailyDrawdown || s.dailyLoss || program?.dailyLoss || firm.dailyDrawdown))}</td>
+            <td>${escapeHtml(published(s.maxDrawdown || s.overallDrawdown || program?.maxDrawdown || firm.maxDrawdown))}</td>
+            <td>${escapeHtml(published(s.profitSplit || s.split || program?.split || firm.payoutModel))}</td>
+          </tr>`).join("")}
+        </tbody>
+      </table>
+    </div>` : "";
   $("#selectedProgramLabel").textContent = `${name} rule sheet`;
   $("#publishedRulesTitle").textContent = `${firm.name} · ${name}`;
   $("#publishedRulesDescription").textContent = `The published conditions below apply to the selected ${name} account record. Switch models above to compare the differences.`;
   $("#ruleSections").innerHTML = `
+    ${sizesHtml}
     <article class="model-rule-sheet">
       <div class="model-rule-sheet-head">
         <span>${escapeHtml(name.toUpperCase())}</span>
         <strong>${rows.length} published checks</strong>
       </div>
       <ul class="model-rule-list">
-        ${(rows.length ? rows : [{ title: "Rule information", text: "Detailed conditions are not present in the current firm record." }]).map((row) => `
+        ${(rows.length ? rows : [{ title: "Rule information", text: "Not published in current firm record." }]).map((row) => `
           <li><i></i><p><strong>${escapeHtml(row.title)}:</strong> ${escapeHtml(row.text)}</p></li>
         `).join("")}
       </ul>
@@ -559,19 +606,82 @@ async function initFirm() {
     firmDetailLink.hidden = firm.showFirmProfile === false;
   }
   const routeProgram = programSlugFromLocation();
-  const matchedIndex = programs.findIndex((program, index) => slugify(programName(program, index)) === routeProgram);
-  let selectedIndex = matchedIndex >= 0 ? matchedIndex : 0;
+  const matchedIndex = routeProgram ? programs.findIndex((program, index) => slugify(programName(program, index)) === routeProgram) : -1;
+  let selectedIndex = routeProgram ? (matchedIndex >= 0 ? matchedIndex : 0) : -1;
+
+  const renderOverview = () => {
+    $("#selectedProgramLabel").textContent = "Firm overview & model comparison";
+    $("#publishedRulesTitle").textContent = `${firm.name} · Overview`;
+    $("#publishedRulesDescription").textContent = `Compare all ${programs.length} published account models for ${firm.name}, or switch to a dedicated model tab above for full rules and account sizes.`;
+    $("#ruleMetricGrid").innerHTML = [
+      ["Models offered", `${programs.length} model${programs.length === 1 ? "" : "s"}`, "Available programs"],
+      ["Daily loss", published(firm.dailyDrawdown), "Published baseline"],
+      ["Max drawdown", published(firm.maxDrawdown), "Overall limit"],
+      ["Payout model", published(firm.payoutModel), "Profit split & cycle"],
+      ["Max allocation", published(firm.maxFundingLimit), "Funding cap"],
+      ["Markets", published((firm.markets || []).join(", ")), "Supported assets"],
+    ].map(([label, value, note]) => `<article class="rule-metric"><span>${escapeHtml(label)}</span><strong title="${escapeHtml(value)}">${escapeHtml(value)}</strong><small>${escapeHtml(note)}</small></article>`).join("");
+
+    const modelRowsHtml = programs.map((prog, idx) => {
+      const m = new Map(metricsFor(firm, prog).map(([l, v]) => [l.toLowerCase(), published(v)]));
+      const pName = programName(prog, idx);
+      return `<tr>
+        <td><strong>${escapeHtml(pName)}</strong></td>
+        <td>${escapeHtml(m.get("profit target") || "Not published")}</td>
+        <td>${escapeHtml(m.get("daily loss") || "Not published")}</td>
+        <td>${escapeHtml(m.get("max drawdown") || "Not published")}</td>
+        <td>${escapeHtml(m.get("profit split") || "Not published")}</td>
+        <td><button type="button" class="rules-overview-model-btn" data-jump-program="${idx}">View rules &rarr;</button></td>
+      </tr>`;
+    }).join("");
+
+    const firmSections = ruleSectionsFor(firm).map((sec) => `
+      <article class="model-rule-sheet">
+        <div class="model-rule-sheet-head"><span>${escapeHtml(sec.title.toUpperCase())}</span><strong>${sec.rules.length} checks</strong></div>
+        <ul class="model-rule-list">
+          ${(sec.rules.length ? sec.rules : [{ title: "Details", text: "Not published" }]).map((r) => `<li><i></i><p><strong>${escapeHtml(r.title || "Rule")}:</strong> ${escapeHtml(published(r.text))}</p></li>`).join("")}
+        </ul>
+      </article>`).join("");
+
+    $("#ruleSections").innerHTML = `
+      <div class="rules-overview-table-wrap">
+        <table class="rules-overview-table">
+          <thead><tr><th>Model</th><th>Profit Target</th><th>Daily Loss</th><th>Max Drawdown</th><th>Profit Split</th><th>Action</th></tr></thead>
+          <tbody>${modelRowsHtml}</tbody>
+        </table>
+      </div>
+      ${firmSections}`;
+    $("#ruleSections").querySelectorAll("[data-jump-program]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedIndex = Number(btn.dataset.jumpProgram) || 0;
+        renderProgram({ updateUrl: true });
+      });
+    });
+  };
+
   const renderProgram = ({ updateUrl = false } = {}) => {
+    document.querySelectorAll(".program-tab").forEach((button) => {
+      const idx = Number(button.dataset.programIndex);
+      button.classList.toggle("is-active", idx === selectedIndex);
+      button.setAttribute("aria-selected", String(idx === selectedIndex));
+    });
+    if (selectedIndex < 0) {
+      if (updateUrl) history.pushState({ program: "" }, "", `/prop-firm-rules/${encodeURIComponent(firm.slug)}`);
+      $("#programTitle").textContent = `${firm.name} Overview & Models`;
+      $("#firmRulesHeading").innerHTML = `${escapeHtml(firm.name)} <span>Prop Firm Rules</span>`;
+      $("#firmRulesIntro").textContent = firm.overviewShort || `Review ${firm.name} challenge models, drawdown limits, payout terms, and trading restrictions.`;
+      renderOverview();
+      const faqRows = renderFaq(firm, programs[0] || {});
+      document.querySelector("script[data-rules-schema]")?.remove();
+      setMeta(firm, programs[0] || {}, faqRows);
+      return;
+    }
     const selected = programs[selectedIndex];
     const model = programName(selected, selectedIndex);
     const modelSlug = slugify(model);
     if (updateUrl) {
       history.pushState({ program: modelSlug }, "", `/prop-firm-rules/${encodeURIComponent(firm.slug)}/${encodeURIComponent(modelSlug)}`);
     }
-    document.querySelectorAll(".program-tab").forEach((button, index) => {
-      button.classList.toggle("is-active", index === selectedIndex);
-      button.setAttribute("aria-selected", String(index === selectedIndex));
-    });
     const hasProgramRoute = Boolean(programSlugFromLocation());
     $("#programTitle").textContent = `${firm.name} ${model} conditions`;
     $("#firmRulesHeading").innerHTML = hasProgramRoute
@@ -586,17 +696,20 @@ async function initFirm() {
     document.querySelector("script[data-rules-schema]")?.remove();
     setMeta(firm, selected, faqRows);
   };
-  $("#programTabs").innerHTML = programs.map((program, index) => `<button class="program-tab${index === selectedIndex ? " is-active" : ""}" type="button" role="tab" aria-selected="${index === selectedIndex}" data-program-index="${index}">${escapeHtml(programName(program, index))}</button>`).join("");
+  $("#programTabs").innerHTML = [
+    `<button class="program-tab${selectedIndex === -1 ? " is-active" : ""}" type="button" role="tab" aria-selected="${selectedIndex === -1}" data-program-index="-1">Overview</button>`,
+    ...programs.map((program, index) => `<button class="program-tab${index === selectedIndex ? " is-active" : ""}" type="button" role="tab" aria-selected="${index === selectedIndex}" data-program-index="${index}">${escapeHtml(programName(program, index))}</button>`),
+  ].join("");
   $("#programTabs").addEventListener("click", (event) => {
     const button = event.target.closest("[data-program-index]");
     if (!button) return;
-    selectedIndex = Number(button.dataset.programIndex) || 0;
+    selectedIndex = Number(button.dataset.programIndex);
     renderProgram({ updateUrl: true });
   });
   window.addEventListener("popstate", () => {
     const nextProgram = programSlugFromLocation();
-    const nextIndex = programs.findIndex((program, index) => slugify(programName(program, index)) === nextProgram);
-    selectedIndex = nextIndex >= 0 ? nextIndex : 0;
+    const nextIndex = nextProgram ? programs.findIndex((program, index) => slugify(programName(program, index)) === nextProgram) : -1;
+    selectedIndex = nextProgram ? (nextIndex >= 0 ? nextIndex : 0) : -1;
     renderProgram();
   });
   renderProgram();

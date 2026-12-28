@@ -10,7 +10,7 @@ function dashboardRoutes(): Plugin {
     const url = new URL(req.url ?? '/', 'http://localhost')
     const redirect = PUBLIC_ROUTE_REDIRECTS[url.pathname]
     if (redirect) {
-      res.statusCode = 302
+      res.statusCode = 301
       res.setHeader('Location', `${redirect}${url.search}`)
       res.end()
       return true

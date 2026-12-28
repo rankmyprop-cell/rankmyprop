@@ -120,6 +120,8 @@ export const PUBLIC_STATIC_ROUTES = [
 
 export const PUBLIC_ROUTE_REDIRECTS: Record<string, string> = {
   '/discount': '/offers',
+  '/propfirmrule': '/prop-firm-rules',
+  '/propfirmrule.html': '/prop-firm-rules',
   '/privacypolicy': '/privacy-policy',
   '/termsofservice': '/terms',
   '/cookiespolicy': '/cookies-policy',

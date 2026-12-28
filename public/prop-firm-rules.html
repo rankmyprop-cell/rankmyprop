@@ -34,31 +34,58 @@
 </head>
 <body class="rules-site rules-hub-page" data-rules-view="hub">
   <main id="mainContent">
-    <section class="rules-hero" aria-labelledby="rulesHubHeading">
-      <h1 id="rulesHubHeading">Prop Firm Rules 2026: <span>Trading Rules for Funded Accounts</span></h1>
-      <p class="rules-hero-copy">Explore prop firm rules for funded trading accounts in 2026, including daily drawdown, maximum loss, profit targets, payout rules, trading restrictions, news trading, EA usage, copy trading, and platform requirements.</p>
+    <section class="rules-hero rules-hero-split" aria-labelledby="rulesHubHeading">
+      <div class="rules-hero-copy-col">
+        <span class="rules-eyebrow">VERIFIED PROP FIRM RULEBOOKS</span>
+        <h1 id="rulesHubHeading">Prop Firm Rules 2026: <span>Trading Rules for Funded Accounts</span></h1>
+        <p class="rules-hero-copy">Compare challenge targets, daily and maximum drawdown calculation, consistency rules, news and EA policies, and payout cycles across every listed prop firm.</p>
+      </div>
+      <aside class="rules-pulse" aria-label="Rulebook directory summary">
+        <div class="rules-pulse-head">
+          <span>DIRECTORY SNAPSHOT</span>
+          <span class="rules-pulse-live"><i></i> Live CMS</span>
+        </div>
+        <div class="rules-pulse-feature">
+          <strong id="rulesTotal">—</strong>
+          <span>Listed prop firm rulebooks with model breakdowns</span>
+        </div>
+        <div class="rules-pulse-stats">
+          <div><strong id="rulesModelCount">—</strong><span>Challenge models</span></div>
+          <div><strong>2026</strong><span>Verified format</span></div>
+        </div>
+      </aside>
     </section>
 
     <section class="rules-directory" aria-labelledby="rulesDirectoryTitle">
-      <div class="rules-toolbar">
-        <div class="rules-filter-pills" id="rulesFilters" role="group" aria-label="Filter firm rules">
-          <button class="is-active" type="button" data-rule-filter="all">All rules</button>
-          <button type="button" data-rule-filter="key">Key limits</button>
-          <button type="button" data-rule-filter="updated">Detailed rulebooks</button>
-          <button type="button" data-rule-filter="execution">EA, copy trading & platforms</button>
-        </div>
+      <div class="rules-controls">
         <label class="rules-search">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16.5 16.5 4 4"></path></svg>
           <span class="sr-only">Search prop firms</span>
-          <input id="rulesSearch" type="search" placeholder="Search a prop firm…" autocomplete="off">
+          <input id="rulesSearch" type="search" placeholder="Search prop firm, rule or market…" autocomplete="off">
+        </label>
+        <div class="rules-filter-pills" id="rulesFilters" role="group" aria-label="Filter firm rules">
+          <button class="is-active" type="button" data-rule-filter="all">All Firms</button>
+          <button type="button" data-rule-filter="cfd">Forex / CFD</button>
+          <button type="button" data-rule-filter="futures">Futures</button>
+          <button type="button" data-rule-filter="crypto">Crypto</button>
+          <button type="button" data-rule-filter="instant">Instant Funding</button>
+          <button type="button" data-rule-filter="detailed">Detailed Rulebooks</button>
+        </div>
+        <label class="rules-sort-wrap">
+          <span class="sr-only">Sort firm rulebooks</span>
+          <select id="rulesSort" class="rules-sort">
+            <option value="recommended">Recommended</option>
+            <option value="models">Most Models</option>
+            <option value="name">Firm Name A–Z</option>
+          </select>
         </label>
       </div>
       <div class="rules-directory-title">
         <div>
           <span>Research library</span>
-          <h2 id="rulesDirectoryTitle">Firm rulebooks <em id="rulesTotal">—</em></h2>
+          <h2 id="rulesDirectoryTitle">Every listed firm rulebook</h2>
         </div>
-        <p class="rules-count" id="rulesCount" aria-live="polite">Loading firm rulebooks…</p>
+        <p class="rules-count" id="rulesCount" aria-live="polite">Showing published firm rulebooks</p>
       </div>
       <div class="rules-firm-grid" id="rulesFirmGrid" aria-busy="true"></div>
       <nav class="rules-pagination" id="rulesPagination" aria-label="Firm rulebook pages" hidden></nav>

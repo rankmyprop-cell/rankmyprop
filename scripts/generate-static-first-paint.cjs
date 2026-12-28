@@ -368,6 +368,36 @@ function homeSnapshot(firms, offers) {
   </div>`
 }
 
+function rulesHubCard(firm = {}) {
+  const name = compact(firm.name) || 'Prop firm'
+  const slug = slugify(firm.slug || name)
+  const logo = logoHref(firm)
+  const initials = name.split(/\s+/).map((word) => word[0]).join('').slice(0, 3).toUpperCase() || 'RMP'
+  const programs = Array.isArray(firm.challengesPanelData?.programs) && firm.challengesPanelData.programs.length
+    ? firm.challengesPanelData.programs
+    : (Array.isArray(firm.evaluationPrograms) && firm.evaluationPrograms.length ? firm.evaluationPrograms : [{ program: firm.ruleModel || 'Standard' }])
+  const market = (Array.isArray(firm.markets) && firm.markets[0]) || 'Prop Firm'
+  const split = compact(firm.payoutModel || firm.cardMetrics?.profitSplit) || `${programs.length} Model${programs.length === 1 ? '' : 's'}`
+  const score = Math.max(0, Math.min(5, Number(firm.score) || 0))
+  const reviews = Math.max(0, Number(firm.reviewCount) || 0)
+  const ratingHtml = score > 0
+    ? `<span class="stars">${stars(score)}</span><strong>${score.toFixed(1)}</strong><span>(${reviews} review${reviews === 1 ? '' : 's'})</span>`
+    : `<span class="stars">☆☆☆☆☆</span><span>Not published</span>`
+  return `<article class="rule-firm-card"><div class="rule-card-banner"><span class="rule-banner-pill">${escapeHtml(market)} · ${programs.length} model${programs.length === 1 ? '' : 's'}</span><div class="rule-banner-headline">${escapeHtml(split)}</div><a class="rule-logo-float" href="/prop-firm-rules/${encodeURIComponent(slug)}">${logo ? `<img src="${escapeHtml(logo)}" alt="${escapeHtml(name)} logo" loading="lazy">` : escapeHtml(initials)}</a></div><div class="rule-card-body"><h3><a href="/prop-firm-rules/${encodeURIComponent(slug)}">${escapeHtml(name)}</a></h3><div class="rule-card-rating">${ratingHtml}</div><div class="rule-model-chips">${programs.slice(0, 3).map((p) => `<span class="rule-model-chip">${escapeHtml(compact(p.program || p.name || p.title) || 'Program')}</span>`).join('')}</div><div class="rule-metrics-mini"><div><span>Profit target</span><strong>${escapeHtml(compact(firm.profitTarget || programs[0]?.target || programs[0]?.profitTarget) || 'Not published')}</strong></div><div><span>Daily loss</span><strong>${escapeHtml(compact(firm.dailyDrawdown || programs[0]?.dailyLoss) || 'Not published')}</strong></div><div><span>Max drawdown</span><strong>${escapeHtml(compact(firm.maxDrawdown || programs[0]?.maxDrawdown) || 'Not published')}</strong></div><div><span>Min days</span><strong>${escapeHtml(compact(firm.cardMetrics?.minTradingDays || programs[0]?.minimumDays) || 'Not published')}</strong></div></div><div class="rule-card-actions"><a class="rule-explore-btn" href="/prop-firm-rules/${encodeURIComponent(slug)}">Explore rules &rarr;</a><a class="rule-secondary-btn" href="${escapeHtml(detailHref(firm))}">Firm</a></div></div></article>`
+}
+
+function injectRulesHub(firms) {
+  const file = path.join(distRoot, 'prop-firm-rules.html')
+  if (!fs.existsSync(file)) return
+  const visible = firms.slice(0, 12)
+  writeWithoutMetadataChanges(file, (html) => {
+    let output = html.replace(/(<strong\s+id=["']rulesTotal["'][^>]*>)[\s\S]*?(<\/strong>)/i, `$1${firms.length} Firms$2`)
+    output = output.replace(/(<p\s+class=["']rules-count["']\s+id=["']rulesCount["'][^>]*>)[\s\S]*?(<\/p>)/i, `$1Showing 1–${visible.length} of ${firms.length} firm rulebooks$2`)
+    output = output.replace(/<div\s+class=["']rules-firm-grid["']\s+id=["']rulesFirmGrid["'][^>]*>[\s\S]*?<\/div>/i, `<div class="rules-firm-grid" id="rulesFirmGrid" data-rmp-static-first-paint="true" aria-busy="false">${visible.map(rulesHubCard).join('')}</div>`)
+    return output
+  })
+}
+
 function injectHomepage(firms, offers) {
   const file = path.join(distRoot, 'index.html')
   // Keep a crawlable first-paint fallback in the root. React replaces this
@@ -385,6 +415,7 @@ async function main() {
   const offers = mergeOffers(offersModule.DEFAULT_OFFERS || [], evidence.offers || {})
   const listingPages = injectListingPages(firms)
   const offerPages = injectOfferPages(offers)
+  injectRulesHub(firms)
   injectHomepage(firms, offers)
   console.log(`[static-first-paint] generated homepage content, ${listingPages} listing pages and ${offerPages} offer pages from ${firms.length} firms and ${offers.length} offers`)
 }
