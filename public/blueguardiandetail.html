@@ -1816,7 +1816,7 @@
     setText("firmScoreValue", canPublishRating ? score.toFixed(1) : "—");
     renderScoreStars(canPublishRating ? score : 0);
     setText("firmTrustedText", canPublishRating ? `${reviewCount} verified trader reviews` : "Not enough verified reviews yet");
-    setText("firmPromoText", String(row?.promoText || "20% OFF + Cashback"));
+    setText("firmPromoText", String(row?.promoText || "Not published"));
     if (Number.isFinite(reviewCount) && reviewCount > 0) {
       setText("detailReviewsBadge", reviewCount);
       setText("overviewReviewChip", reviewCount);
@@ -1900,7 +1900,7 @@
     buyLink: "#",
     score: 0,
     trustedBy: "",
-    promoText: "20% OFF + Cashback",
+    promoText: "Not published",
     reviewCount: 0,
     reviewSnippet: "No approved trader reviews yet.",
     overviewTitle: "Blue Guardian Overview",

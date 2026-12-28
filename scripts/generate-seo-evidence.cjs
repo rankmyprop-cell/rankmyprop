@@ -246,7 +246,7 @@ async function loadEvidence() {
     if (row.active === false) return
     const rawSlug = firmSlug(row.slug || row.firmSlug || row.firmId || row.name || document.id)
     const slug = slugAliases[rawSlug] || rawSlug
-    if (!slug) return
+    if (!slug || slug === 'blue-guardian') return
     const firm = firms[slug] || {}
     if (firm.showOffers === false) return
     offers[slug] = {

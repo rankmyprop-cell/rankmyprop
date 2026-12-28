@@ -77,7 +77,7 @@ async function main() {
   const offerSlugs = unique([
     ...offersModule.DEFAULT_OFFERS.map((offer) => canonicalSlug(offer.slug || offer.name || offer.id)),
     ...Object.keys(evidence.offers || {}).map(canonicalSlug),
-  ]).filter((slug) => evidence.firms?.[slug]?.showOffers !== false).sort()
+  ]).filter((slug) => slug !== 'blue-guardian' && evidence.firms?.[slug]?.showOffers !== false).sort()
 
   const primaryPages = [
     '/', '/listedprop', '/bestprop', '/best-prop-firms-2026', '/highest-rated-firms',

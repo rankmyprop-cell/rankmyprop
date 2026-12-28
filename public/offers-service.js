@@ -128,7 +128,11 @@ function isOfferExpired(row = {}) {
 
 function withFallback(rows) {
   return rows
-    .filter((row) => row.active !== false && row.showOffers !== false && row.name && !isOfferExpired(row))
+    .filter((row) => {
+      const key = toKey(row.slug || row.firmId || row.name);
+      if (key === "blueguardian") return false;
+      return row.active !== false && row.showOffers !== false && row.name && !isOfferExpired(row);
+    })
     .sort((a, b) => rankingValue(a) - rankingValue(b));
 }
 
