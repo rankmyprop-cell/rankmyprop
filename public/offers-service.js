@@ -138,12 +138,16 @@ function withFallback(rows) {
 
 export async function getAllOffers() {
   try {
-    const [offerRows, firmRows, statRows, reviewRows] = await Promise.all([
+    const [offerRows, firmRows, statRows] = await Promise.all([
       listDocuments("offers", 500),
       listDocuments("firms", 500),
-      listDocuments("firmRatingStats", 500),
-      listDocuments("reviews", 2500).catch(() => [])
+      listDocuments("firmRatingStats", 500)
     ]);
+    let reviewRows = [];
+    try {
+      const cachedReviews = typeof localStorage !== "undefined" ? localStorage.getItem("rmp_swr_v1_reviews:2500:{}") : null;
+      if (cachedReviews) reviewRows = JSON.parse(cachedReviews)?.data || [];
+    } catch (_) {}
     const firmMap = new Map();
     const statsMap = new Map();
     const reviewStatsMap = new Map();

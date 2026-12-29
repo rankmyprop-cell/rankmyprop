@@ -2,10 +2,34 @@ import { CLOUDFLARE_API_URL } from "./cloudflare-config.js";
 
 const cache = new Map();
 const inflight = new Map();
+let snapshotPromise = null;
 const isLocal = typeof window !== "undefined" && (location.hostname === "localhost" || location.hostname === "127.0.0.1");
 const CACHE_TTL_MS = isLocal ? 5 * 60 * 1000 : 15 * 60 * 1000; // 5m on localhost, 15m in prod
 const STALE_TTL_MS = 24 * 60 * 60 * 1000; // serve cached snapshot immediately for up to 24h while revalidating in idle background
 const STORAGE_PREFIX = "rmp_swr_v1_";
+
+async function loadStaticSnapshot(collection) {
+  if (!["firms", "offers", "firmRatingStats"].includes(collection)) return null;
+  try {
+    if (!snapshotPromise) {
+      snapshotPromise = fetch("/seo-evidence.json")
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null);
+    }
+    const ev = await snapshotPromise;
+    if (!ev) return null;
+    if (collection === "firms" && ev.firms) {
+      return Object.values(ev.firms).map((f) => ({ id: f.slug, ...f, rulesPanelData: f.programRules ? { programRules: f.programRules, sections: f.ruleSections } : f.rulesPanelData }));
+    }
+    if (collection === "offers" && ev.offers) {
+      return Object.values(ev.offers).map((o) => ({ id: o.slug, active: true, ...o }));
+    }
+    if (collection === "firmRatingStats" && ev.firms) {
+      return Object.values(ev.firms).map((f) => ({ id: f.slug, firmSlug: f.slug, firmName: f.name, averageRating: f.score || 0, reviewCount: f.reviewCount || 0 }));
+    }
+  } catch (_) {}
+  return null;
+}
 
 if (typeof document !== "undefined" && !document.querySelector('link[data-rmp-cf-preconnect]')) {
   const link = document.createElement("link");
@@ -114,6 +138,16 @@ export async function listDocuments(collection, maxRows = 500, params = {}) {
   if (cached && cached.time >= invalidatedAt && (now - cached.time < STALE_TTL_MS)) {
     scheduleIdle(() => { fetchFresh().catch(() => {}); });
     return cached.data;
+  }
+
+  if (!invalidatedAt && Object.keys(params).length === 0) {
+    const snap = await loadStaticSnapshot(collection);
+    if (snap && snap.length) {
+      const entry = { time: Date.now() - (CACHE_TTL_MS - 60000), data: snap };
+      cache.set(cacheKey, entry);
+      scheduleIdle(() => { fetchFresh().catch(() => {}); });
+      return snap.slice(0, maxRows);
+    }
   }
 
   return fetchFresh();

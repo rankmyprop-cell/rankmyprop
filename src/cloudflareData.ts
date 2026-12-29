@@ -2,9 +2,31 @@ const API_URL = String(import.meta.env.VITE_CLOUDFLARE_API_URL || 'https://rankm
 
 const memoryCache = new Map<string, { time: number; data: unknown[] }>()
 const inflightRequests = new Map<string, Promise<unknown[]>>()
+let snapshotPromise: Promise<Record<string, unknown> | null> | null = null
 const MEMORY_TTL_MS = 15 * 60 * 1000
 const STALE_TTL_MS = 24 * 60 * 60 * 1000
 const STORAGE_PREFIX = 'rmp_swr_v1_'
+
+async function loadStaticSnapshot(collection: string): Promise<unknown[] | null> {
+  if (!['firms', 'offers', 'firmRatingStats'].includes(collection)) return null
+  try {
+    if (!snapshotPromise) {
+      snapshotPromise = fetch('/seo-evidence.json').then((r) => (r.ok ? r.json() : null)).catch(() => null)
+    }
+    const ev = await snapshotPromise as { firms?: Record<string, Record<string, unknown>>; offers?: Record<string, Record<string, unknown>> } | null
+    if (!ev) return null
+    if (collection === 'firms' && ev.firms) {
+      return Object.values(ev.firms).map((f) => ({ id: f.slug, ...f }))
+    }
+    if (collection === 'offers' && ev.offers) {
+      return Object.values(ev.offers).map((o) => ({ id: o.slug, active: true, ...o }))
+    }
+    if (collection === 'firmRatingStats' && ev.firms) {
+      return Object.values(ev.firms).map((f) => ({ id: f.slug, firmSlug: f.slug, firmName: f.name, averageRating: f.score || 0, reviewCount: f.reviewCount || 0 }))
+    }
+  } catch { /* ignore */ }
+  return null
+}
 
 export async function listCloudflareCollection<T extends Record<string, unknown>>(collection: string, limit = 100): Promise<T[]> {
   const cacheKey = `${collection}:${limit}:{} `
@@ -61,6 +83,15 @@ export async function listCloudflareCollection<T extends Record<string, unknown>
   if (cached && cached.time >= invalidatedAt && (now - cached.time) < STALE_TTL_MS) {
     setTimeout(() => { fetchFresh().catch(() => {}) }, 1200)
     return cached.data as T[]
+  }
+
+  if (!invalidatedAt) {
+    const snap = await loadStaticSnapshot(collection)
+    if (snap && snap.length) {
+      memoryCache.set(shortKey, { time: Date.now() - (MEMORY_TTL_MS - 60000), data: snap })
+      setTimeout(() => { fetchFresh().catch(() => {}) }, 1200)
+      return snap.slice(0, limit) as T[]
+    }
   }
 
   return fetchFresh()
