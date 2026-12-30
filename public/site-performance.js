@@ -110,7 +110,8 @@ import "/whatsapp-support.js";
     style.textContent = `
       html,body{overflow-x:clip!important}
       #rmpTopAnnouncement{position:sticky!important;top:0!important;z-index:10060!important}
-      .site-header.rmp-shared-home-header{position:sticky!important;top:var(--rmp-announcement-height,0px)!important;z-index:10050!important;width:100%!important;isolation:isolate;transform:translateZ(0)}
+      .site-header,.site-header.rmp-shared-home-header{position:sticky!important;top:var(--rmp-announcement-height,0px)!important;z-index:10050!important;width:100%!important;isolation:isolate;transform:translateZ(0)}
+      body:has(#rmpTopAnnouncement:not([hidden])) .site-header,body:has(#rmpTopAnnouncement:not([hidden])) .site-header.rmp-shared-home-header{top:var(--rmp-announcement-height,42px)!important}
     `;
     document.head.appendChild(style);
   }

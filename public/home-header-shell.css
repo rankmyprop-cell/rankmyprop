@@ -37,6 +37,10 @@ html.rmp-ann-dismissed body:has(.rmp-shared-home-header):not(:has(#rmpTopAnnounc
   isolation: isolate;
   transform: translateZ(0);
 }
+body:has(#rmpTopAnnouncement:not([hidden])) .site-header.rmp-shared-home-header,
+body:has(#rmpTopAnnouncement:not([hidden])) .site-header {
+  top: var(--rmp-announcement-height, 42px) !important;
+}
 
 :root {
   font-family: 'DM Sans', sans-serif;
